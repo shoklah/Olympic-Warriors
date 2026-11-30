@@ -333,7 +333,7 @@
 		font-family: inherit;
 		font-size: 1.1rem;
 		font-weight: 600;
-		transition: 0.5s;
+		transition: border-color 0.2s;
 	}
 
 	input:focus-visible {

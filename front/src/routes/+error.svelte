@@ -44,7 +44,7 @@
 		padding: 0.6rem 2rem;
 		border-radius: var(--radius);
 		text-decoration: none;
-		transition: 0.3s;
+		transition: opacity 0.2s;
 	}
 
 	a:hover,

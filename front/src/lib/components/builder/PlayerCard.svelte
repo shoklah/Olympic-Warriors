@@ -39,7 +39,11 @@
 <li class="card" class:locked class:placed={index !== -1} class:dragging draggable="true" on:dragstart={dragStart} on:dragend={() => (dragging = false)}>
 	<span class="top">
 		<span class="name">{name}</span>
-		<span class="rating num">{player.rating}</span>
+		<!-- Out of ten, so the figure says what it is. -->
+		<span class="rating num" title={t('builder.preview.rating')}>
+			<span class="visually-hidden">{t('builder.preview.rating')}</span>
+			{t('builder.cardRating', { rating: player.rating })}
+		</span>
 	</span>
 	{#if incomplete}<span class="badge">{t('builder.incomplete')}</span>{/if}
 	{#each notes as note}<span class="note">{note}</span>{/each}
@@ -98,6 +102,7 @@
 		color: var(--ink);
 	}
 	.rating {
+		flex: none;
 		color: var(--muted);
 	}
 	.badge,
@@ -155,23 +160,47 @@
 		.card {
 			position: relative;
 		}
-		/* The eye (and the lock, on a placed card) move up beside the rating, so the row they shared with the menu goes away. */
-		.top {
-			padding-right: 2.5rem;
+		/* The eye (and the lock, on a placed card) sit beside the name, in a column of their
+		   own: the row is as tall as they are, so they never hang below a one-line card, and
+		   the notes run under them on the card's whole width, never beneath them. They are
+		   smaller than on touch, where the row is theirs. */
+		.card {
+			grid-template-columns: minmax(0, 1fr) auto;
+			align-items: start;
 		}
-		.card.placed .top {
-			padding-right: 5rem;
+		.top {
+			grid-column: 1;
+			grid-row: 1;
+			align-self: center;
 		}
 		.actions {
-			position: absolute;
-			top: 0.375rem;
-			right: 0.5rem;
+			grid-column: 2;
+			grid-row: 1;
+			gap: 0.375rem;
 		}
-		.actions.menu-focused {
+		.badge,
+		.note {
+			grid-column: 1 / -1;
+		}
+		.icon-button {
+			width: 1.75rem;
+			height: 1.75rem;
+		}
+		.icon-button svg {
+			width: 1rem;
+			height: 1rem;
+		}
+		/* The move menu comes back over the name while it has focus, beside the buttons. */
+		select:focus {
+			position: absolute;
+			top: 0.5rem;
 			left: 0.75rem;
+			right: 3rem;
+			width: auto;
 			z-index: 1;
-			padding: 0.25rem 0 0.25rem 0.25rem;
-			background: var(--bg-raised);
+		}
+		.card.placed select:focus {
+			right: 5.125rem;
 		}
 		select:not(:focus) {
 			position: absolute;

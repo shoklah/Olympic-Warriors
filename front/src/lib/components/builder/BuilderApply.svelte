@@ -31,16 +31,22 @@
 	<p class="num">{t('builder.apply.summary', { teams: teamCount, n: placedCount })}</p>
 	{#if unplacedCount > 0}<p class="error">{t('builder.apply.unplaced', { n: unplacedCount })}</p>{/if}
 	{#if unmet.length > 0}
-		<ul>
-			{#each unmet as u}
-				<li>{t(`builder.unmet.${u.kind}`, { player: nameOf(u.player), target: nameOf(u.target) })}{u.mutual ? t('builder.unmet.mutual') : ''}</li>
-			{/each}
-		</ul>
+		<section class="unmet" aria-labelledby="apply-unmet">
+			<h3 id="apply-unmet">{t('builder.unmetCount', { n: unmet.length })}</h3>
+			<ul>
+				{#each unmet as u}
+					<li>{t(`builder.unmet.${u.kind}`, { player: nameOf(u.player), target: nameOf(u.target) })}{u.mutual ? t('builder.unmet.mutual') : ''}</li>
+				{/each}
+			</ul>
+		</section>
 	{/if}
 	<p class="notice">{t('builder.apply.public')}</p>
 	{#if registrationOpen}
-		<p class="notice">{t('builder.apply.open')}</p>
-		<label class="check"><input type="checkbox" bind:checked={confirmedOpen} /> {t('builder.apply.confirmOpen')}</label>
+		<!-- The warning and the tick that answers it are one block, apart from the plain note above. -->
+		<div class="notice warning">
+			<p>{t('builder.apply.open')}</p>
+			<label class="check"><input type="checkbox" bind:checked={confirmedOpen} /> {t('builder.apply.confirmOpen')}</label>
+		</div>
 	{/if}
 	{#if error}<p class="error" role="alert">{t(error)}</p>{/if}
 	<button type="button" class="submit" disabled={blocked} on:click={() => dispatch('apply')}>{t('builder.apply.button')}</button>
@@ -60,7 +66,42 @@
 		display: flex;
 		gap: 0.5rem;
 		align-items: center;
-		margin: 0.75rem 0;
+		margin: 0.75rem 0 0;
+		font-weight: 600;
+	}
+	.unmet {
+		margin: 0 0 1rem;
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		background: var(--bg-raised);
+	}
+	.unmet h3 {
+		margin: 0 0 0.5rem;
+		font-family: inherit;
+		font-size: 1rem;
+		font-weight: 600;
+		letter-spacing: 0;
+		text-transform: none;
+		color: var(--todo);
+	}
+	.unmet ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: 0.875rem;
+		color: var(--muted);
+	}
+	.unmet li {
+		padding: 0.375rem 0;
+		border-top: 1px solid var(--line);
+	}
+	.notice.warning {
+		border-color: var(--todo);
+		border-left-width: 3px;
+	}
+	.notice.warning p {
+		margin: 0;
 	}
 	.notice {
 		margin: 0 0 1rem;

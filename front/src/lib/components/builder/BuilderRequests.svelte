@@ -108,10 +108,10 @@
 	</div>
 	<div class="tally" aria-live="polite">
 		<span class="tally-total">{t('builder.requests.count.total', { n: summary.total })}</span>
-		<span class="tag good">
+		<span class="tag good" class:zero={summary.confirmed === 0}>
 			<RequestIcon name="check" />{t('builder.requests.count.confirmed', { n: summary.confirmed })}
 		</span>
-		<span class="tag warn">
+		<span class="tag warn" class:zero={summary.review === 0}>
 			<RequestIcon name="question" />{t('builder.requests.count.review', { n: summary.review })}
 		</span>
 		{#if summary.ignored > 0}
@@ -163,7 +163,10 @@
 											{/each}
 										</span>
 									{/if}
-									<span class="why">{state === 'ignored' ? t('builder.requests.ignoredWhy') : why(match)}</span>
+									<!-- A line with no match already says so in its status. -->
+									{#if state !== 'none'}
+										<span class="why">{state === 'ignored' ? t('builder.requests.ignoredWhy') : why(match)}</span>
+									{/if}
 									<button
 										type="button"
 										class="ignore"
@@ -252,8 +255,13 @@
 	.tag.warn {
 		color: var(--todo);
 	}
-	.tag.none {
+	/* A count of zero is not news: it reads like the total, not in its state's colour. */
+	.tag.none,
+	.tag.zero {
 		color: var(--muted);
+	}
+	.tag.zero {
+		font-weight: 400;
 	}
 	.submit {
 		padding: 0.5rem 1.125rem;
@@ -319,7 +327,7 @@
 	.empty {
 		margin: 0;
 		font-size: 0.8125rem;
-		color: var(--faint);
+		color: var(--muted);
 	}
 	.kind ul {
 		display: grid;
@@ -414,7 +422,8 @@
 		align-items: center;
 	}
 	/* A suggestion is dashed: a question. A clear one is solid in the accent, and a confirmed one
-	   solid and tinted in the win colour. */
+	   solid and tinted in the accent too (with its check): never in the win colour, which
+	   means « veut être avec » here and would contradict the « à éviter » block. */
 	.chip {
 		display: inline-flex;
 		align-items: center;
@@ -435,9 +444,9 @@
 	}
 	.chip[aria-pressed='true'] {
 		border-style: solid;
-		border-color: var(--win);
-		background: color-mix(in srgb, var(--win) 16%, transparent);
-		color: var(--win);
+		border-color: var(--accent);
+		background: color-mix(in srgb, var(--accent) 16%, transparent);
+		color: var(--accent);
 	}
 	select {
 		width: 100%;
@@ -449,13 +458,8 @@
 		border-radius: var(--radius);
 		font: inherit;
 	}
-	/* Side by side, every card the same size (the tallest row sets the height); one column on a
-	   phone keeps each card as tall as its content. */
-	@media (min-width: 600px) {
-		.grid {
-			grid-auto-rows: 1fr;
-		}
-	}
+	/* Cards side by side share their row's height (the grid stretches them); rows are never
+	   forced to the tallest card of the whole list, which left most cards mostly blank. */
 	/* On a phone the clusters stack, split by horizontal hairlines, and the actions fall on one grid:
 	   the history icons, then the main button filling the row, then the rest each on a line of their own. */
 	@media (max-width: 599px) {

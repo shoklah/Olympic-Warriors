@@ -30,6 +30,10 @@
 		<DisciplineRail {year} {disciplines} />
 	</div>
 
+	{#if teams.length === 0}
+		<p class="empty">{t('ranking.empty')}</p>
+	{/if}
+
 	<!-- The only list of teams: the podium and the rosters in one card each. -->
 	<div class="list">
 		{#each teams as team}
@@ -46,12 +50,17 @@
 					<span class="name">{team.name}</span>
 					<!-- One span per player so each name stays a single text node, with real
 					     separator spans so copied text keeps the dots. -->
+					<!-- A separator leads its name and sits in the list's negative left margin,
+					     which the roster clips: one that would start a line is never seen, and none
+					     ends a line. -->
 					<span class="roster">
-						{#each team.players as player, i}
-							{#if i > 0}<span class="sep" aria-hidden="true">{' · '}</span>{/if}<span
-								>{fullName(player)}</span
-							>
-						{/each}
+						<span class="members">
+							{#each team.players as player, i}<span class="member"
+									>{#if i > 0}<span class="sep" aria-hidden="true">{' · '}</span>{/if}<span
+										>{fullName(player)}</span
+									></span
+								>{/each}
+						</span>
 					</span>
 				</span>
 				{#if team.total_points !== null}
@@ -145,10 +154,29 @@
 		font-size: 0.75rem;
 		color: var(--muted);
 		overflow-wrap: anywhere;
+		overflow: hidden;
+	}
+
+	.members {
+		display: flex;
+		flex-wrap: wrap;
+		margin-left: -1.2em;
+	}
+
+	.member:first-child {
+		padding-left: 1.2em;
 	}
 
 	.sep {
+		display: inline-block;
+		width: 1.2em;
+		text-align: center;
 		color: var(--ghost);
+	}
+
+	.empty {
+		margin: 0 0 2rem;
+		color: var(--muted);
 	}
 
 	.pts {

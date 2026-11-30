@@ -349,7 +349,9 @@
 					<span class="medallion">
 						<Badge badge={slot.medal} locked={!slot.earned} />
 						{#if slot.earned && slot.count > 1}
-							<span class="chip num" aria-hidden="true">{t('badge.times', { n: slot.count })}</span>
+							<!-- Drawn by CSS from the attribute: text here would be visible text missing from
+							     the button's spoken name ("earned 2 times", never "×2"). -->
+							<span class="chip num" aria-hidden="true" data-times={t('badge.times', { n: slot.count })}></span>
 						{/if}
 						{#if place > 0}
 							<span class="place num" aria-hidden="true" data-testid="order">{place}</span>
@@ -464,7 +466,9 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 6px;
-		padding: 4px;
+		/* No side padding: the longest single words of the catalogue ("Compagnons",
+		   "Décathlonien", "Rassembleur") need the slot's whole width at four per row. */
+		padding: 4px 0;
 		background: none;
 		border: none;
 		border-radius: var(--radius);
@@ -557,6 +561,10 @@
 		line-height: 1.4;
 	}
 
+	.chip::after {
+		content: attr(data-times);
+	}
+
 	.name {
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
@@ -566,11 +574,10 @@
 		font-size: 0.78rem;
 		line-height: 1.25;
 		text-align: center;
-		/* break-word + hyphens, not overflow-wrap: anywhere, which was splitting words
-		   mid-letter ("Rassembleu/r"); html lang is set, so hyphenation picks the right
-		   dictionary. */
+		/* Names break between words only: every word of the catalogue fits the slot, and
+		   hyphenation cut them where there was room ("Rassem-bleur", "Compa-gnons…").
+		   break-word stays as the last resort for a word that would not fit. */
 		overflow-wrap: break-word;
-		hyphens: auto;
 		color: var(--ink);
 	}
 

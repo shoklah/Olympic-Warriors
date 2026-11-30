@@ -121,8 +121,9 @@
 		color: var(--muted);
 	}
 
-	/* The own team is in accent: bold when it won, faded and thin when it lost, so the
-	   outcome reads from its name alone, not only from the opponent's contrast. */
+	/* The own team is in accent: bold when it won, muted and thin when it lost (the muted
+	   token, not an opacity, which dropped the name under 4.5:1 in light), so the outcome
+	   reads from its name alone, not only from the opponent's contrast. */
 	.team.own {
 		color: var(--accent);
 	}
@@ -153,7 +154,7 @@
 	}
 
 	.team.own.loser {
-		opacity: 0.55;
+		color: var(--muted);
 		font-weight: 400;
 	}
 

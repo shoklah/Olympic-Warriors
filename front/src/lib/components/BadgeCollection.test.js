@@ -101,7 +101,8 @@ describe('BadgeCollection', () => {
 	it('names a repeated slot with a spoken count, not "×N", and still shows the ×N chip', () => {
 		renderCollection(badges);
 		const champion = screen.getByRole('button', { name: 'Champion, badge earned 2 times' });
-		expect(champion).toHaveTextContent('×2');
+		expect(champion.querySelector('.chip')).toHaveAttribute('data-times', '×2');
+		expect(champion).not.toHaveTextContent('×2');
 	});
 
 	it('opens a sheet on click, named after the badge, with the entry detail and next tier', async () => {

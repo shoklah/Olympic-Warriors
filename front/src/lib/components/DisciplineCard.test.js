@@ -6,13 +6,14 @@ import DisciplineCard from './DisciplineCard.svelte';
 const props = { href: '/2026/disciplines/10', discipline: 'Relay', name: 'Relay', subtitle: '2 rounds' };
 
 describe('DisciplineCard', () => {
-	it('is one link named after the discipline, its subtitle shown', () => {
+	it('is one link named after the discipline alone, its subtitle shown beside it', () => {
 		renderWith(DisciplineCard, props);
 
 		const card = screen.getByRole('link', { name: 'Relay' });
 		expect(card).toHaveAttribute('href', '/2026/disciplines/10');
-		expect(card).toHaveTextContent('Relay 2 rounds');
-		expect(card).not.toHaveClass('unrevealed');
+		expect(card).toHaveTextContent(/^Relay$/);
+		expect(card.closest('.card')).toHaveTextContent('Relay 2 rounds');
+		expect(card.closest('.card')).not.toHaveClass('unrevealed');
 	});
 
 	it('takes another accessible name when given one', () => {
@@ -32,6 +33,6 @@ describe('DisciplineCard', () => {
 	it('marks an unrevealed discipline', () => {
 		renderWith(DisciplineCard, { ...props, unrevealed: true });
 
-		expect(screen.getByRole('link', { name: 'Relay' })).toHaveClass('unrevealed');
+		expect(screen.getByRole('link', { name: 'Relay' }).closest('.card')).toHaveClass('unrevealed');
 	});
 });

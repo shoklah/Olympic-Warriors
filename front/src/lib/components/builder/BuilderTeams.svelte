@@ -1,7 +1,7 @@
 <script>
 	import { createEventDispatcher } from 'svelte';
 	import { useLocale, useT } from '$lib/i18n';
-	import { fullName } from '$lib/players';
+	import { formatAverage, fullName } from '$lib/players';
 	import PlayerCard from './PlayerCard.svelte';
 	import HistoryButtons from './HistoryButtons.svelte';
 	import ToolSwitch from './ToolSwitch.svelte';
@@ -30,6 +30,8 @@
 	let unmetOpen = false;
 	$: if (unmet.length === 0) unmetOpen = false;
 	const skillName = (s) => (locale === 'en' ? s.name_en : s.name_fr);
+	/** The name without its bracketed explanation, to fit beside a bar: the player sheet's words, not the code. */
+	const shortSkill = (s) => skillName(s).replace(/\s*\(.*\)\s*$/, '');
 
 	// The column a card is being dragged over: 'tray' or the team's index.
 	let over = null;
@@ -153,13 +155,13 @@
 			<h3>{t('builder.team', { n: i + 1 })}</h3>
 			<p class="stats">
 				<span>{t('builder.size', { n: team.players.length })}</span>
-				{#if result?.teams[i]}<span class="num">{t('builder.average', { rating: result.teams[i].rating.toFixed(1) })}</span>{/if}
+				{#if result?.teams[i]}<span class="num">{t('builder.average', { rating: formatAverage(result.teams[i].rating, locale) })}</span>{/if}
 			</p>
 			{#if result?.teams[i]}
 				<ul class="bars" aria-hidden="true">
 					{#each skills as s}
-						<li title="{skillName(s)} {result.teams[i].skills[s.identifier].toFixed(1)}">
-							<span class="tag">{s.identifier}</span>
+						<li title="{skillName(s)} {formatAverage(result.teams[i].skills[s.identifier], locale)}">
+							<span class="tag">{shortSkill(s)}</span>
 							<span class="track"><span class="fill" style="width: {result.teams[i].skills[s.identifier] * 10}%"></span></span>
 						</li>
 					{/each}
@@ -412,15 +414,13 @@
 	}
 	.bars li {
 		display: grid;
-		grid-template-columns: 2.75rem 1fr;
+		grid-template-columns: minmax(0, 9.5rem) minmax(3rem, 1fr);
 		gap: 0.5rem;
 		align-items: center;
 		list-style: none;
 	}
 	.tag {
-		font-size: 0.6875rem;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
+		font-size: 0.75rem;
 		color: var(--muted);
 		white-space: nowrap;
 		overflow: hidden;
