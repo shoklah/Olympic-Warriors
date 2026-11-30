@@ -7,6 +7,7 @@ import { createServer as createHttpServer } from 'node:http';
 import { parseArgs } from 'node:util';
 import { createServer } from 'vite';
 import { respond, tokenFor } from './routes.js';
+import { TOKEN_COOKIE } from '../../src/lib/session.js';
 
 const { values } = parseArgs({
 	options: { port: { type: 'string', default: '4173' }, host: { type: 'boolean', default: false } }
@@ -33,9 +34,10 @@ const asCookie = {
 			const token = tokenFor(new URL(req.url, 'http://localhost'));
 			if (token) {
 				// Replace any token cookie: the parser keeps the first of two.
-				const others = (req.headers.cookie ?? '').split('; ').filter((c) => c && !c.startsWith('token='));
-				req.headers.cookie = [...others, `token=${token}`].join('; ');
-				res.setHeader('Set-Cookie', `token=${token}; Path=/; SameSite=Lax`);
+				const cookie = `${TOKEN_COOKIE}=${token}`;
+				const others = (req.headers.cookie ?? '').split('; ').filter((c) => c && !c.startsWith(`${TOKEN_COOKIE}=`));
+				req.headers.cookie = [...others, cookie].join('; ');
+				res.setHeader('Set-Cookie', `${cookie}; Path=/; SameSite=Lax`);
 			}
 			next();
 		});
