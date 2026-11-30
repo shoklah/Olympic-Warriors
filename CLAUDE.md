@@ -154,7 +154,7 @@ Tests sit next to what they cover (`src/lib/*.test.js` for the helpers, `page.te
 
 ## Code conventions
 
-- Every shared component of `front/src/lib/components/` and `builder/` has a section in the dev-only `/catalog` (`routes/catalog`, its load a 404 outside `dev`): an `<h2>` with the file name, its variants and states side by side from `$lib/fixtures/`; a dialog opens from a button or `?open=<Component>`, the Header's phone menu from `?open=menu`. A new or changed shared component updates its section in the same change.
+- Every shared component of `front/src/lib/components/` and `builder/` has a section in the dev-only `/catalog` (`routes/catalog`, its load a 404 outside `dev`): an `<h2>` with the file name, its variants and states side by side from `$lib/fixtures/`; a dialog opens from a button or `?open=<Component>` (`?open=<Component>-<state>` for its other states), the Header's phone menu from `?open=menu`; an organiser variant sets the context through the catalog's `OrganiserContext`. A new or changed shared component updates its section in the same change.
 - The catalog's own labels are plain English, outside the `t` dictionaries: it is a dev tool no visitor sees.
 
 ## Knowledge graph

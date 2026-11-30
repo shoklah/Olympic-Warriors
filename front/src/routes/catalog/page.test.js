@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import { onMount } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWith } from '$lib/test-utils';
@@ -46,6 +46,8 @@ const visit = (search = '') => {
 	return renderWith(Page, { data });
 };
 
+const section = (name) => within(screen.getByRole('heading', { level: 2, name }).closest('section'));
+
 afterEach(() => {
 	nav.callbacks = [];
 	document.body.style.overflow = '';
@@ -83,5 +85,44 @@ describe('catalog page', () => {
 		visit();
 
 		expect(screen.getAllByRole('button', { name: 'Menu' })[0]).toHaveAttribute('aria-expanded', 'false');
+	});
+
+	it('labels each PlayerCard state, each card in a list of its own', () => {
+		visit();
+
+		for (const label of ['not placed', 'placed with notes', 'locked', 'incomplete, unmet request']) {
+			const variant = section('PlayerCard').getByText(label).closest('.variant');
+			expect(within(variant).getAllByRole('listitem'), label).toHaveLength(1);
+		}
+	});
+
+	it('shows the organiser headers without ?as=', () => {
+		visit();
+
+		expect(section('Header').getAllByRole('button', { name: 'Orga · Log out' })).toHaveLength(2);
+	});
+
+	it('shows a TabBar with the photos tab', () => {
+		visit();
+
+		expect(section('TabBar').getByRole('link', { name: 'Photos' })).toBeInTheDocument();
+	});
+
+	it('shows the BuilderTeams too-few error', () => {
+		visit();
+
+		expect(section('BuilderTeams').getByText('There must be at least two teams: lower the number of players per team.')).toBeInTheDocument();
+	});
+
+	it.each([
+		['?open=BadgeSheet-locked', /Podium regular/],
+		['?open=BadgeSheet-out-of-reach', /Out of reach: one of the first three ranked editions was off the podium/],
+		['?open=ScoreSheet-error', /Could not save/],
+		['?open=PhotoEditor-locked', /Photo uploads have been turned off by an organiser/],
+		['?open=PlayerSheet-compare', /Effect of the swap/]
+	])('opens the extra dialog state %s', (search, text) => {
+		visit(search);
+
+		expect(screen.getByRole('dialog')).toHaveTextContent(text);
 	});
 });

@@ -4,6 +4,9 @@
 	import { badgeCollection } from '$lib/badges';
 	import { disciplineSchedule } from '$lib/edition';
 	import { features, makeScorer } from '$lib/builder/score.js';
+	import { emptyDraft, swapBlock } from '$lib/builder/plan.js';
+	import { swapPreview } from '$lib/builder/compare.js';
+	import { fullName } from '$lib/players';
 	import AllTimeTable from '$lib/components/AllTimeTable.svelte';
 	import Avatar from '$lib/components/Avatar.svelte';
 	import Badge from '$lib/components/Badge.svelte';
@@ -33,12 +36,14 @@
 	import PlayerSheet from '$lib/components/builder/PlayerSheet.svelte';
 	import RequestIcon from '$lib/components/builder/RequestIcon.svelte';
 	import ToolSwitch from '$lib/components/builder/ToolSwitch.svelte';
+	import OrganiserContext from './OrganiserContext.svelte';
 
 	export let data;
 
 	// The dev-only catalog of the shared components, for the UI checks' screenshots: its
 	// labels are plain English, outside the dictionaries. `?open=<Component>` opens that
-	// dialog (or renders the hub) on load, `?open=menu` the Header section's phone menu.
+	// dialog (or renders the hub) on load, `?open=<Component>-<state>` a dialog in another
+	// state, `?open=menu` the Header section's phone menu.
 	let open = $page.url.searchParams.get('open');
 	const show = (name) => () => (open = name);
 	const hide = () => (open = null);
@@ -54,15 +59,28 @@
 
 	const { summary, summaryStaff, leaderboard, profile, allTime, held, builderPayload, registrationPayload } = data;
 	const collection = badgeCollection(profile.badges);
-	const veteran = collection.families.flatMap((f) => f.slots).find((s) => s.code === 'veteran');
+	const slotOf = (code) => collection.families.flatMap((f) => f.slots).find((s) => s.code === code);
+	// One sheet, its slot by state: earned and tiered, not earned with progress, out of reach.
+	const badgeSheets = { BadgeSheet: slotOf('veteran'), 'BadgeSheet-locked': slotOf('podium-regular'), 'BadgeSheet-out-of-reach': slotOf('lucky-charm') };
 	const game = disciplineSchedule(summary, 10)[0].games[0];
 	const editions = [summary.edition, { ...summary.edition, id: 2, year: 2025 }];
 	const player = { id: 34, first_name: profile.first_name, last_name: profile.last_name, photo: profile.photo, is_person: true, can_register: true };
+	const headers = [
+		['visitor', null, false],
+		['player', player, false],
+		['organiser', null, true],
+		['organiser who plays', player, true]
+	];
 
 	const { players, skills } = builderPayload;
 	const teams = [{ players: [1, 2, 3] }, { players: [4, 5] }];
 	const result = makeScorer(players, [], skills)(teams.map((tm) => tm.players));
 	const incomplete = new Set(players.filter((p) => features(p, skills).incomplete).map((p) => p.id));
+	// The compare view: Léa (team 1) against Inès (team 2), as the builder page derives it.
+	const draft = { ...emptyDraft(), teams };
+	const candidates = players
+		.filter((p) => p.id !== 1)
+		.map((p) => ({ id: p.id, name: fullName(p), teamIndex: teams.findIndex((tm) => tm.players.includes(p.id)), rating: p.rating }));
 	const steps = [1, 2, 3].map((n) => ({ n, label: `Step ${n}` }));
 	const apply = { teamCount: 2, placedCount: 5, unplacedCount: 0, registrationOpen: false, nameOf: (id) => `Player ${id}` };
 </script>
@@ -72,7 +90,7 @@
 
 	<section>
 		<h2>AllTimeTable</h2>
-		<div class="variants">
+		<div class="variants column">
 			<div class="variant"><p class="label">filled</p><AllTimeTable table={allTime} /></div>
 			<div class="variant"><p class="label">empty</p><AllTimeTable table={{ ...allTime, years: [], players: [] }} /></div>
 		</div>
@@ -101,7 +119,7 @@
 
 	<section>
 		<h2>BadgeCollection</h2>
-		<div class="variants">
+		<div class="variants column">
 			<div class="variant"><p class="label">visitor</p><BadgeCollection {collection} badgeStats={profile.badge_stats} progress={profile.progress} /></div>
 			<div class="variant"><p class="label">owner</p><BadgeCollection {collection} badgeStats={profile.badge_stats} progress={profile.progress} editable showcase={profile.showcase} /></div>
 		</div>
@@ -109,8 +127,12 @@
 
 	<section>
 		<h2>BadgeSheet</h2>
-		<button type="button" class="pill" on:click={show('BadgeSheet')}>Open</button>
-		<BadgeSheet slot={veteran} open={open === 'BadgeSheet'} badgeStats={profile.badge_stats} progress={profile.progress} on:close={hide} />
+		<div class="variants">
+			<button type="button" class="pill" on:click={show('BadgeSheet')}>Earned, tiered</button>
+			<button type="button" class="pill" on:click={show('BadgeSheet-locked')}>Not earned, with progress</button>
+			<button type="button" class="pill" on:click={show('BadgeSheet-out-of-reach')}>Out of reach</button>
+		</div>
+		<BadgeSheet slot={badgeSheets[open] ?? badgeSheets.BadgeSheet} open={open in badgeSheets} badgeStats={profile.badge_stats} progress={profile.progress} on:close={hide} />
 	</section>
 
 	<section>
@@ -154,14 +176,21 @@
 		</div>
 	</section>
 
-	<section bind:this={headerSection}>
-		<h2>Header</h2>
-		<div class="variants column">
-			<div class="variant"><p class="label">visitor</p><Header /></div>
-			<div class="variant"><p class="label">player</p><Header me={player} /></div>
-		</div>
-	</section>
+</div>
 
+<!-- Outside the page column: the header is a full-width bar on the site. Each variant is a
+     layer above the next, so an open phone menu is drawn over the variants below it. -->
+<section bind:this={headerSection}>
+	<h2 class="page">Header</h2>
+	{#each headers as [label, me, organiser], i}
+		<div class="header-frame" style:z-index={headers.length - i}>
+			<p class="label page">{label}</p>
+			<OrganiserContext {organiser}><Header {me} /></OrganiserContext>
+		</div>
+	{/each}
+</section>
+
+<div class="page">
 	<section>
 		<h2>MedalRank</h2>
 		<div class="variants">
@@ -195,8 +224,11 @@
 
 	<section>
 		<h2>PhotoEditor</h2>
-		<button type="button" class="pill" on:click={show('PhotoEditor')}>Open</button>
-		<PhotoEditor open={open === 'PhotoEditor'} photo={profile.photo} name={profile} on:close={hide} />
+		<div class="variants">
+			<button type="button" class="pill" on:click={show('PhotoEditor')}>Open</button>
+			<button type="button" class="pill" on:click={show('PhotoEditor-locked')}>Locked by an organiser</button>
+		</div>
+		<PhotoEditor open={open === 'PhotoEditor' || open === 'PhotoEditor-locked'} locked={open === 'PhotoEditor-locked'} photo={profile.photo} name={profile} on:close={hide} />
 	</section>
 
 	<section>
@@ -211,8 +243,11 @@
 
 	<section>
 		<h2>ScoreSheet</h2>
-		<button type="button" class="pill" on:click={show('ScoreSheet')}>Open</button>
-		<ScoreSheet {game} roundNumber={1} open={open === 'ScoreSheet'} on:close={hide} />
+		<div class="variants">
+			<button type="button" class="pill" on:click={show('ScoreSheet')}>Open</button>
+			<button type="button" class="pill" on:click={show('ScoreSheet-error')}>With an error</button>
+		</div>
+		<ScoreSheet {game} roundNumber={1} open={open === 'ScoreSheet' || open === 'ScoreSheet-error'} error={open === 'ScoreSheet-error' ? 'orga.error.failed' : null} on:close={hide} />
 	</section>
 
 	<section>
@@ -244,7 +279,10 @@
 	<section>
 		<h2>TabBar</h2>
 		<!-- The bar is fixed to the viewport on phones and hidden from 1000px: the frame holds it here. -->
-		<div class="tabbar-frame"><TabBar year={2026} pathname="/2026/ranking" /></div>
+		<div class="variants column">
+			<div class="variant"><p class="label">ranking</p><div class="tabbar-frame"><TabBar year={2026} pathname="/2026/ranking" /></div></div>
+			<div class="variant"><p class="label">with photos</p><div class="tabbar-frame"><TabBar year={2026} pathname="/2026/disciplines" photosUrl="https://photos.example" /></div></div>
+		</div>
 	</section>
 
 	<section>
@@ -275,6 +313,10 @@
 				<p class="label">proposed</p>
 				<BuilderTeams {players} {teams} unplaced={[6]} {result} {skills} perTeam={3} locked={[1]} {incomplete} notesFor={() => []} canUndo />
 			</div>
+			<div class="variant">
+				<p class="label">too few teams</p>
+				<BuilderTeams {players} teams={[]} unplaced={players.map((p) => p.id)} result={null} {skills} perTeam={20} locked={[]} {incomplete} notesFor={() => []} tooFew />
+			</div>
 		</div>
 	</section>
 
@@ -288,18 +330,37 @@
 
 	<section>
 		<h2>PlayerCard</h2>
-		<ul class="variants cards">
-			<PlayerCard player={players[0]} teamCount={0} />
-			<PlayerCard player={players[0]} teamCount={2} index={0} notes={['+ Paul Durand', '− Zoé']} />
-			<PlayerCard player={players[1]} teamCount={2} index={1} locked />
-			<PlayerCard player={players[4]} teamCount={2} incomplete unmet={['Wanted to be with Léa Martin']} />
-		</ul>
+		<!-- At the team board's column width (BuilderTeams `.board`): a placed card's buttons need it. -->
+		<div class="variants">
+			<div class="variant card"><p class="label">not placed</p><ul><PlayerCard player={players[0]} teamCount={0} /></ul></div>
+			<div class="variant card"><p class="label">placed with notes</p><ul><PlayerCard player={players[0]} teamCount={2} index={0} notes={['+ Paul Durand', '− Zoé']} /></ul></div>
+			<div class="variant card"><p class="label">locked</p><ul><PlayerCard player={players[1]} teamCount={2} index={1} locked /></ul></div>
+			<div class="variant card"><p class="label">incomplete, unmet request</p><ul><PlayerCard player={players[4]} teamCount={2} incomplete unmet={['Wanted to be with Léa Martin']} /></ul></div>
+		</div>
 	</section>
 
 	<section>
 		<h2>PlayerSheet</h2>
-		<button type="button" class="pill" on:click={show('PlayerSheet')}>Open</button>
-		<PlayerSheet open={open === 'PlayerSheet'} player={players[0]} {skills} teamIndex={0} on:close={hide} />
+		<div class="variants">
+			<button type="button" class="pill" on:click={show('PlayerSheet')}>Open</button>
+			<button type="button" class="pill" on:click={show('PlayerSheet-compare')}>Compared, swap preview</button>
+		</div>
+		{#if open === 'PlayerSheet-compare'}
+			<PlayerSheet
+				open
+				player={players[0]}
+				{skills}
+				teamIndex={0}
+				{candidates}
+				other={players[3]}
+				otherTeamIndex={1}
+				swapReason={swapBlock(draft, 1, 4)}
+				swapView={swapPreview(draft, 1, 4, makeScorer(players, [], skills))}
+				on:close={hide}
+			/>
+		{:else}
+			<PlayerSheet open={open === 'PlayerSheet'} player={players[0]} {skills} teamIndex={0} on:close={hide} />
+		{/if}
 	</section>
 
 	<section>
@@ -328,14 +389,14 @@
 	.variants {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: flex-start;
 		gap: 1.25rem;
 		margin: 0;
-		padding: 0;
-		list-style: none;
 	}
 
 	.column {
 		flex-direction: column;
+		align-items: stretch;
 	}
 
 	.variant {
@@ -347,10 +408,23 @@
 		margin: 0 0 0.5rem;
 	}
 
-	.cards {
-		display: grid;
-		/* The team board's column width (BuilderTeams `.board`): a placed card's buttons need it. */
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+	.card {
+		width: min(100%, 17rem);
+	}
+
+	.card ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.header-frame {
+		position: relative;
+		margin: 0 0 1.25rem;
+	}
+
+	.header-frame > .label {
+		margin-block: 0 0.5rem;
 	}
 
 	.tabbar-frame {
