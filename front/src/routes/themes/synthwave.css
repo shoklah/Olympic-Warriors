@@ -1,0 +1,71 @@
+/*
+ * Synthwave, the site's one theme (DESIGN.md): its fonts and tokens.
+ * Dark only. Components read these tokens and never test which theme is on.
+ */
+
+/* Self-hosted latin subsets, see static/fonts/OFL.txt. */
+@font-face {
+	font-family: 'Orbitron';
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src: url('/fonts/orbitron-500.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Orbitron';
+	font-style: normal;
+	font-weight: 900;
+	font-display: swap;
+	src: url('/fonts/orbitron-900.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Jost';
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url('/fonts/jost-variable.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Monoton';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/monoton-400.woff2') format('woff2');
+}
+
+:root {
+	color-scheme: dark;
+	--primary: #ffb347;       /* amber: active states, the current tab, neon headings */
+	--on-primary: #07040a;
+	--bg: #07040a;            /* page, below the horizon */
+	--bg-raised: #110a12;     /* rows, cards, tiles */
+	--bg-sunken: #05030a;     /* inset blocks */
+	--panel: rgba(7, 4, 10, 0.86); /* opaque enough to read over the grid */
+	--scrim: rgba(0, 0, 0, 0.6);   /* modal backdrop */
+	--line: rgba(255, 150, 60, 0.22);
+	--line-strong: rgba(255, 150, 60, 0.5);
+	--ink: #fff7dc;           /* headings, winners */
+	--text: #f9f3c1;          /* body, the brand cream */
+	--muted: #cfac7e;         /* secondary */
+	--faint: #a3845f;         /* tertiary */
+	--ghost: #5d4a36;         /* decorative only, never carries meaning */
+	--accent: #f9f3c1;
+	--hot: #ff7b1c;           /* glow colour, the sun's lower bands; never text */
+	--gold: #ffd166;  --silver: #ece8d8;  --bronze: #ff9447;
+	--win: #8ee08a;   --loss: #ff6b8b;    --todo: #5cc8ff;
+	--icon-filter: none;                /* the badge glyphs are white SVGs */
+	--icon-filter-on-accent: invert(1); /* on an accent fill */
+	--font-display: 'Orbitron', sans-serif;
+	--font-body: 'Jost', sans-serif;
+	--font-neon: 'Monoton', 'Orbitron', sans-serif;
+	--radius: 6px;  --radius-lg: 10px;  --radius-pill: 999px;
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);        /* long, smooth landings */
+	--ease-switch-off: cubic-bezier(0.5, 0, 0.75, 0); /* the page leaving only */
+	--dur-press: 150ms;
+	--dur-enter: 600ms;
+	--stagger: 70ms;
+	--dur-ignite: 800ms;
+}

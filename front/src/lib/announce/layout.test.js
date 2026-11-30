@@ -15,8 +15,20 @@ const manyTeams = (n, perTeam = 3) =>
 
 describe('fontString', () => {
 	it('builds the CSS font of a text item', () => {
-		expect(fontString({ family: 'display', weight: 400, size: 64 })).toBe('400 64px "Bebas Neue", sans-serif');
-		expect(fontString({ family: 'body', weight: 600, size: 30 })).toBe('600 30px Inter, sans-serif');
+		expect(fontString({ family: 'display', weight: 900, size: 64 })).toBe('900 64px Orbitron, sans-serif');
+		expect(fontString({ family: 'body', weight: 600, size: 30 })).toBe('600 30px Jost, sans-serif');
+	});
+
+	// Orbitron is self-hosted at 500 and 900 only: the images draw their display texts at 900.
+	it('sets every display text of the images in Orbitron 900', () => {
+		const teams = manyTeams(3);
+		const options = { photos: false, measure, labels };
+		const display = [...texts(posterLayout(teams, options)), ...texts(cardLayout(teams[0], options))].filter(
+			(i) => i.family === 'display'
+		);
+
+		expect(display.length).toBeGreaterThan(0);
+		expect(display.every((i) => i.weight === 900)).toBe(true);
 	});
 });
 

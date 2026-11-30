@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { handle } from './hooks.server.js';
 
-const HTML = '<html lang="%lang%" data-theme="%theme%">';
+const HTML = '<html lang="%lang%">';
 
 const run = (cookies) => {
 	const event = { cookies: { get: (name) => cookies[name] }, setHeaders: vi.fn() };
@@ -12,15 +12,9 @@ const run = (cookies) => {
 
 describe('handle', () => {
 	it('fills the html lang from the cookie, French by default', async () => {
-		expect((await run({ lang: 'en' })).html).toBe('<html lang="en" data-theme="system">');
-		expect((await run({})).html).toBe('<html lang="fr" data-theme="system">');
-		expect((await run({ lang: 'de' })).html).toBe('<html lang="fr" data-theme="system">');
-	});
-
-	it('fills the html theme from the cookie, the device setting by default', async () => {
-		expect((await run({ theme: 'light' })).html).toBe('<html lang="fr" data-theme="light">');
-		expect((await run({ theme: 'dark', lang: 'en' })).html).toBe('<html lang="en" data-theme="dark">');
-		expect((await run({ theme: 'sepia' })).html).toBe('<html lang="fr" data-theme="system">');
+		expect((await run({ lang: 'en' })).html).toBe('<html lang="en">');
+		expect((await run({})).html).toBe('<html lang="fr">');
+		expect((await run({ lang: 'de' })).html).toBe('<html lang="fr">');
 	});
 
 	it('lets universal loads read the content type during SSR, and no other header', async () => {

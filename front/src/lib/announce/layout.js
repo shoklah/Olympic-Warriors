@@ -3,7 +3,7 @@ import { fullName } from '$lib/players';
 /** Sizes of the poster, in canvas pixels. */
 export const POSTER = { width: 1600, margin: 80, gap: 40, header: 300, pad: 32, title: 92, rowPhotos: 80, rowPlain: 48, avatar: 60 };
 const CARD = { size: 1080, margin: 72, areaTop: 470, gap: 32 };
-const FAMILIES = { display: '"Bebas Neue", sans-serif', body: 'Inter, sans-serif' };
+const FAMILIES = { display: 'Orbitron, sans-serif', body: 'Jost, sans-serif' };
 
 /** The CSS font of a text item (the painter and the measurer use the same string). */
 export const fontString = ({ family, weight, size }) => `${weight} ${size}px ${FAMILIES[family]}`;
@@ -65,7 +65,7 @@ export function posterLayout(teams, { photos, measure, labels, width = POSTER.wi
 	const headX = margin + logoW + 40;
 	const headWidth = width - headX - margin;
 	items.push({ type: 'logo', x: margin, y: 64, w: logoW, h: 125 });
-	items.push(text(headX, 150, labels.title, fitText(measure, labels.title, { family: 'display', weight: 400, size: 104, min: 56, maxWidth: headWidth }), { family: 'display', weight: 400, color: 'ink' }));
+	items.push(text(headX, 150, labels.title, fitText(measure, labels.title, { family: 'display', weight: 900, size: 104, min: 56, maxWidth: headWidth }), { family: 'display', weight: 900, color: 'ink' }));
 	items.push(text(headX, 210, labels.subtitle, fitText(measure, labels.subtitle, { family: 'body', weight: 500, size: 36, min: 22, maxWidth: headWidth }), { family: 'body', weight: 500, color: 'muted' }));
 	items.push({ type: 'rect', x: headX, y: 244, w: 160, h: 4, fill: 'gold' });
 
@@ -74,8 +74,8 @@ export function posterLayout(teams, { photos, measure, labels, width = POSTER.wi
 		chunk.forEach((t, col) => {
 			const x = margin + col * (colW + gap);
 			items.push({ type: 'rect', x, y, w: colW, h: heights[row], fill: 'raised', stroke: 'line', radius: 20 });
-			const name = fitText(measure, t.name, { family: 'display', weight: 400, size: 64, min: 36, maxWidth: colW - 2 * pad });
-			items.push(text(x + pad, y + pad + 56, name.text, { size: name.size }, { family: 'display', weight: 400, color: 'accent' }));
+			const name = fitText(measure, t.name, { family: 'display', weight: 900, size: 64, min: 36, maxWidth: colW - 2 * pad });
+			items.push(text(x + pad, y + pad + 56, name.text, { size: name.size }, { family: 'display', weight: 900, color: 'accent' }));
 			items.push({ type: 'rect', x: x + pad, y: y + pad + POSTER.title - 14, w: 72, h: 4, fill: 'gold' });
 			const offset = photos ? avatarSize + 20 : 0;
 			orderedPlayers(t.players).forEach((p, i) => {
@@ -101,8 +101,8 @@ export function cardLayout(team, { photos, measure, labels, size = CARD.size }) 
 	items.push({ type: 'logo', x: margin, y: margin, w: 84, h: 80 });
 	items.push(text(size - margin, margin + 52, labels.event, fitText(measure, labels.event, { family: 'body', weight: 600, size: 30, min: 20, maxWidth: size - 2 * margin - 120 }), { family: 'body', weight: 600, color: 'muted', align: 'right' }));
 
-	const name = fitText(measure, team.name, { family: 'display', weight: 400, size: 168, min: 72, maxWidth: size - 2 * margin });
-	items.push(text(size / 2, 380, name.text, { size: name.size }, { family: 'display', weight: 400, color: 'ink', align: 'center' }));
+	const name = fitText(measure, team.name, { family: 'display', weight: 900, size: 168, min: 72, maxWidth: size - 2 * margin });
+	items.push(text(size / 2, 380, name.text, { size: name.size }, { family: 'display', weight: 900, color: 'ink', align: 'center' }));
 	items.push({ type: 'rect', x: size / 2 - 80, y: 408, w: 160, h: 6, fill: 'gold' });
 
 	const players = orderedPlayers(team.players);

@@ -25,7 +25,7 @@ export async function loadImages(urls, timeoutMs = LOAD_TIMEOUT) {
 	return new Map(loaded.filter(([, image]) => image));
 }
 
-const FACES = ['400 40px "Bebas Neue"', '500 20px Inter', '600 20px Inter', '700 20px Inter'];
+const FACES = ['900 40px Orbitron', '500 20px Orbitron', '400 20px Jost', '600 20px Jost'];
 
 /** Resolves once the site's fonts are loaded, so the first draw is not in a fallback face. */
 export async function fontsReady(timeoutMs = LOAD_TIMEOUT) {

@@ -3,21 +3,17 @@ import { describe, expect, it } from 'vitest';
 
 // Vitest runs from the front root; import.meta.url is a Vite URL here, not file://.
 const css = readFileSync('src/routes/styles.css', 'utf8');
+const theme = readFileSync('src/routes/themes/synthwave.css', 'utf8');
 
-/** The custom properties declared in the one rule whose selector is exactly `selector`. */
-const tokens = (selector) => {
-	const at = css.indexOf(`${selector} {`);
+/** The custom properties declared in the one rule of `source` whose selector is exactly `selector`. */
+const tokens = (source, selector) => {
+	const at = source.indexOf(`${selector} {`);
 	expect(at, `no rule for ${selector}`).toBeGreaterThan(-1);
-	const body = css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at));
+	const body = source.slice(source.indexOf('{', at) + 1, source.indexOf('}', at));
 	return Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 };
 
-const dark = tokens(':root');
-const light = tokens(":root[data-theme='light']:not(:has([data-always-dark]))");
-const systemLight = tokens(":root[data-theme='system']:not(:has([data-always-dark]))");
-
-// Shared by both themes, so only `:root` declares them.
-const LAYOUT = ['--font-display', '--font-body', '--radius', '--radius-lg', '--radius-pill', '--page', '--tabbar'];
+const synthwave = tokens(theme, ':root');
 
 /** WCAG 2 contrast ratio of two `#rrggbb` colours. */
 const contrast = (a, b) => {
@@ -31,41 +27,70 @@ const contrast = (a, b) => {
 	return (hi + 0.05) / (lo + 0.05);
 };
 
-describe('themes', () => {
-	it('declares the same light theme for a chosen and a device-picked light', () => {
-		expect(systemLight).toEqual(light);
+describe('the Synthwave theme', () => {
+	it('comes first in styles.css', () => {
+		expect(css.trimStart().startsWith("@import './themes/synthwave.css';")).toBe(true);
 	});
 
-	it('redefines every theme token of the dark default, and nothing else', () => {
-		const themed = Object.keys(dark).filter((name) => !LAYOUT.includes(name));
-		expect(Object.keys(light).sort()).toEqual(themed.sort());
+	it('declares the colour roles of DESIGN.md', () => {
+		expect(synthwave).toMatchObject({
+			'--primary': '#ffb347',
+			'--on-primary': '#07040a',
+			'--bg': '#07040a',
+			'--bg-raised': '#110a12',
+			'--bg-sunken': '#05030a',
+			'--panel': 'rgba(7, 4, 10, 0.86)',
+			'--scrim': 'rgba(0, 0, 0, 0.6)',
+			'--line': 'rgba(255, 150, 60, 0.22)',
+			'--line-strong': 'rgba(255, 150, 60, 0.5)',
+			'--ink': '#fff7dc',
+			'--text': '#f9f3c1',
+			'--muted': '#cfac7e',
+			'--faint': '#a3845f',
+			'--ghost': '#5d4a36',
+			'--accent': '#f9f3c1',
+			'--hot': '#ff7b1c',
+			'--gold': '#ffd166',
+			'--silver': '#ece8d8',
+			'--bronze': '#ff9447',
+			'--win': '#8ee08a',
+			'--loss': '#ff6b8b',
+			'--todo': '#5cc8ff'
+		});
 	});
 
-	describe.each([
-		['dark', dark],
-		['light', light]
-	])('%s', (_name, theme) => {
-		const surfaces = ['--bg', '--bg-raised', '--bg-sunken'];
+	const surfaces = ['--bg', '--bg-raised', '--bg-sunken'];
 
-		// Body-size text: headings, body, links, secondary lines, medals and outcomes.
-		it.each(['--ink', '--text', '--accent', '--muted', '--gold', '--silver', '--bronze', '--win', '--loss', '--todo'])(
-			'%s reads at 4.5:1 on every surface',
-			(token) => {
-				for (const surface of surfaces) {
-					expect(contrast(theme[token], theme[surface]), `${token} on ${surface}`).toBeGreaterThanOrEqual(4.5);
-				}
-			}
-		);
-
-		it('--faint, large text only, reads at 3:1 on every surface', () => {
+	// Body-size text: headings, body, links, secondary lines, medals and outcomes.
+	it.each(['--ink', '--text', '--accent', '--muted', '--gold', '--silver', '--bronze', '--win', '--loss', '--todo'])(
+		'%s reads at 4.5:1 on every surface',
+		(token) => {
 			for (const surface of surfaces) {
-				expect(contrast(theme['--faint'], theme[surface]), surface).toBeGreaterThanOrEqual(3);
+				expect(contrast(synthwave[token], synthwave[surface]), `${token} on ${surface}`).toBeGreaterThanOrEqual(4.5);
 			}
-		});
+		}
+	);
 
-		it('--bg reads at 4.5:1 on an accent fill (buttons, the ORGA pill)', () => {
-			expect(contrast(theme['--bg'], theme['--accent'])).toBeGreaterThanOrEqual(4.5);
-		});
+	it('--faint, large text only, reads at 3:1 on every surface', () => {
+		for (const surface of surfaces) {
+			expect(contrast(synthwave['--faint'], synthwave[surface]), surface).toBeGreaterThanOrEqual(3);
+		}
+	});
+
+	it('--on-primary reads at 4.5:1 on a --primary fill (the filled buttons)', () => {
+		expect(contrast(synthwave['--on-primary'], synthwave['--primary'])).toBeGreaterThanOrEqual(4.5);
+	});
+
+	// Orbitron has no tabular figures: a column of numbers is set in the body face.
+	it('sets figures (.num) in Jost 600 with tabular figures', () => {
+		const num = rule('.num');
+		expect(num).toMatch(/font-family:\s*var\(--font-body\);/);
+		expect(num).toMatch(/font-weight:\s*600;/);
+		expect(num).toMatch(/font-variant-numeric:\s*tabular-nums;/);
+	});
+
+	it('has one polarity: no block overrides the root tokens', () => {
+		expect(css + theme).not.toMatch(/:root\[/);
 	});
 });
 

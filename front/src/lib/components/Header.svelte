@@ -44,20 +44,10 @@
 
 	const switchYear = (event) => goto(switchYearPath($page.url.pathname, event.target.value));
 
-	// Where the header's forms (logout, language, theme) come back to.
+	// Where the header's forms (logout, language) come back to.
 	$: here = $page.url.pathname + $page.url.search;
 
-	// Each direction twice, the stylesheet showing one of the four: the direction leads away
-	// from the theme on screen, and a switch leading to the device's own theme posts `system`,
-	// forgetting the choice instead of storing it, so the cookie only records a departure.
-	const SWITCHES = [
-		{ to: 'light', value: 'light' },
-		{ to: 'light', value: 'system' },
-		{ to: 'dark', value: 'dark' },
-		{ to: 'dark', value: 'system' }
-	];
-
-	// Below 600px the account, language and theme controls fold behind a menu button.
+	// Below 600px the account and language controls fold behind a menu button.
 	let open = false;
 	let header;
 	let toggle;
@@ -178,36 +168,6 @@
 					<button name="lang" value="fr" aria-current={locale === 'fr' ? 'true' : undefined}>FR</button>
 					<button name="lang" value="en" aria-current={locale === 'en' ? 'true' : undefined}>EN</button>
 				</span>
-			</form>
-			<!-- A plain POST like the language switch. Only the browser knows which theme is on
-			     screen and which one the device prefers, so every switch is rendered and the
-			     stylesheet shows the right one (see SWITCHES). -->
-			<form method="POST" action="/theme" class="theme" aria-label={t('header.theme')}>
-				<input type="hidden" name="redirectTo" value={here} />
-				<span class="menu-label" aria-hidden="true">{t('header.theme')}</span>
-				{#each SWITCHES as { to, value }}
-					<button
-						class="round"
-						class:to-light={to === 'light'}
-						class:to-dark={to === 'dark'}
-						class:device={value === 'system'}
-						name="theme"
-						{value}
-						aria-label={t(to === 'light' ? 'header.toLight' : 'header.toDark')}
-					>
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							{#if to === 'light'}
-								<circle cx="12" cy="12" r="4" />
-								<path
-									d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
-								/>
-							{:else}
-								<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-							{/if}
-						</svg>
-						<span class="menu-text">{t(to === 'light' ? 'header.light' : 'header.dark')}</span>
-					</button>
-				{/each}
 			</form>
 		</div>
 	</div>
@@ -475,9 +435,8 @@
 		outline-offset: 2px;
 	}
 
-	/* The header's round icon buttons, menu and theme: quiet like the login pill. Neither
-	   sets `display` here: the menu button has its own, the theme switches take theirs
-	   from the theme tokens. */
+	/* The header's round icon buttons, menu and logout: quiet like the login pill. Neither
+	   sets `display` here: each has its own. */
 	.round {
 		align-items: center;
 		justify-content: center;
@@ -512,39 +471,6 @@
 		stroke-width: 2;
 		stroke-linecap: round;
 		stroke-linejoin: round;
-	}
-
-	.theme {
-		margin: 0;
-	}
-
-	/* The hub stays dark whatever the choice, so it offers no switch. */
-	:global(:root:has([data-always-dark])) .theme {
-		display: none;
-	}
-
-	.theme .to-light {
-		display: var(--switch-to-light);
-	}
-
-	.theme .to-dark {
-		display: var(--switch-to-dark);
-	}
-
-	/* The device's own theme is dark unless it prefers light. The switch leading there is
-	   the one posting `system`; the other direction stores a choice. */
-	@media not all and (prefers-color-scheme: light) {
-		.theme .to-light.device,
-		.theme .to-dark:not(.device) {
-			display: none;
-		}
-	}
-
-	@media (prefers-color-scheme: light) {
-		.theme .to-light:not(.device),
-		.theme .to-dark.device {
-			display: none;
-		}
 	}
 
 	nav {
@@ -598,8 +524,8 @@
 		}
 	}
 
-	/* Phones: the bar keeps the logo, the year and the menu button; the account, language
-	   and theme controls open as a panel under it, one labelled row each. */
+	/* Phones: the bar keeps the logo, the year and the menu button; the account and
+	   language controls open as a panel under it, one labelled row each. */
 	@media (max-width: 599.98px) {
 		header {
 			position: relative;
@@ -701,8 +627,7 @@
 			border-radius: var(--radius-pill);
 		}
 
-		/* A pill naming the theme it leads to, or the logout, beside its icon. */
-		.theme button,
+		/* A pill naming the logout beside its icon. */
 		.account .logout {
 			width: auto;
 			padding: 0 1em;
@@ -710,14 +635,6 @@
 			font-family: var(--font-display);
 			font-size: 1.1rem;
 			letter-spacing: 0.08em;
-		}
-	}
-
-	/* Without :has() styles.css never leaves the dark theme: a switch would do nothing. Last in
-	   the sheet so it also beats the menu's row rule. */
-	@supports not selector(:has(a)) {
-		.theme {
-			display: none;
 		}
 	}
 </style>

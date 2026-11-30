@@ -1,123 +1,9 @@
-/* Self-hosted latin subsets, see static/fonts/OFL.txt. */
-@font-face {
-	font-family: 'Bebas Neue';
-	font-style: normal;
-	font-weight: 400;
-	font-display: swap;
-	src: url('/fonts/bebas-neue-400.woff2') format('woff2');
-}
+@import './themes/synthwave.css';
 
-@font-face {
-	font-family: 'Inter';
-	font-style: normal;
-	font-weight: 400;
-	font-display: swap;
-	src: url('/fonts/inter-400.woff2') format('woff2');
-}
-
-@font-face {
-	font-family: 'Inter';
-	font-style: normal;
-	font-weight: 500;
-	font-display: swap;
-	src: url('/fonts/inter-500.woff2') format('woff2');
-}
-
-@font-face {
-	font-family: 'Inter';
-	font-style: normal;
-	font-weight: 600;
-	font-display: swap;
-	src: url('/fonts/inter-600.woff2') format('woff2');
-}
-
-@font-face {
-	font-family: 'Inter';
-	font-style: normal;
-	font-weight: 700;
-	font-display: swap;
-	src: url('/fonts/inter-700.woff2') format('woff2');
-}
-
-/*
- * Two themes. Dark is the default and the brand: `:root` holds it, and a browser without
- * `:has()` never leaves it. Light applies when the `theme` cookie says so, or when there is
- * no choice (`data-theme="system"`, set by hooks.server.js) and the device prefers light.
- * The two light blocks are identical (styles.test.js checks it and the contrast of every
- * text token); neither applies to a page holding `[data-always-dark]`, the hub, whose
- * eclipse is a photograph on black.
- */
+/* The layout tokens, the same whatever the theme. */
 :root {
-	color-scheme: dark;
-	--bg: #000000;            /* page, same black as the eclipse image */
-	--bg-raised: #141414;     /* rows, cards, tiles */
-	--bg-sunken: #121212;     /* schedule rows */
-	--scrim: rgba(0, 0, 0, 0.6); /* modal backdrop */
-	--line: #262626;          /* borders, rules */
-	--line-strong: #2a2a2a;   /* neutral rank border */
-	--ink: #ffffff;           /* headings, winners */
-	--text: #f2ecc8;          /* body */
-	--muted: #8a8674;         /* secondary */
-	--faint: #6f6b5c;         /* tertiary, large text (1.2rem+) only */
-	--ghost: #6a6658;         /* purely decorative, never carries meaning */
-	--accent: #F9F3C1;        /* brand */
-	--gold: #e6b800;  --silver: #c9c9c9;  --bronze: #cd7f32;
-	--win: #7bd88f;   --loss: #d87b7b;    --todo: #4f8cff;
-	--icon-filter: none;                /* the discipline icons are white SVGs */
-	--icon-filter-on-accent: invert(1); /* on an accent fill, such as the current rail tile */
-	--switch-to-light: flex;  /* display of the header's two theme buttons: */
-	--switch-to-dark: none;   /* only the one leading away from the theme on screen */
-	--font-display: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
-	--font-body: Inter, -apple-system, 'Segoe UI', Roboto, sans-serif;
-	--radius: 6px;  --radius-lg: 10px;  --radius-pill: 999px;
 	--page: min(100% - 2rem, 900px);  /* content column, 1rem phone gutter */
 	--tabbar: 64px;           /* bottom tab bar height on phones */
-}
-
-:root[data-theme='light']:not(:has([data-always-dark])) {
-	color-scheme: light;
-	--bg: #f5f2e8;
-	--bg-raised: #ffffff;
-	--bg-sunken: #fbfaf5;
-	--scrim: rgba(20, 18, 8, 0.45);
-	--line: #e3dece;
-	--line-strong: #d2ccb9;
-	--ink: #0b0a05;
-	--text: #2a2718;
-	--muted: #686350;
-	--faint: #7d7865;
-	--ghost: #a19b86;
-	--accent: #1c1a0f;
-	--gold: #8a6500;  --silver: #6b6b6b;  --bronze: #9a5418;
-	--win: #1f7a38;   --loss: #b3383a;    --todo: #1d5fd6;
-	--icon-filter: invert(1);
-	--icon-filter-on-accent: none;
-	--switch-to-light: none;
-	--switch-to-dark: flex;
-}
-
-@media (prefers-color-scheme: light) {
-	:root[data-theme='system']:not(:has([data-always-dark])) {
-		color-scheme: light;
-		--bg: #f5f2e8;
-		--bg-raised: #ffffff;
-		--bg-sunken: #fbfaf5;
-		--scrim: rgba(20, 18, 8, 0.45);
-		--line: #e3dece;
-		--line-strong: #d2ccb9;
-		--ink: #0b0a05;
-		--text: #2a2718;
-		--muted: #686350;
-		--faint: #7d7865;
-		--ghost: #a19b86;
-		--accent: #1c1a0f;
-		--gold: #8a6500;  --silver: #6b6b6b;  --bronze: #9a5418;
-		--win: #1f7a38;   --loss: #b3383a;    --todo: #1d5fd6;
-		--icon-filter: invert(1);
-		--icon-filter-on-accent: none;
-		--switch-to-light: none;
-		--switch-to-dark: flex;
-	}
 }
 
 *,
@@ -143,12 +29,30 @@ h3 {
 	color: var(--ink);
 }
 
+/* The page name: Orbitron 900 italic, skewed, filled with the sunset and glowing. */
 h1 {
-	font-size: 2.75rem;
+	font-weight: 900;
+	font-size: clamp(2.8rem, 8vw, 5.4rem);
+	font-style: italic;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	/* Orbitron is wide: a word longer than the phone column breaks rather than scrolls the page. */
+	overflow-wrap: break-word;
+	transform: skewX(-8deg);
+	background: linear-gradient(#fffbe8 0 40%, #ffd166 52%, #ff8a2a 70%, #ffcf8a);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	filter: drop-shadow(0 0 14px rgba(255, 123, 28, 0.55));
 }
 
+/* Section headings in the neon face, never below 1.8rem. */
 h2 {
-	font-size: 1.4rem;
+	font-family: var(--font-neon);
+	font-size: 2.6rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--primary);
 }
 
 h3 {
@@ -185,25 +89,26 @@ button:focus:not(:focus-visible) {
 }
 
 .label {
-	font-family: var(--font-body);
-	font-weight: 600;
+	font-family: var(--font-display);
+	font-weight: 500;
 	font-size: 0.75rem;
-	letter-spacing: 0.1em;
+	letter-spacing: 0.12em;
 	text-transform: uppercase;
 	color: var(--muted);
 }
 
+/* Orbitron has no tabular figures: a column of numbers is set in the body face. */
 .num {
-	font-family: var(--font-display);
+	font-family: var(--font-body);
+	font-weight: 600;
 	font-variant-numeric: tabular-nums;
 }
 
 /*
  * A link sitting among plain text, such as a team name in a game row. No underline at
  * rest (Hugo, 2026-09-24): it shows, in the accent, on hover and keyboard focus only. The
- * accent is too close to the body text to mark a link by colour (1.06:1 dark, 1.16:1
- * light), so on a touch screen these links look like text: a known WCAG 1.4.1 gap,
- * documented in the accent cues spec.
+ * accent is the body text's cream, so it cannot mark a link by colour: on a touch screen
+ * these links look like text, a known WCAG 1.4.1 gap, documented in the accent cues spec.
  */
 .quiet-link {
 	text-decoration: none;
@@ -240,6 +145,12 @@ a.dimmed {
 	position: absolute;
 	width: 1px;
 	white-space: nowrap;
+}
+
+@media (max-width: 599.98px) {
+	h2 {
+		font-size: 1.8rem;
+	}
 }
 
 @media (max-width: 999.98px) {

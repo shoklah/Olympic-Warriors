@@ -25,7 +25,7 @@ function fakeContext() {
 const image = { width: 128, height: 128 };
 const layout = (items) => ({ width: 100, height: 100, items });
 const avatarItem = (photo) => ({ type: 'avatar', x: 10, y: 20, size: 60, player: { first_name: 'Ana', last_name: 'Lopez', photo } });
-const textItem = { type: 'text', x: 5, y: 9, text: 'Aigles', family: 'display', weight: 400, size: 64, color: 'accent', align: 'center' };
+const textItem = { type: 'text', x: 5, y: 9, text: 'Aigles', family: 'display', weight: 900, size: 64, color: 'accent', align: 'center' };
 
 describe('drawLayout', () => {
 	it('fills rects with the palette colour, rounded when asked, with a stroke', () => {
@@ -44,7 +44,7 @@ describe('drawLayout', () => {
 		drawLayout(ctx, layout([textItem]), { images: new Map() });
 
 		expect(drawn('fillText')).toEqual([['fillText', 'Aigles', 5, 9]]);
-		expect(calls).toContainEqual(['set', 'font', '400 64px "Bebas Neue", sans-serif']);
+		expect(calls).toContainEqual(['set', 'font', '900 64px Orbitron, sans-serif']);
 		expect(calls).toContainEqual(['set', 'fillStyle', PALETTE.accent]);
 		expect(calls).toContainEqual(['set', 'textAlign', 'center']);
 	});

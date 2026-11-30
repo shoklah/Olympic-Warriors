@@ -10,6 +10,29 @@
 		<link rel="icon" href="/favicon.png" sizes="32x32" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<style>
+			/* Inline: this page loads before any stylesheet. The site's fonts by root path, the
+			   system faces when they do not load; the colours are themes/synthwave.css's. */
+			@font-face {
+				font-family: 'Orbitron';
+				font-weight: 500;
+				font-display: swap;
+				src: url('/fonts/orbitron-500.woff2') format('woff2');
+			}
+
+			@font-face {
+				font-family: 'Orbitron';
+				font-weight: 900;
+				font-display: swap;
+				src: url('/fonts/orbitron-900.woff2') format('woff2');
+			}
+
+			@font-face {
+				font-family: 'Jost';
+				font-weight: 100 900;
+				font-display: swap;
+				src: url('/fonts/jost-variable.woff2') format('woff2');
+			}
+
 			body {
 				display: flex;
 				flex-direction: column;
@@ -18,24 +41,29 @@
 				gap: 1rem;
 				min-height: 100vh;
 				margin: 0;
-				background-color: #000000;
-				color: #F9F3C1;
-				font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+				background-color: #07040a;
+				color: #f9f3c1;
+				font-family: 'Jost', -apple-system, 'Segoe UI', Roboto, sans-serif;
 				text-align: center;
 			}
 
 			h1 {
 				font-size: 4rem;
 				margin: 0;
-				font-family: 'Arial Narrow', Impact, sans-serif;
-				letter-spacing: 0.06em;
+				color: #fff7dc;
+				font-family: 'Orbitron', 'Arial Black', Impact, sans-serif;
+				font-weight: 900;
+				font-style: italic;
+				letter-spacing: 0.02em;
 			}
 
 			a {
-				color: #000000;
-				background-color: #F9F3C1;
-				font-family: 'Arial Narrow', Impact, sans-serif;
-				letter-spacing: 0.15em;
+				color: #07040a;
+				background-color: #ffb347;
+				font-family: 'Orbitron', 'Arial Narrow', Impact, sans-serif;
+				font-weight: 500;
+				letter-spacing: 0.12em;
+				text-transform: uppercase;
 				padding: 0.6rem 2rem;
 				border-radius: 6px;
 				text-decoration: none;

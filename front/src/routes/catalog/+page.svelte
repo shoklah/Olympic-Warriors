@@ -159,7 +159,7 @@
 
 	<section>
 		<h2>EditionHub</h2>
-		<!-- On demand: the hub is a whole screen and keeps the page dark (data-always-dark). -->
+		<!-- On demand: the hub is a whole screen. -->
 		<button type="button" class="pill" on:click={show('EditionHub')}>Show</button>
 		{#if open === 'EditionHub'}<EditionHub {summary} {editions} />{/if}
 	</section>
