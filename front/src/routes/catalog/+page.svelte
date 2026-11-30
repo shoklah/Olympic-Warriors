@@ -349,7 +349,8 @@
 
 	.cards {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+		/* The team board's column width (BuilderTeams `.board`): a placed card's buttons need it. */
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
 	}
 
 	.tabbar-frame {
