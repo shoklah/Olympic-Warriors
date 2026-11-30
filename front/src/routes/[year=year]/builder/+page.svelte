@@ -434,7 +434,7 @@
 		margin: 0 0 0.75rem;
 	}
 	.notice {
-		margin: 0 0 1rem;
+		margin: 1rem 0;
 		padding: 0.75rem 1rem;
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
@@ -452,13 +452,14 @@
 		align-items: center;
 	}
 	.save-status {
-		/* The height of the one-line states, so saving and saved never move what is below. */
-		min-height: 2.25rem;
+		/* The height of the one-line states (the hint's line), so saving and saved never move
+		   what is below, without leaving a blank band while there is nothing to say. */
+		min-height: 1.25rem;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.25rem 1rem;
-		margin-bottom: 1rem;
+		margin-bottom: 0.5rem;
 	}
 	.save-status :global(.hint) {
 		margin: 0;

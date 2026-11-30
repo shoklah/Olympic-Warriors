@@ -73,7 +73,7 @@
 		font-family: inherit;
 		font-size: 1.25rem;
 		font-weight: 600;
-		transition: 0.5s;
+		transition: border-color 0.2s;
 	}
 
 	input:focus-visible {
@@ -96,7 +96,7 @@
 		border-radius: var(--radius);
 		font-size: 1.2rem;
 		cursor: pointer;
-		transition: 0.3s;
+		transition: opacity 0.2s;
 	}
 
 	.submit:hover,

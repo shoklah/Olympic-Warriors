@@ -20,8 +20,9 @@ export function formatAverage(value, locale) {
 }
 
 /** How a profile's edition row reads: ranked, still running, or over without a rank. */
-export function editionStatus(participation) {
-	if (!participation.finished) return 'inProgress';
+export function editionStatus(participation, startDate = null, today = null) {
+	// Not started yet when its start date (an ISO day, like `today`) is known and still ahead.
+	if (!participation.finished) return startDate && today && startDate > today ? 'upcoming' : 'inProgress';
 	return participation.rank === null ? 'unranked' : 'ranked';
 }
 

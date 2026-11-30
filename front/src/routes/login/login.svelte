@@ -14,6 +14,8 @@
 <form method="POST" action="?/login"
       in:fly={{ delay: 200, x: -200, duration: 300, easing: cubicOut }}>
 
+    <h1>{t('login.title')}</h1>
+
     {#if next === '/register'}<p class="note">{t('login.registerNote')}</p>{/if}
 
     <!-- The action's message is English by construction (API and server code); the visitor gets the dictionary line. -->
@@ -51,6 +53,11 @@
         margin: 0;
     }
 
+    h1 {
+        margin: 0;
+        text-align: center;
+    }
+
     .note {
         color: var(--muted);
         font-size: .9rem;
@@ -65,7 +72,6 @@
         align-items: center;
         margin: 5rem auto;
         gap: 2rem;
-        transition: .5s;
     }
 
     input {
@@ -78,7 +84,7 @@
         font-family: inherit;
         font-size: 1.25rem;
         font-weight: 600;
-        transition: .5s;
+        transition: border-color 0.2s;
     }
 
     input:focus-visible {
@@ -101,7 +107,7 @@
         border-radius: var(--radius);
         font-size: 1.2rem;
         cursor: pointer;
-        transition: .3s;
+        transition: opacity 0.2s;
     }
 
     button:hover,

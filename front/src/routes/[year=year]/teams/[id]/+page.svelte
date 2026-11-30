@@ -60,7 +60,12 @@
 				</span>
 				<MedalRank rank={row.ranking} ordinal />
 				<!-- `.num` on the revealed value only: the status is words, not a number. -->
-				<span class="value" class:num={row.revealed} class:muted={!row.revealed}>
+				<!-- No points is not a score to show off: it reads muted, like a missing one. -->
+				<span
+					class="value"
+					class:num={row.revealed}
+					class:muted={!row.revealed || (row.result_type !== 'TIM' && row.points === 0)}
+				>
 					{#if !row.revealed}
 						{t('team.notRevealed')}
 					{:else if row.result_type === 'TIM'}

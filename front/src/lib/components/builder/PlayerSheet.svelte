@@ -1,7 +1,7 @@
 <script>
 	import { createEventDispatcher, tick } from 'svelte';
 	import { useLocale, useT } from '$lib/i18n';
-	import { fullName } from '$lib/players';
+	import { formatAverage, fullName } from '$lib/players';
 	import { modal } from '$lib/modal';
 	import { playerProfile } from '$lib/builder/profile.js';
 	import { compareProfiles } from '$lib/builder/compare.js';
@@ -73,7 +73,7 @@
 	$: otherName = other ? fullName(other) : '';
 	const where = (index) => (index >= 0 ? t('builder.team', { n: index + 1 }) : t('builder.preview.tray'));
 	const direction = (before, after) => Math.sign(Math.round(after * 10) - Math.round(before * 10));
-	const shownRating = (value) => value.toFixed(1);
+	const shownRating = (value) => formatAverage(value, locale);
 	const sportLine = (sport) =>
 		[sport.sport, sport.level && t(`register.level.${sport.level}`)].filter(Boolean).join(' · ');
 
@@ -255,7 +255,14 @@
 			<ul class="sports">
 				{#each profile.sports as s}
 					<li>
-						<span>{[s.sport, s.level && t(`register.level.${s.level}`), s.practice && t(`register.practice.${s.practice}`)].filter(Boolean).join(' · ')}</span>
+						<!-- The sport, then each answer as its own item: three values joined by dots read as one. -->
+						<span class="sport">{s.sport}</span>
+						{#if s.level || s.practice}
+							<span class="answers">
+								{#if s.level}<span>{t(`register.level.${s.level}`)}</span>{/if}
+								{#if s.practice}<span>{t(`register.practice.${s.practice}`)}</span>{/if}
+							</span>
+						{/if}
 						{#if s.notes}<span class="notes">{s.notes}</span>{/if}
 					</li>
 				{/each}
@@ -389,12 +396,19 @@
 		margin: 0;
 		color: var(--muted);
 	}
+	/* Pinned to the sheet's bottom edge while its content scrolls under: on a profile taller
+	   than the screen the buttons stay in reach, and the rule above them shows there is more. */
 	.actions {
+		position: sticky;
+		bottom: calc(-1rem - env(safe-area-inset-bottom));
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
 		gap: 0.5rem;
-		margin-top: 1rem;
+		margin: 1rem -1rem calc(-1rem - env(safe-area-inset-bottom));
+		padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+		background: var(--bg-raised);
+		border-top: 1px solid var(--line);
 	}
 	.actions button.ghost {
 		background: transparent;
@@ -526,12 +540,12 @@
 		margin-top: 1rem;
 	}
 	.swap button.primary {
+		/* The builder's pill buttons, like the toolbars behind the sheet. */
 		min-height: 44px;
-		padding: 0 1.2rem;
-		border-radius: var(--radius);
-		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.1em;
+		padding: 0 1.25rem;
+		border-radius: 999px;
+		font: inherit;
+		font-weight: 600;
 		background: var(--accent);
 		color: var(--bg);
 		border: 1px solid var(--accent);
@@ -562,12 +576,12 @@
 		color: var(--loss);
 	}
 	.actions button {
+		/* The builder's pill buttons, like the toolbars behind the sheet. */
 		min-height: 44px;
-		padding: 0 1.2rem;
-		border-radius: var(--radius);
-		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.1em;
+		padding: 0 1.25rem;
+		border-radius: 999px;
+		font: inherit;
+		font-weight: 600;
 		background: var(--accent);
 		color: var(--bg);
 		border: 1px solid var(--accent);
@@ -577,7 +591,23 @@
 		outline: 2px solid var(--accent);
 		outline-offset: 2px;
 	}
+	.sports .sport {
+		display: block;
+		font-weight: 600;
+		color: var(--ink);
+	}
+	.sports .answers {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1rem;
+		color: var(--muted);
+		font-size: 0.875rem;
+	}
 	@media (min-width: 1000px) {
+		/* Centred, it stays clear of the site header above it. */
+		.sheet {
+			max-height: calc(100dvh - 10rem);
+		}
 		.sheet.wide {
 			width: 560px;
 		}

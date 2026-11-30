@@ -5,6 +5,9 @@ import Page from './+page.svelte';
 import { summary } from '$lib/fixtures/summary.js';
 import { held } from '$lib/fixtures/held.js';
 
+/** The whole card a link sits in: the link itself is the discipline name alone. */
+const card = (query) => screen.getByRole('link', query).closest('.card');
+
 describe('disciplines grid', () => {
 	it('links every discipline of the edition, revealed or not', () => {
 		renderWith(Page, { data: { summary } });
@@ -22,24 +25,24 @@ describe('disciplines grid', () => {
 	it('keeps an unrevealed discipline reachable, only its icon dimmed', () => {
 		renderWith(Page, { data: { summary } });
 
-		const card = screen.getByRole('link', { name: 'Orienteering' });
-		expect(card).not.toHaveClass('dimmed');
-		expect(card).not.toHaveAttribute('aria-disabled');
-		expect(card).toHaveClass('unrevealed');
+		const link = screen.getByRole('link', { name: 'Orienteering' });
+		expect(link).not.toHaveClass('dimmed');
+		expect(link).not.toHaveAttribute('aria-disabled');
+		expect(link.closest('.card')).toHaveClass('unrevealed');
 	});
 
 	it('subtitles a card with its rounds and games', () => {
 		renderWith(Page, { data: { summary } });
 
-		expect(screen.getByRole('link', { name: 'Relay' })).toHaveTextContent('2 rounds · 3 games');
+		expect(card({ name: 'Relay' })).toHaveTextContent('2 rounds · 3 games');
 	});
 
 	it('names and subtitles the cards in French under fr', () => {
 		renderWith(Page, { data: { summary } }, 'fr');
 
 		expect(screen.getByRole('heading', { name: 'Épreuves' })).toBeInTheDocument();
-		expect(screen.getByRole('link', { name: 'Relais' })).toHaveTextContent('2 tours · 3 matchs');
-		expect(screen.getByRole('link', { name: "Course d'orientation" })).toHaveTextContent('1 tour · 1 match');
+		expect(card({ name: 'Relais' })).toHaveTextContent('2 tours · 3 matchs');
+		expect(card({ name: "Course d'orientation" })).toHaveTextContent('1 tour · 1 match');
 	});
 
 	it('lists every discipline ever held below, each leading to its all-time table', () => {
@@ -52,10 +55,10 @@ describe('disciplines grid', () => {
 			'Hide and Seek, all time',
 			'Relay, all time'
 		]);
-		expect(screen.getByRole('link', { name: 'Relay, all time' })).toHaveTextContent(
+		expect(card({ name: 'Relay, all time' })).toHaveTextContent(
 			'Relay 3 editions · 2023–2026'
 		);
-		expect(screen.getByRole('link', { name: 'Hide and Seek, all time' })).toHaveTextContent(
+		expect(card({ name: 'Hide and Seek, all time' })).toHaveTextContent(
 			'Hide and Seek 1 edition · 2026'
 		);
 	});
@@ -99,8 +102,8 @@ describe('disciplines grid', () => {
 			'Cache-cache, palmarès',
 			'Relais, palmarès'
 		]);
-		expect(screen.getByRole('link', { name: 'Relais, palmarès' })).toHaveTextContent('Relais 3 éditions · 2023–2026');
-		expect(screen.getByRole('link', { name: 'Balle au prisonnier, palmarès' })).toHaveTextContent(
+		expect(card({ name: 'Relais, palmarès' })).toHaveTextContent('Relais 3 éditions · 2023–2026');
+		expect(card({ name: 'Balle au prisonnier, palmarès' })).toHaveTextContent(
 			'Balle au prisonnier 1 édition · 2025'
 		);
 	});

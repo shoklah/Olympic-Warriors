@@ -35,18 +35,19 @@ describe('BadgeSheet', () => {
 		renderWith(BadgeSheet, { slot: slotFor('clean-sweep', badges), open: true });
 
 		const dialog = screen.getByRole('dialog', { name: 'Clean sweep' });
-		expect(dialog).toHaveTextContent('Badge earned · ×2');
+		expect(dialog).toHaveTextContent('Badge earned 2 times');
 		const detail = screen.getByTestId('badge-sheet-detail');
-		expect(detail).not.toHaveTextContent('×2');
+		expect(detail).not.toHaveTextContent('2 times');
 		expect(detail.textContent.replace(/\s+/g, ' ').trim()).toBe('2023 · 2026');
 	});
 
-	it("hides the status line's ×N from assistive tech and gives it a spoken count instead", () => {
+	it("says the status line's count in words, the same for everyone", () => {
 		const badges = [{ code: 'clean-sweep', tier: 0, years: [2023, 2026], discipline: null, partner: null }];
 		const { container } = renderWith(BadgeSheet, { slot: slotFor('clean-sweep', badges), open: true });
 
 		const status = container.querySelector('.status');
-		expect(status).toHaveTextContent('Badge earned · ×2');
+		expect(status).toHaveTextContent('Badge earned 2 times');
+		expect(status).not.toHaveTextContent('×');
 		const spoken = (el) => {
 			const copy = el.cloneNode(true);
 			copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove());

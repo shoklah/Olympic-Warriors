@@ -10,27 +10,28 @@
 	/** The small line under the name. */
 	export let subtitle = '';
 	/**
-	 * The link's accessible name, the shown name when null: the whole card is the link, so the
-	 * name is pinned rather than read with the subtitle. Resolved on render, not as a prop
-	 * default, which would keep the first name when an each block reuses the card.
+	 * The link's accessible name when the shown name is not enough; it must contain the shown
+	 * name (WCAG 2.5.3). The link is the name alone, stretched over the whole card by its
+	 * ::after, so its name is never read with the subtitle and always holds its visible text.
 	 */
 	export let label = null;
 	/** A discipline whose scores are hidden: only its icon dims, it stays reachable. */
 	export let unrevealed = false;
 </script>
 
-<a class="card" class:unrevealed {href} aria-label={label ?? name} {...$$restProps}>
+<div class="card" class:unrevealed>
 	<span class="icon">
 		<img src={iconFor(discipline)} alt="" />
 	</span>
 	<span class="text">
-		<span class="name">{name}</span>
+		<a class="name" {href} aria-label={label ?? undefined} {...$$restProps}>{name}</a>
 		<span class="label subtitle">{subtitle}</span>
 	</span>
-</a>
+</div>
 
 <style>
 	.card {
+		position: relative;
 		display: flex;
 		align-items: center;
 		gap: 12px;
@@ -51,7 +52,19 @@
 		text-decoration: none;
 	}
 
-	.card:focus-visible {
+	/* The link covers the card, so a click anywhere on it follows the link. */
+	.name::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: var(--radius);
+	}
+
+	.name:focus-visible {
+		outline: none;
+	}
+
+	.name:focus-visible::after {
 		outline: 2px solid var(--accent);
 		outline-offset: -2px;
 	}
@@ -90,6 +103,7 @@
 		letter-spacing: 0.06em;
 		line-height: 1;
 		color: var(--ink);
+		text-decoration: none;
 		overflow-wrap: anywhere;
 	}
 

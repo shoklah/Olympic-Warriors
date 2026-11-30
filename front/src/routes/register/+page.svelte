@@ -19,7 +19,8 @@
 
 <style>
 	h1 {
-		margin: 0.2rem 0 1rem;
+		/* No breadcrumb above it: the space one would give under the header. */
+		margin: 1.5rem 0 1rem;
 		overflow-wrap: anywhere;
 	}
 

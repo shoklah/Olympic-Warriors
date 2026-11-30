@@ -49,7 +49,8 @@ describe('PlayerSheet', () => {
 
 	it('lists the sports with their level, or says there is none', () => {
 		const { unmount } = renderWith(PlayerSheet, props(3));
-		expect(within(dialog()).getByText('Judo · In a club, with competitions')).toBeInTheDocument();
+		expect(within(dialog()).getByText('Judo')).toBeInTheDocument();
+		expect(within(dialog()).getByText('In a club, with competitions')).toBeInTheDocument();
 		unmount();
 
 		renderWith(PlayerSheet, props(1));
@@ -64,7 +65,9 @@ describe('PlayerSheet', () => {
 		renderWith(PlayerSheet, props(3, { player: { ...byId(3), sports } }));
 
 		const sheet = within(dialog());
-		expect(sheet.getByText('Tennis · In a club, with competitions · No longer playing')).toBeInTheDocument();
+		expect(sheet.getByText('Tennis')).toBeInTheDocument();
+		expect(sheet.getByText('In a club, with competitions')).toBeInTheDocument();
+		expect(sheet.getByText('No longer playing')).toBeInTheDocument();
 		expect(sheet.getByText('Classé 30/5')).toBeInTheDocument();
 		expect(sheet.getByText('Historique (import)')).toBeInTheDocument();
 		expect(sheet.getByText(/Foot - 6 ans/)).toBeInTheDocument();

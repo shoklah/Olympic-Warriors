@@ -1,4 +1,5 @@
 <script>
+	import { afterUpdate } from 'svelte';
 	import { disciplinePath } from '$lib/edition';
 	import { iconFor } from '$lib/icons';
 	import { disciplineName, useLocale, useT } from '$lib/i18n';
@@ -12,9 +13,31 @@
 
 	const locale = useLocale();
 	const t = useT();
+
+	let rail;
+
+	/**
+	 * Brings the current tile into the rail's view: on a phone the rail scrolls sideways,
+	 * and a tile past its edge left the page with no marker of where you are. Only the rail
+	 * moves, never the page.
+	 */
+	function showCurrent() {
+		const tile = rail?.querySelector('.current');
+		if (!tile) return;
+		rail.scrollLeft = tile.offsetLeft - rail.offsetLeft - (rail.clientWidth - tile.offsetWidth) / 2;
+	}
+
+	// The page stays mounted from one discipline to the next, so follow the id (a plain
+	// variable: a reactive statement on the bound node would re-run on every update).
+	let shown = null;
+	afterUpdate(() => {
+		if (currentId === shown) return;
+		shown = currentId;
+		showCurrent();
+	});
 </script>
 
-<nav aria-label={t('nav.disciplines')}>
+<nav aria-label={t('nav.disciplines')} bind:this={rail}>
 	{#each disciplines as discipline}
 		<a
 			class="tile"
@@ -70,6 +93,11 @@
 	/* Same rule as the disciplines grid: dimmed, but still a link to the pairings. */
 	.tile.unrevealed {
 		opacity: 0.35;
+	}
+
+	/* The current marker is never dimmed: washed out, it read as a disabled tile. */
+	.tile.unrevealed.current {
+		opacity: 1;
 	}
 
 	.tile img {

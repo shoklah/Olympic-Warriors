@@ -20,6 +20,13 @@
 	$: half = Math.ceil(summary.disciplines.length / 2);
 	$: columns = [summary.disciplines.slice(0, half), summary.disciplines.slice(half)];
 
+	/**
+	 * How far an icon bends towards the centre on a narrow screen, 0 (the column's middle,
+	 * level with the eclipse) to 1 (its ends, above and below it): the columns then curve
+	 * round the corona instead of running through it, however many disciplines there are.
+	 */
+	const bend = (index, count) => (((index + 0.5) / count - 0.5) * 2) ** 2;
+
 	let now = new Date();
 	// An explicit false only: a server that predates the flag sends none.
 	$: confirmed = edition.dates_confirmed !== false;
@@ -52,9 +59,13 @@
 
 	{#each columns.filter((c) => c.length > 0) as column, i}
 		<!-- Explicit sides: the .moon div would otherwise be the columns' "first of type". -->
-		<div class="sportcolumn" class:left={i === 0} class:right={i === 1}>
-			{#each column as discipline}
-				<img src={iconFor(discipline.name)} alt={disciplineName(locale, discipline.name)} />
+		<div class="sportcolumn" class:left={i === 0} class:right={i === 1} style="--count: {column.length}">
+			{#each column as discipline, j}
+				<img
+					src={iconFor(discipline.name)}
+					alt={disciplineName(locale, discipline.name)}
+					style="--bend: {bend(j, column.length).toFixed(3)}"
+				/>
 			{/each}
 		</div>
 	{/each}
@@ -177,7 +188,7 @@
 		letter-spacing: 0.15em;
 		padding: 0.7rem 3rem;
 		border-radius: var(--radius);
-		transition: 0.3s;
+		transition: opacity 0.2s;
 		text-decoration: none;
 	}
 
@@ -225,7 +236,7 @@
 		border-radius: var(--radius-pill);
 		padding: 0.4rem 1.2rem;
 		text-decoration: none;
-		transition: 0.2s;
+		transition: color 0.2s, background-color 0.2s;
 	}
 
 	.editions a:hover,
@@ -285,8 +296,27 @@
 	}
 
 	@media (max-width: 999.98px) {
+		/* The columns hug the screen edges and curve round the eclipse: an icon level with
+		   the disc stays at the edge, the ones above and below bend in (--bend). Their size
+		   also follows their number, so a long column never runs past the hero into the
+		   venue line and the buttons. */
+		.sportcolumn {
+			--inset: 1rem;
+			--arc: 15vw;
+		}
+
 		.sportcolumn img {
-			width: min(100px, 20vw);
+			width: min(100px, 18vw, 60vh / (var(--count) + 0.5));
+		}
+
+		.sportcolumn.left img,
+		.sportcolumn.left :nth-child(even) {
+			transform: translate(calc(var(--bend) * var(--arc)), 0);
+		}
+
+		.sportcolumn.right img,
+		.sportcolumn.right :nth-child(even) {
+			transform: translate(calc(-1 * var(--bend) * var(--arc)), 0);
 		}
 
 		.fullscreen {

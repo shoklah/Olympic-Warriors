@@ -65,7 +65,7 @@
 		--medal-size: 1.9rem;
 		padding: 10px 12px;
 		background: var(--bg-raised);
-		border: 1px solid var(--line);
+		/* No outline: the rows of the edition tab beside this one have none. */
 		border-left: 4px solid var(--line-strong);
 		border-radius: var(--radius);
 		color: var(--text);

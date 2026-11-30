@@ -28,7 +28,7 @@ describe('BuilderRequests', () => {
 	it('says when a name matches nobody', () => {
 		renderWith(BuilderRequests, { players: withText(2, { team_with: 'peu importe' }).map((p) => ({ ...p, team_avoid: '' })), links: [] });
 
-		expect(screen.getAllByText('No matching player').length).toBeGreaterThan(0);
+		expect(screen.getAllByText('No match').length).toBeGreaterThan(0);
 	});
 
 	it('offers both candidates of an ambiguous first name', () => {
@@ -106,7 +106,7 @@ describe('BuilderRequests', () => {
 		const added = within(section).getByText('Added by hand').closest('li');
 		expect(within(added).getByRole('button', { name: 'Confirm Paul Durand' })).toHaveAttribute('aria-pressed', 'true');
 		// the written name that matched nobody keeps its own block
-		expect(within(section).getByText('No matching player').closest('li')).not.toBe(added);
+		expect(within(section).getByText('No match').closest('li')).not.toBe(added);
 	});
 
 	it('says what each line is: clear matches, then confirmed ones', () => {
@@ -142,8 +142,9 @@ describe('BuilderRequests', () => {
 		expect(screen.getByText('2 players possible, pick one')).toBeInTheDocument();
 		expect(screen.getByText('Check')).toBeInTheDocument();
 		expect(screen.getByText('Close spelling, check it is the right person')).toBeInTheDocument();
+		// said once, by the status: the reason line would only repeat it
 		expect(screen.getByText('No match')).toBeInTheDocument();
-		expect(screen.getByText('No matching player')).toBeInTheDocument();
+		expect(screen.queryByText('No matching player')).toBeNull();
 	});
 
 	it('counts the requests and tells the review apart from what is confirmed', () => {
