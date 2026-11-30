@@ -26,6 +26,10 @@ export default {
 	'account.saveEmail': 'Save the address',
 	'account.savePassword': 'Change the password',
 	'account.saved': 'Changes saved',
+	'account.motion.title': 'Animations',
+	'account.motion.label': 'Animate the site on this device',
+	'account.motion.hint': 'Animations stay off if the device asks for reduced motion.',
+	'account.motion.save': 'Save',
 	'account.dangerText':
 		'Your account will be deactivated and your name hidden on the site. Your results and badges stay visible under the name “Joueur anonyme”. An organiser can reactivate the account.',
 	'account.confirmWord': 'Type “{word}” to confirm',

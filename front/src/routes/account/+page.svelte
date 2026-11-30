@@ -4,6 +4,7 @@
 	import BadgeCollection from '$lib/components/BadgeCollection.svelte';
 	import Breadcrumb from '$lib/components/Breadcrumb.svelte';
 	import PhotoEditor from '$lib/components/PhotoEditor.svelte';
+	import ToolSwitch from '$lib/components/builder/ToolSwitch.svelte';
 	import { badgeCollection } from '$lib/badges';
 	import { fullName } from '$lib/players';
 	import { parisToday, registrationLink } from '$lib/registration';
@@ -131,7 +132,9 @@
 	{/if}
 
 	<!-- Plain POSTs, never use:enhance: a password change stores a new token cookie, and a
-	     deletion clears it, so the whole page reloads as after /login. -->
+	     deletion clears it, so the whole page reloads as after /login. An account that can
+	     neither play nor register (an organiser who never played) gets the motion setting alone. -->
+	{#if account.can_register}
 	<section aria-labelledby="account-email" bind:this={sections.email}>
 		<h2 id="account-email">{t('account.email')}</h2>
 		<form method="POST" action="?/email">
@@ -218,7 +221,19 @@
 			<button class="submit">{t('account.savePassword')}</button>
 		</form>
 	</section>
+	{/if}
 
+	<!-- A device setting, for every account; the reload carries the new <html data-motion>. -->
+	<section aria-labelledby="account-motion">
+		<h2 id="account-motion">{t('account.motion.title')}</h2>
+		<form method="POST" action="?/motion">
+			<ToolSwitch name="motion" checked={data.motion === 'on'}>{t('account.motion.label')}</ToolSwitch>
+			<p class="text hint">{t('account.motion.hint')}</p>
+			<button class="submit">{t('account.motion.save')}</button>
+		</form>
+	</section>
+
+	{#if account.can_register}
 	<section aria-labelledby="account-session">
 		<h2 id="account-session">{t('account.section.session')}</h2>
 		<form method="POST" action="/logout">
@@ -226,10 +241,11 @@
 			<button class="pill">{t('account.logout')}</button>
 		</form>
 	</section>
+	{/if}
 
 	<!-- An organiser's account is never deleted from here (the API refuses it too): an
 	     organiser who plays gets every section above, not this one. -->
-	{#if !account.is_staff}
+	{#if account.can_register && !account.is_staff}
 		<section class="danger-zone" aria-labelledby="account-danger" bind:this={sections.deactivate}>
 			<h2 id="account-danger">{t('account.delete')}</h2>
 			<form method="POST" action="?/deactivate">
@@ -373,6 +389,11 @@
 	.text {
 		margin: 0;
 		color: var(--text);
+	}
+
+	.hint {
+		color: var(--muted);
+		font-size: 0.9rem;
 	}
 
 	button {

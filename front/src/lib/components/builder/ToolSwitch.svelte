@@ -3,12 +3,14 @@
 
 	/** A labelled on/off switch for the builder's toolbars: a real checkbox, restyled. */
 	export let checked = false;
+	/** The field name, so the switch posts in a form (`on` when ticked, absent otherwise). */
+	export let name = undefined;
 
 	const dispatch = createEventDispatcher();
 </script>
 
 <label>
-	<input type="checkbox" {checked} on:change={(e) => dispatch('change', e.currentTarget.checked)} />
+	<input type="checkbox" {name} {checked} on:change={(e) => dispatch('change', e.currentTarget.checked)} />
 	<span class="knob" aria-hidden="true"></span>
 	<slot />
 </label>

@@ -21,7 +21,12 @@ const me = {
 	photo_locked: false
 };
 
-const data = { account: { id: 34, username: 'xavierbaby', email: 'x@mail.example' }, profile, me };
+const data = {
+	account: { id: 34, username: 'xavierbaby', email: 'x@mail.example', is_person: true, can_register: true },
+	profile,
+	motion: 'on',
+	me
+};
 
 /** The section under the h2 named `name`. */
 const section = (name) => screen.getByRole('heading', { level: 2, name }).closest('section');
@@ -250,7 +255,7 @@ describe('account page', () => {
 
 describe('account page for an invited newcomer', () => {
 	const invitee = {
-		account: { id: 41, username: 'newbie', email: 'n@mail.example', is_staff: false, is_person: false },
+		account: { id: 41, username: 'newbie', email: 'n@mail.example', is_staff: false, is_person: false, can_register: true },
 		profile: null,
 		registration: null,
 		me: { id: 41, first_name: 'Nina', last_name: 'Neuf', photo: null, is_person: false, can_register: true, photo_locked: false }
@@ -273,6 +278,62 @@ describe('account page for an invited newcomer', () => {
 		const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
 		expect(within(breadcrumb).getByRole('link', { name: 'Players' })).toBeInTheDocument();
 		expect(within(breadcrumb).queryByRole('link', { name: /Nina/ })).toBeNull();
+	});
+});
+
+describe('the motion setting', () => {
+	const organiser = {
+		account: { id: 3, username: 'hugo', email: '', is_staff: true, is_person: false, can_register: false },
+		profile: null,
+		motion: 'on',
+		me: { id: 3, first_name: 'Hugo', last_name: 'M', photo: null, is_person: false, can_register: false, photo_locked: false }
+	};
+
+	it('is all an organiser who never played gets: no email, password, photo or deletion form', () => {
+		renderWith(Page, { data: organiser, form: null });
+
+		expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Animations']);
+		const form = section('Animations').querySelector('form');
+		expect(form).toHaveAttribute('method', 'POST');
+		expect(form).toHaveAttribute('action', '?/motion');
+		expect(within(form).getByRole('checkbox', { name: 'Animate the site on this device' })).toHaveAttribute(
+			'name',
+			'motion'
+		);
+		expect(within(form).getByText('Animations stay off if the device asks for reduced motion.')).toBeInTheDocument();
+		expect(within(form).getByRole('button', { name: 'Save' })).toBeInTheDocument();
+		expect(screen.queryByRole('textbox', { name: 'Email address' })).toBeNull();
+		expect(document.querySelector('input[type="password"]')).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Change my photo' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Delete my account' })).toBeNull();
+	});
+
+	it('checks the switch only while motion is on', () => {
+		const on = renderWith(Page, { data: organiser, form: null });
+		expect(screen.getByRole('checkbox', { name: 'Animate the site on this device' })).toBeChecked();
+		on.unmount();
+
+		renderWith(Page, { data: { ...organiser, motion: 'off' }, form: null });
+		expect(screen.getByRole('checkbox', { name: 'Animate the site on this device' })).not.toBeChecked();
+	});
+
+	it('sits below the password form and above the danger zone for a person', () => {
+		renderWith(Page, { data, form: null });
+
+		const names = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+		expect(names.indexOf('Animations')).toBe(names.indexOf('Password') + 1);
+		expect(names.indexOf('Animations')).toBeLessThan(names.indexOf('Delete my account'));
+	});
+
+	it('words it in French', () => {
+		renderWith(Page, { data: organiser, form: null }, 'fr');
+
+		expect(screen.getByRole('heading', { level: 2, name: 'Animations' })).toBeInTheDocument();
+		expect(screen.getByRole('checkbox', { name: 'Animer le site sur cet appareil' })).toBeChecked();
+		expect(
+			screen.getByText("Les animations restent coupées si l'appareil demande moins de mouvement.")
+		).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeInTheDocument();
 	});
 });
 

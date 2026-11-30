@@ -2,6 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { apiGet, apiSend, statusOf } from '$lib/api';
 import { ownerActions } from '$lib/server/owner-actions';
 import { PASSWORD_CODES } from '$lib/server/password-link';
+import { MOTION_COOKIE, motionFrom } from '$lib/motion';
 import { api } from '$lib/server/urls';
 import { TOKEN_COOKIE, tokenCookieOptions } from '$lib/session';
 
@@ -12,11 +13,11 @@ const LOGIN = '/login?next=/account';
 const CONFIRM_WORDS = new Set(['supprimer', 'delete']);
 
 /**
- * The page is the caller's own: a visitor (or a dead token) goes to /login, and someone logged
- * in who can neither play nor register (an organiser who never played included), with nothing
- * to edit here, goes home (so logging in through /login?next=/account never lands them on an
- * error). An invited newcomer is served too, without a profile. An organiser who plays gets the
- * page, `is_staff` hiding the deletion the API refuses them.
+ * The page is the caller's own: a visitor (or a dead token) goes to /login. Someone logged in
+ * who can neither play nor register (an organiser who never played included) is served the
+ * motion setting alone, with no profile call. An invited newcomer is served too, without a
+ * profile. An organiser who plays gets the page, `is_staff` hiding the deletion the API refuses
+ * them.
  * Never cached: it shows the username and the email.
  */
 export const load = async ({ fetch, cookies, setHeaders }) => {
@@ -31,8 +32,7 @@ export const load = async ({ fetch, cookies, setHeaders }) => {
 		throw err;
 	}
 	// An invited newcomer (no active player yet) has no profile page but may use the rest.
-	const canRegister = account.can_register ?? account.is_person;
-	if (!canRegister) redirect(303, '/');
+	const canRegister = (account.can_register ?? account.is_person) === true;
 	const isPerson = account.is_person === true;
 	const profile = isPerson ? await apiGet(fetch, api(`/profile/${account.id}/`)) : null;
 	return {
@@ -41,9 +41,11 @@ export const load = async ({ fetch, cookies, setHeaders }) => {
 			username: account.username,
 			email: account.email ?? '',
 			is_staff: account.is_staff === true,
-			is_person: isPerson
+			is_person: isPerson,
+			can_register: canRegister
 		},
-		profile
+		profile,
+		motion: motionFrom(cookies.get(MOTION_COOKIE))
 	};
 };
 
@@ -74,6 +76,25 @@ async function formOf(request) {
 }
 
 export const actions = {
+	/**
+	 * The motion switch, a device setting: unticked stores `off` for a year, ticked deletes the
+	 * cookie. A plain POST, so the reload carries the new `<html data-motion>`.
+	 */
+	motion: async ({ cookies, request }) => {
+		const form = await formOf(request);
+		if (form.get('motion') === 'on') {
+			cookies.delete(MOTION_COOKIE, { path: '/' });
+		} else {
+			cookies.set(MOTION_COOKIE, 'off', {
+				path: '/',
+				maxAge: 60 * 60 * 24 * 365,
+				sameSite: 'lax',
+				httpOnly: false
+			});
+		}
+		redirect(303, '/account');
+	},
+
 	// The photo and showcase actions of the profile page; /account is always the caller's own.
 	...ownerActions(() => null),
 

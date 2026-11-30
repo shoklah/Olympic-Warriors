@@ -11,7 +11,8 @@
 	 * Who is logged in, the root layout's `data.me`, or null. A prop rather than a Svelte
 	 * context: `invalidateAll()` (after a new photo) re-runs the root load without remounting
 	 * the header, and only a prop follows it. An organiser keeps the ORGA logout pill, with the
-	 * account pill beside it when they also play; anyone else logged in gets the account pill.
+	 * account link beside it; anyone else logged in gets the account pill. Every logged-in
+	 * account has /account, if only for the motion setting.
 	 */
 	export let me = null;
 
@@ -20,7 +21,7 @@
 	const organiser = useOrganiser();
 
 	$: canRegister = Boolean(me?.can_register);
-	$: hasAccount = Boolean(me?.is_person || me?.can_register);
+	$: hasAccount = Boolean(me);
 	$: smallPhoto = me?.photo?.small ?? null;
 	// The accessible name starts with the visible first name (WCAG 2.5.3).
 	$: accountName = me?.first_name ? `${me.first_name} · ${t('account.title')}` : t('account.title');
@@ -106,8 +107,8 @@
 		<div id="header-settings" class="settings" class:open>
 			{#if organiser}
 				{#if hasAccount}
-					<!-- An organiser who plays has an account page like any player: the same link,
-					     beside the ORGA pill (its own row in the phone menu), never inside it. -->
+					<!-- An organiser has an account page like any player: the same link, beside the
+					     ORGA pill (its own row in the phone menu), never inside it. -->
 					<div class="account">
 						{#if canRegister}<a class="register" href="/register">{t('nav.register')}</a>{/if}
 						<a class="who" href="/account" aria-label={accountName}>
@@ -131,18 +132,10 @@
 				<!-- A logged-in player: the way to their account page, and the way out beside it. -->
 				<div class="account">
 					{#if canRegister}<a class="register" href="/register">{t('nav.register')}</a>{/if}
-					{#if hasAccount}
-						<a class="who" href="/account" aria-label={accountName}>
-							<Avatar photo={smallPhoto} name={me} size="1.5rem" />
-							<span class="name">{me.first_name || t('account.title')}</span>
-						</a>
-					{:else}
-						<!-- No active player row any more, so no profile page to link to. -->
-						<span class="who">
-							<Avatar photo={smallPhoto} name={me} size="1.5rem" />
-							<span class="name">{me.first_name}</span>
-						</span>
-					{/if}
+					<a class="who" href="/account" aria-label={accountName}>
+						<Avatar photo={smallPhoto} name={me} size="1.5rem" />
+						<span class="name">{me.first_name || t('account.title')}</span>
+					</a>
 					<!-- The same plain POST as the ORGA pill. -->
 					<form method="POST" action="/logout">
 						<input type="hidden" name="redirectTo" value={here} />

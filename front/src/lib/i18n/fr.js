@@ -30,6 +30,10 @@ export default {
 	'account.saveEmail': "Enregistrer l'adresse",
 	'account.savePassword': 'Changer le mot de passe',
 	'account.saved': 'Modifications enregistrées',
+	'account.motion.title': 'Animations',
+	'account.motion.label': 'Animer le site sur cet appareil',
+	'account.motion.hint': "Les animations restent coupées si l'appareil demande moins de mouvement.",
+	'account.motion.save': 'Enregistrer',
 	'account.dangerText':
 		'Votre compte sera désactivé et votre nom masqué sur le site. Vos résultats et badges restent visibles sous « Joueur anonyme ». Un organisateur peut réactiver le compte.',
 	'account.confirmWord': 'Tapez « {word} » pour confirmer',

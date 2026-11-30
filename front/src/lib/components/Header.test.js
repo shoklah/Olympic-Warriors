@@ -195,11 +195,10 @@ describe('Header', () => {
 			expect(screen.queryByRole('link', { name: 'Connexion' })).toBeNull();
 		});
 
-		it('names without linking someone who has no profile page', () => {
-			renderWith(Header, { me: { ...lea, is_person: false } }, 'en');
+		it('links the account of someone who can neither play nor register, for the motion setting', () => {
+			renderWith(Header, { me: { ...lea, is_staff: false, is_person: false, can_register: false } }, 'en');
 
-			expect(screen.queryByRole('link', { name: /Léa/ })).toBeNull();
-			expect(document.getElementById('header-settings')).toHaveTextContent(/Léa/);
+			expect(screen.getByRole('link', { name: 'Léa · My account' })).toHaveAttribute('href', '/account');
 			expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
 			expect(screen.queryByRole('link', { name: 'Log in' })).toBeNull();
 		});
@@ -277,7 +276,7 @@ describe('Header', () => {
 			);
 		});
 
-		it('keeps the ORGA pill bare for an organiser who never played', () => {
+		it('links the account beside a bare ORGA pill for an organiser who never played', () => {
 			renderWith(
 				Header,
 				{ me: { id: 3, first_name: 'Hugo', last_name: 'M', photo: null, is_person: false } },
@@ -285,11 +284,13 @@ describe('Header', () => {
 				true
 			);
 
-			// No initials either: the text is the pill and its action, nothing else.
+			// No initials in the pill: the text is the pill and its action, nothing else.
 			const button = screen.getByRole('button', { name: 'Orga · Se déconnecter' });
 			expect(button).toHaveTextContent(/^Orga\s*Se déconnecter$/);
-			// Nothing to edit at /account for someone who never played.
-			expect(screen.queryByRole('link', { name: /Mon compte/ })).toBeNull();
+			// /account holds their motion setting.
+			const link = screen.getByRole('link', { name: 'Hugo · Mon compte' });
+			expect(link).toHaveAttribute('href', '/account');
+			expect(link.closest('form')).toBeNull();
 		});
 
 		it('shows the register link beside the ORGA pill only to an organiser who can register', () => {
