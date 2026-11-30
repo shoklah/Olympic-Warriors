@@ -100,7 +100,9 @@
 		font: inherit;
 		cursor: pointer;
 	}
-	@media (min-width: 600px) {
+	/* Side by side only once every label fits on one line: between 600 and 900px a long
+	   one wrapped and left its number alone at the edge. */
+	@media (min-width: 900px) {
 		.step-name {
 			flex-direction: row;
 			/* On the text baseline, not centred: the display face's line box sits differently from the body's,

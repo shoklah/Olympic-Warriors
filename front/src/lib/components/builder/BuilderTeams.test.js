@@ -44,18 +44,18 @@ describe('BuilderTeams', () => {
 		expect(options).toEqual(['Move to…', 'Team 1', 'Team 2']);
 	});
 
-	it('tags each skill bar with its short identifier', () => {
+	it('names each skill bar in words, not by its code', () => {
 		renderWith(BuilderTeams, proposed);
 
 		const first = screen.getByRole('region', { name: 'Team 1' });
-		expect([...first.querySelectorAll('.bars .tag')].map((t) => t.textContent)).toEqual(['CARD', 'STR']);
+		expect([...first.querySelectorAll('.bars .tag')].map((t) => t.textContent)).toEqual(['Cardio', 'Strength']);
 		const second = screen.getByRole('region', { name: 'Team 2' });
-		expect([...second.querySelectorAll('.bars .tag')].map((t) => t.textContent)).toEqual(['CARD', 'STR']);
+		expect([...second.querySelectorAll('.bars .tag')].map((t) => t.textContent)).toEqual(['Cardio', 'Strength']);
 	});
 
 	it.each([
 		['en', 'Strength 7.0'],
-		['fr', 'Force 7.0']
+		['fr', 'Force 7,0']
 	])('names the skill bars in the page language (%s)', (locale, title) => {
 		const { container } = renderWith(BuilderTeams, proposed, locale);
 

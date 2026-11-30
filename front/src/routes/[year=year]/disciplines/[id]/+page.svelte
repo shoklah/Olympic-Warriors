@@ -369,7 +369,11 @@
 		color: var(--muted);
 	}
 
+	/* Each row is its own grid: a fixed, right-aligned value column keeps the differences
+	   before it on one edge whatever the width of the points figure. */
 	.value {
+		min-width: 4.2em;
+		text-align: right;
 		font-size: 1.6rem;
 		line-height: 1;
 		letter-spacing: 0.06em;

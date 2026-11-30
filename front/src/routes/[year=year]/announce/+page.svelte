@@ -143,12 +143,12 @@
 		});
 </script>
 
-<div class="page">
+<div class="page" class:wide={teams.length > 0}>
 	<Breadcrumb items={[{ label: String(year), href: `/${year}` }, { label: t('announce.title') }]} />
 	<h1>{t('announce.title')}</h1>
 
 	{#if teams.length === 0}
-		<p class="notice">{t('announce.empty')}</p>
+		<p class="notice empty">{t('announce.empty')}</p>
 		<a class="pill-link" href="/{year}/builder">{t('builder.link')}</a>
 	{:else}
 		<div class="controls">
@@ -193,8 +193,11 @@
 
 <style>
 	.page {
-		--page: min(100% - 2rem, 110rem);
 		padding-bottom: 3rem;
+	}
+	/* The previews want the whole width; without teams the page keeps the site's column. */
+	.page.wide {
+		--page: min(100% - 2rem, 110rem);
 	}
 	h1 {
 		margin: 0.2rem 0 1rem;
@@ -249,6 +252,10 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+	/* One sentence: the reading column's width, not the previews'. */
+	.notice.empty {
+		max-width: 40rem;
 	}
 	.notice,
 	.error {
