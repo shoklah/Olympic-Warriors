@@ -394,8 +394,11 @@
 		margin: 0;
 	}
 
+	/* No wrap: a wrapping column sizes each item's height at its content's narrowest width
+	   before stretching it, leaving a long blank under a wide item. */
 	.column {
 		flex-direction: column;
+		flex-wrap: nowrap;
 		align-items: stretch;
 	}
 
