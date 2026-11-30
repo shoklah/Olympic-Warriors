@@ -286,7 +286,6 @@
 <div class="progress">
 	<p>{t('badge.progress', { n: collection.earned, total: collection.total })}</p>
 	<div class="bar" aria-hidden="true"><div class="fill" style="width: {pct}%"></div></div>
-	<span class="pct num" aria-hidden="true">{pct}%</span>
 </div>
 
 <!-- Nothing to choose from without an earned badge. -->
@@ -318,7 +317,7 @@
 			{t(`badge.family.${family.key}`)}
 			<!-- "3/5" reads as a fraction or a date to a screen reader: hide it and say the
 			     count in words instead. -->
-			<span aria-hidden="true">{family.earned}/{family.total}</span>
+			<span aria-hidden="true">{family.earned} / {family.total}</span>
 			<span class="visually-hidden"
 				>{t('badge.familyProgress', { earned: family.earned, total: family.total })}</span
 			>
@@ -440,10 +439,6 @@
 		background: var(--accent);
 	}
 
-	.pct {
-		color: var(--muted);
-		font-size: 0.95rem;
-	}
 
 	.family {
 		margin-bottom: 1.6rem;

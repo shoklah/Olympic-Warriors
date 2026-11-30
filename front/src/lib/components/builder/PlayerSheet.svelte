@@ -255,7 +255,14 @@
 			<ul class="sports">
 				{#each profile.sports as s}
 					<li>
-						<span>{[s.sport, s.level && t(`register.level.${s.level}`), s.practice && t(`register.practice.${s.practice}`)].filter(Boolean).join(' · ')}</span>
+						<!-- The sport, then each answer as its own item: three values joined by dots read as one. -->
+						<span class="sport">{s.sport}</span>
+						{#if s.level || s.practice}
+							<span class="answers">
+								{#if s.level}<span>{t(`register.level.${s.level}`)}</span>{/if}
+								{#if s.practice}<span>{t(`register.practice.${s.practice}`)}</span>{/if}
+							</span>
+						{/if}
 						{#if s.notes}<span class="notes">{s.notes}</span>{/if}
 					</li>
 				{/each}
@@ -584,7 +591,23 @@
 		outline: 2px solid var(--accent);
 		outline-offset: 2px;
 	}
+	.sports .sport {
+		display: block;
+		font-weight: 600;
+		color: var(--ink);
+	}
+	.sports .answers {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1rem;
+		color: var(--muted);
+		font-size: 0.875rem;
+	}
 	@media (min-width: 1000px) {
+		/* Centred, it stays clear of the site header above it. */
+		.sheet {
+			max-height: calc(100dvh - 10rem);
+		}
 		.sheet.wide {
 			width: 560px;
 		}

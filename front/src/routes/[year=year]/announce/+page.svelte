@@ -143,7 +143,7 @@
 		});
 </script>
 
-<div class="page">
+<div class="page" class:wide={teams.length > 0}>
 	<Breadcrumb items={[{ label: String(year), href: `/${year}` }, { label: t('announce.title') }]} />
 	<h1>{t('announce.title')}</h1>
 
@@ -193,8 +193,11 @@
 
 <style>
 	.page {
-		--page: min(100% - 2rem, 110rem);
 		padding-bottom: 3rem;
+	}
+	/* The previews want the whole width; without teams the page keeps the site's column. */
+	.page.wide {
+		--page: min(100% - 2rem, 110rem);
 	}
 	h1 {
 		margin: 0.2rem 0 1rem;

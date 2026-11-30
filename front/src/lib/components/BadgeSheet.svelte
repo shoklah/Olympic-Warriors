@@ -82,8 +82,8 @@
 		<p class="status">
 			{t(slot.earned ? 'badge.statusEarned' : 'badge.statusLocked')}
 			{#if slot.earned && slot.count > 1}
-				<span aria-hidden="true"> · {t('badge.times', { n: slot.count })}</span>
-				<span class="visually-hidden"> {t('badge.timesSpoken', { n: slot.count })}</span>
+				<!-- In words, for everyone: « Badge obtenu 2 fois », not a state joined to a count. -->
+				<span> {t('badge.timesSpoken', { n: slot.count })}</span>
 			{/if}
 		</p>
 

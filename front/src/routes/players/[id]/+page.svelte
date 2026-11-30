@@ -170,9 +170,9 @@
 		</div>
 
 		<p class="counts">
-			{t('players.editions', { n: profile.editions.length })} · {t('profile.counted', {
-				n: profile.counted
-			})}
+			<!-- Two counts, two items: joined by a dot they read as one figure. -->
+			<span>{t('players.editions', { n: profile.editions.length })}</span>
+			<span>{t('profile.counted', { n: profile.counted })}</span>
 		</p>
 		{#if profile.counted === 0}
 			<p class="counts">{t('profile.noRankedEdition')}</p>
@@ -416,6 +416,16 @@
 			grid-column: 1 / -1;
 			order: 3;
 		}
+
+		/* « Classement moyen » wraps here: both labels keep two lines and the values follow
+		   them, so the two figures of the row sit on one line. */
+		.figure:not([data-testid='best-discipline']) .label {
+			min-height: 2lh;
+		}
+
+		.figure .value {
+			margin-top: 0;
+		}
 	}
 
 	.figure {
@@ -505,6 +515,9 @@
 	}
 
 	.counts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.25rem;
 		margin: 0 0 0.4rem;
 		font-size: 0.85rem;
 		color: var(--muted);
@@ -565,11 +578,9 @@
 		color: var(--muted);
 	}
 
+	/* A status, not a control: plain label text, never the outlined pill of the header's buttons. */
 	.tag {
-		padding: 3px 10px;
-		border: 1px solid var(--accent);
-		border-radius: var(--radius-pill);
-		color: var(--accent);
+		color: var(--muted);
 		white-space: nowrap;
 	}
 

@@ -71,9 +71,9 @@ describe('BadgeCollection', () => {
 	it('shows the overall progress and the per-family counts', () => {
 		renderCollection(badges);
 		expect(screen.getByText('4 badges out of 62')).toBeInTheDocument();
-		expect(screen.getByRole('heading', { name: 'Podiums 1 of 5' })).toHaveTextContent('1/5');
-		expect(screen.getByRole('heading', { name: 'Loyalty 1 of 5' })).toHaveTextContent('1/5');
-		expect(screen.getByRole('heading', { name: 'Teammates 1 of 2' })).toHaveTextContent('1/2');
+		expect(screen.getByRole('heading', { name: 'Podiums 1 of 5' })).toHaveTextContent('1 / 5');
+		expect(screen.getByRole('heading', { name: 'Loyalty 1 of 5' })).toHaveTextContent('1 / 5');
+		expect(screen.getByRole('heading', { name: 'Teammates 1 of 2' })).toHaveTextContent('1 / 2');
 	});
 
 	it('pluralises the overall progress line: 0, 1 and 2+', () => {
@@ -176,7 +176,7 @@ describe('BadgeCollection', () => {
 		renderCollection(badges, 'fr');
 		expect(screen.getByRole('heading', { level: 2, name: 'Badges' })).toBeInTheDocument();
 		expect(screen.getByText('4 badges sur 62')).toBeInTheDocument();
-		expect(screen.getByRole('heading', { name: 'Palmarès 1 sur 5' })).toHaveTextContent('1/5');
+		expect(screen.getByRole('heading', { name: 'Palmarès 1 sur 5' })).toHaveTextContent('1 / 5');
 		expect(screen.getByRole('button', { name: 'Cuillère de bois, badge à débloquer' })).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Champion, badge obtenu 2 fois' })).toBeInTheDocument();
 

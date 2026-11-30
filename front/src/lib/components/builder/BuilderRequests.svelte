@@ -373,9 +373,8 @@
 	.status.confirmed {
 		color: var(--win);
 	}
-	.status.clear {
-		color: var(--accent);
-	}
+	/* Every line still to confirm, a sure match included, is in the colour of the « à examiner » count. */
+	.status.clear,
 	.status.choose,
 	.status.check {
 		color: var(--todo);

@@ -90,7 +90,7 @@
 	{#if registration}
 		<section aria-labelledby="account-registration">
 			<h2 id="account-registration">{t('account.section.registration')}</h2>
-			<a class="pill" href={registration.href}>{t('account.registrationLink', { year: registration.year })}</a>
+			<a class="pill action" href={registration.href}>{t('account.registrationLink', { year: registration.year })}</a>
 		</section>
 	{/if}
 
@@ -410,6 +410,14 @@
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius-pill);
 		color: var(--muted);
+	}
+
+	/* A way somewhere, not a status tag: in the accent, like the page's other actions. */
+	.pill.action {
+		padding: 0.45em 1.1em;
+		border-color: var(--accent);
+		color: var(--accent);
+		font-weight: 600;
 	}
 
 	.pill:hover {

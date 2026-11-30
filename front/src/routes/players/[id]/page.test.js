@@ -74,7 +74,8 @@ describe('player profile page', () => {
 		expect(screen.queryByText(/%/)).toBeNull();
 		expect(screen.queryByText('Teams beaten')).toBeNull();
 		expect(screen.queryByText('Équipes battues')).toBeNull();
-		expect(screen.getByText('4 editions · 2 counted')).toBeInTheDocument();
+		expect(screen.getByText('4 editions')).toBeInTheDocument();
+		expect(screen.getByText('2 counted')).toBeInTheDocument();
 		expect(screen.queryByText('No ranked edition yet')).toBeNull();
 	});
 
@@ -311,7 +312,8 @@ describe('player profile page', () => {
 		expect(screen.getByTestId('average-rank')).toHaveTextContent(/Average rank\s*—/);
 		expect(screen.queryByTestId('beaten')).toBeNull();
 		expect(screen.getByText('No ranked edition yet')).toBeInTheDocument();
-		expect(screen.getByText('1 edition · 0 counted')).toBeInTheDocument();
+		expect(screen.getByText('1 edition')).toBeInTheDocument();
+		expect(screen.getByText('0 counted')).toBeInTheDocument();
 	});
 
 	it('speaks French under fr', () => {
@@ -323,7 +325,8 @@ describe('player profile page', () => {
 		expect(screen.getByTestId('position')).toHaveTextContent(/3\s*général/);
 		expect(screen.getByTestId('average-rank')).toHaveTextContent(/Classement moyen\s*2,5/);
 		expect(screen.queryByTestId('beaten')).toBeNull();
-		expect(screen.getByText('4 éditions · 2 classées')).toBeInTheDocument();
+		expect(screen.getByText('4 éditions')).toBeInTheDocument();
+		expect(screen.getByText('2 classées')).toBeInTheDocument();
 		const rows = screen.getAllByTestId('edition-row');
 		expect(rows[0]).toHaveTextContent(/2030\s*Les Aigles\s*En cours/);
 		expect(rows[1]).toHaveTextContent(/2026\s*MxM\s*2\s*\/ 6/);

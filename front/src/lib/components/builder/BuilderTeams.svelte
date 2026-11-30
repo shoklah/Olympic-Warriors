@@ -28,6 +28,13 @@
 	$: count = proposed ? teams.length : Math.ceil(players.length / perTeam);
 	$: unmet = result?.unmet ?? [];
 	let unmetOpen = false;
+	/** Each player's unmet requests, worded for their card (a mutual one on both cards). */
+	$: unmetBy = unmet.reduce((map, u) => {
+		const add = (id, other) => map.set(id, [...(map.get(id) ?? []), t(`builder.card.unmet.${u.kind}`, { target: nameOf(other) })]);
+		add(u.player, u.target);
+		if (u.mutual) add(u.target, u.player);
+		return map;
+	}, new Map());
 	$: if (unmet.length === 0) unmetOpen = false;
 	const skillName = (s) => (locale === 'en' ? s.name_en : s.name_fr);
 	/** The name without its bracketed explanation, to fit beside a bar: the player sheet's words, not the code. */
@@ -89,7 +96,7 @@
 			<button type="button" class="danger" on:click={() => dispatch('reset')}>{t('builder.reset')}</button>
 		{/if}
 	</div>
-	<span class="sep" aria-hidden="true"></span>
+	<span class="sep last" aria-hidden="true"></span>
 	<ToolSwitch checked={showRequests} on:change={(e) => dispatch('showRequests', e.detail)}>{t('builder.showRequests')}</ToolSwitch>
 </div>
 {#if tooFew}<p class="error" role="alert">{t('builder.tooFew')}</p>{/if}
@@ -176,6 +183,7 @@
 						locked={locked.includes(id)}
 						incomplete={incomplete.has(id)}
 						notes={showRequests ? notesFor(byId.get(id)) : []}
+						unmet={showRequests ? (unmetBy.get(id) ?? []) : []}
 						on:move
 						on:lock
 						on:preview
@@ -368,7 +376,8 @@
 	}
 	.board {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+		/* Wide enough for a full name beside the rating and the buttons: four columns at 1440, not five. */
+		grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
 		gap: 1rem;
 		align-items: stretch;
 	}
@@ -444,6 +453,13 @@
 	@media (min-width: 600px) {
 		.board {
 			grid-auto-rows: 1fr;
+		}
+	}
+	/* Between a phone and a wide screen the switch wraps under the other clusters: its hairline
+	   would then stand at the end of the first line, dividing nothing. */
+	@media (min-width: 600px) and (max-width: 899px) {
+		.sep.last {
+			display: none;
 		}
 	}
 	/* On a phone the clusters stack, split by horizontal hairlines, and the actions fall on one grid:

@@ -28,7 +28,11 @@
 		<ul>{#each done.unscheduled as discipline}<li>{discipline.name}</li>{/each}</ul>
 	{/if}
 {:else}
-	<p class="num">{t('builder.apply.summary', { teams: teamCount, n: placedCount })}</p>
+	<!-- Two figures, two items. -->
+	<p class="figures num">
+		<span>{t('builder.apply.teams', { n: teamCount })}</span>
+		<span>{t('builder.apply.placed', { n: placedCount })}</span>
+	</p>
 	{#if unplacedCount > 0}<p class="error">{t('builder.apply.unplaced', { n: unplacedCount })}</p>{/if}
 	{#if unmet.length > 0}
 		<section class="unmet" aria-labelledby="apply-unmet">
@@ -61,6 +65,11 @@
 		border-radius: 999px;
 		color: var(--accent);
 		font-weight: 600;
+	}
+	.figures {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.5rem;
 	}
 	.check {
 		display: flex;

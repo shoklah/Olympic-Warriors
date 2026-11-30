@@ -9,6 +9,8 @@
 	export let locked = false;
 	export let incomplete = false;
 	export let notes = [];
+	/** The player's confirmed requests the teams do not honour, already worded. */
+	export let unmet = [];
 
 	const t = useT();
 	const dispatch = createEventDispatcher();
@@ -47,6 +49,7 @@
 	</span>
 	{#if incomplete}<span class="badge">{t('builder.incomplete')}</span>{/if}
 	{#each notes as note}<span class="note">{note}</span>{/each}
+	{#each unmet as line}<span class="note unmet">{line}</span>{/each}
 	<span class="actions" class:menu-focused={menuFocused}>
 		{#if targets.length > 0 || index !== -1}
 		<select aria-label={t('builder.move', { name })} on:change={change} on:focus={() => (menuFocused = true)} on:blur={() => (menuFocused = false)}>
@@ -112,6 +115,10 @@
 	}
 	.badge {
 		color: var(--loss);
+	}
+	.note.unmet {
+		color: var(--todo);
+		font-weight: 600;
 	}
 	.actions {
 		display: flex;
