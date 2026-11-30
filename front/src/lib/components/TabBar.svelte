@@ -66,6 +66,8 @@
 
 	a {
 		flex: 1;
+		/* Four Orbitron names share 375px: no item may push the bar wider than the screen. */
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -98,8 +100,8 @@
 
 	.name {
 		font-family: var(--font-display);
-		font-size: 0.95rem;
-		letter-spacing: 0.1em;
+		font-size: 0.55rem;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		line-height: 1;
 	}

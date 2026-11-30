@@ -52,6 +52,8 @@ h2 {
 	font-size: 2.6rem;
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
+	/* Like h1: a word wider than the phone column breaks rather than scrolls the page. */
+	overflow-wrap: break-word;
 	color: var(--primary);
 }
 
