@@ -23,6 +23,8 @@ The owner chose, over a direction step of several rounds, an 80s synthwave look 
 - The 61 badge glyphs keep their current house style (white strokes in a ring); only their ring, metals and surroundings take the new tokens. A redraw of the badges in the icon style is a possible later change.
 - No new page, no new feature, no copy change beyond the motion setting's few strings and what removing the theme switch deletes.
 - The sun offset with the disc kept centred (owner, round 15) is parked: not in this change.
+- Social network posts beyond the announce images: they may later follow `DESIGN.md` too (owner, thinking aloud), not in this change.
+- The kit's checks in CI: they run locally in the workflow; adding them to CI is a later follow-up once the audit is done (owner, grill-me).
 
 ## Anti-goals (a failure even if it technically works)
 
@@ -105,7 +107,7 @@ Orbitron (500, 900), Jost (variable) and Monoton (`h2` only), self-hosted woff2 
 
 ## The announcement images (export item 5)
 
-`$lib/announce/palette.js` takes Synthwave's colours (the images stay dark, as now) and `palette.test.js` pins them to the new tokens. The images' fonts follow the site's (Orbitron for names and headings, Jost for rosters). The announce page's own UI is restyled like the others.
+The images take the look fully (owner, grill-me, 2026-11-30): the poster and every team card are drawn on the scene, the sky, a banded sun with the eclipse disc and the grid, in canvas (`$lib/announce/draw.js` and new layout items), with the names in Orbitron and rosters in Jost, gold and cream on near-black. `palette.js` takes Synthwave's colours and `palette.test.js` pins them to the new tokens. The scene leaves the names their room: it sits behind and around the content, and a card's layout still chooses its columns and portrait sizes as today, the room taken by the scene accounted for; the layout tests are updated and extended for the scene items. The images stay dark and do not move. The announce page's own UI is restyled like the others. Question the images answer: who is in which team, shared on social networks, recognisably the event's.
 
 ## Theme structure (export item 6)
 
@@ -144,10 +146,21 @@ The first task adds, under a new `## Kits` in the project's `CLAUDE.md`:
   - base-url: http://localhost:{port}
   - checks-from: front
   - look: direction
+  - adopted: no
   - screens: <the table's screens, with the fake API's real ids>
 ```
 
 and a `## Code conventions` line for each rule this change sets (one theme stylesheet; components read tokens, never test the theme; scene elements are fixed; animations only behind the motion gate; icons carry their own colours).
+
+## Tests and verification
+
+- Logic is built test-first: the fake API's routes and its `?as=` cookie; `/catalog` answering 404 in production; the `motion` cookie, its action and `data-motion` in `hooks.server.js`; `onNavigate`'s section and direction decision; `/account` serving a non-person account; the header's account link for an organiser; the announce palette; the test that every animation sits behind the motion gate; the `specialist` badge's plain variant; the light-mode removal (its tests go, the dark contrast checks stay on the new tokens).
+- Restyle tasks (an area's CSS) are marked `**Failing-test check:** exempt` (no new behaviour) and are verified by the kit's screens check at 375, 768 and 1440, the kit reviewer against `DESIGN.md` and the approved mockups, and the existing page tests, updated where markup changes.
+- No screenshot-comparison baselines (owner, grill-me, 2026-11-30).
+
+## The kit's audit
+
+The adoption audit of the old look is skipped: the project carries `adopted: no` under `## Kits` until the restyle is done, and the audit (screens check over every screen, `kit-reviewer` readers) runs on the finished branch before the pull request; its findings go to the final review's fix wave or to a backlog for the owner, and the `adopted: no` line goes (owner, grill-me, 2026-11-30). Each task's own kit checks and kit review run as usual.
 
 ## The owner's phone check (gate)
 
