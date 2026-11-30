@@ -8,7 +8,7 @@
 
 **Tech Stack:** SvelteKit 2 / Svelte 4 (plain JS), Vitest + Testing Library, Node scripts, Playwright + `@axe-core/playwright` (kit checks only), canvas 2D (announcement images).
 
-**Spec:** `docs/superpowers/specs/2026-11-30-synthwave-export-design.md` (commit `4953eaa`). Design reference: `DESIGN.md`. Approved mockups and prototype: `~/.claude/workflow-archive/2026-11-30-claude-eloquent-hawking-f7eb52-plan-kit/approved/` (`hub-round20/`, `announce-round20/` with `mock.html`, `prototype/directions.css`, `prototype/layout-onNavigate.diff`, `gallery-d1.mjs` and six sample icon SVGs, `icon-styles-d1.png`). The prototype's fonts: `/Users/shoklah/Work/Playground/Olympic-Warriors/.claude/worktrees/ow-direction/front/static/fonts-direction/` (`orbitron-latin-500-normal.woff2`, `orbitron-latin-900-normal.woff2`, `jost-latin-wght-normal.woff2`, `monoton-latin-400-normal.woff2`).
+**Spec:** `docs/superpowers/specs/2026-11-30-synthwave-export-design.md` (commit `4953eaa`). Design reference: `DESIGN.md`. Approved mockups and prototype: `~/.claude/workflow-archive/2026-11-30-claude-eloquent-hawking-f7eb52-plan-kit/approved/` (`hub-round20/`, `announce-round20/` with `mock.html`, `prototype/directions.css`, `prototype/layout-onNavigate.diff`, `gallery-d1.mjs` and six sample icon SVGs, `icon-styles-d1.png`). The prototype's fonts: `approved/prototype/fonts/` (`orbitron-latin-500-normal.woff2`, `orbitron-latin-900-normal.woff2`, `jost-latin-wght-normal.woff2`, `monoton-latin-400-normal.woff2`).
 
 ## Global Constraints
 
