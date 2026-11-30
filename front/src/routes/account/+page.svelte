@@ -1,5 +1,6 @@
 <script>
 	import { onMount } from 'svelte';
+	import { page } from '$app/stores';
 	import Avatar from '$lib/components/Avatar.svelte';
 	import BadgeCollection from '$lib/components/BadgeCollection.svelte';
 	import Breadcrumb from '$lib/components/Breadcrumb.svelte';
@@ -30,7 +31,16 @@
 
 	/** Each form's message element, by action: what its blamed field reads out, and what gets
 	 * focus when no field is to blame. */
-	const MESSAGE = { email: 'email-message', password: 'password-message', deactivate: 'danger-message' };
+	const MESSAGE = {
+		email: 'email-message',
+		password: 'password-message',
+		deactivate: 'danger-message',
+		motion: 'motion-message'
+	};
+
+	// The motion action redirects to `?saved=motion#motion`: its reload is what carries the new
+	// <html data-motion>, so it confirms through the URL rather than `form`.
+	$: motionSaved = $page.url.searchParams.get('saved') === 'motion';
 
 	// The field each refusal blames, so it carries aria-invalid and reads the message out.
 	$: emailError = emailResult?.error;
@@ -56,10 +66,11 @@
 	// a message screen readers do not reliably announce: focus the field the message blames,
 	// else the message itself, as the claim and reset pages do.
 	onMount(() => {
-		const section = sections[form?.action];
+		const action = form?.action ?? (motionSaved ? 'motion' : null);
+		const section = sections[action];
 		if (!section) return;
 		const target =
-			section.querySelector('[aria-invalid="true"]') ?? document.getElementById(MESSAGE[form.action]);
+			section.querySelector('[aria-invalid="true"]') ?? document.getElementById(MESSAGE[action]);
 		if (!target) return;
 		target.focus();
 		target.scrollIntoView?.({ block: 'center' });
@@ -224,11 +235,16 @@
 	{/if}
 
 	<!-- A device setting, for every account; the reload carries the new <html data-motion>. -->
-	<section aria-labelledby="account-motion">
+	<section id="motion" aria-labelledby="account-motion" bind:this={sections.motion}>
 		<h2 id="account-motion">{t('account.motion.title')}</h2>
 		<form method="POST" action="?/motion">
-			<ToolSwitch name="motion" checked={data.motion === 'on'}>{t('account.motion.label')}</ToolSwitch>
-			<p class="text hint">{t('account.motion.hint')}</p>
+			<ToolSwitch name="motion" checked={data.motion === 'on'} describedby="motion-hint"
+				>{t('account.motion.label')}</ToolSwitch
+			>
+			<p class="text hint" id="motion-hint">{t('account.motion.hint')}</p>
+			{#if motionSaved}
+				<p class="saved" id="motion-message" tabindex="-1" role="status">{t('account.saved')}</p>
+			{/if}
 			<button class="submit">{t('account.motion.save')}</button>
 		</form>
 	</section>

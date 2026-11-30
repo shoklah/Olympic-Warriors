@@ -150,7 +150,7 @@ describe('motion action', () => {
 	it('stores motion=off for a year when the switch is off', async () => {
 		const { cookies, result } = await run({});
 
-		await expect(result).rejects.toMatchObject({ status: 303, location: '/account' });
+		await expect(result).rejects.toMatchObject({ status: 303, location: '/account?saved=motion#motion' });
 		expect(cookies.set).toHaveBeenCalledWith('motion', 'off', {
 			path: '/',
 			maxAge: 60 * 60 * 24 * 365,
@@ -163,7 +163,7 @@ describe('motion action', () => {
 	it('deletes the cookie when the switch is on', async () => {
 		const { cookies, result } = await run({ motion: 'on' });
 
-		await expect(result).rejects.toMatchObject({ status: 303, location: '/account' });
+		await expect(result).rejects.toMatchObject({ status: 303, location: '/account?saved=motion#motion' });
 		expect(cookies.delete).toHaveBeenCalledWith('motion', { path: '/' });
 		expect(cookies.set).not.toHaveBeenCalled();
 	});

@@ -78,7 +78,8 @@ async function formOf(request) {
 export const actions = {
 	/**
 	 * The motion switch, a device setting: unticked stores `off` for a year, ticked deletes the
-	 * cookie. A plain POST, so the reload carries the new `<html data-motion>`.
+	 * cookie. A plain POST, so the reload carries the new `<html data-motion>`; `saved=motion`
+	 * has the page confirm it in the section `#motion` scrolls to.
 	 */
 	motion: async ({ cookies, request }) => {
 		const form = await formOf(request);
@@ -92,7 +93,7 @@ export const actions = {
 				httpOnly: false
 			});
 		}
-		redirect(303, '/account');
+		redirect(303, '/account?saved=motion#motion');
 	},
 
 	// The photo and showcase actions of the profile page; /account is always the caller's own.

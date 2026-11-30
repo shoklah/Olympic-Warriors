@@ -66,10 +66,12 @@
 	const game = disciplineSchedule(summary, 10)[0].games[0];
 	const editions = [summary.edition, { ...summary.edition, id: 2, year: 2025 }];
 	const player = { id: 34, first_name: profile.first_name, last_name: profile.last_name, photo: profile.photo, is_person: true, can_register: true };
+	// The fake API's organiser who never played.
+	const nonPlayingOrganiser = { id: 1, first_name: 'Hugo', last_name: 'Baby', photo: null, is_staff: true, is_person: false, can_register: false };
 	const headers = [
 		['visitor', null, false],
 		['player', player, false],
-		['organiser', null, true],
+		['organiser', nonPlayingOrganiser, true],
 		['organiser who plays', player, true]
 	];
 

@@ -1,16 +1,18 @@
 <script>
 	import { createEventDispatcher } from 'svelte';
 
-	/** A labelled on/off switch for the builder's toolbars: a real checkbox, restyled. */
+	/** A labelled on/off switch (the builder's toolbars, the account's motion setting): a real checkbox, restyled. */
 	export let checked = false;
 	/** The field name, so the switch posts in a form (`on` when ticked, absent otherwise). */
 	export let name = undefined;
+	/** The id of the text describing the switch, read out as its description. */
+	export let describedby = undefined;
 
 	const dispatch = createEventDispatcher();
 </script>
 
 <label>
-	<input type="checkbox" {name} {checked} on:change={(e) => dispatch('change', e.currentTarget.checked)} />
+	<input type="checkbox" {name} {checked} aria-describedby={describedby} on:change={(e) => dispatch('change', e.currentTarget.checked)} />
 	<span class="knob" aria-hidden="true"></span>
 	<slot />
 </label>

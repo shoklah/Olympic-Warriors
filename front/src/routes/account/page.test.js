@@ -11,6 +11,17 @@ vi.mock('$app/forms', async (importOriginal) => ({
 	enhance: () => ({ destroy() {} })
 }));
 
+// The motion action redirects to `?saved=motion`, which the page reads from the URL.
+const pageState = vi.hoisted(() => ({ url: new URL('http://localhost/account') }));
+vi.mock('$app/stores', () => ({
+	page: {
+		subscribe(run) {
+			run(pageState);
+			return () => {};
+		}
+	}
+}));
+
 /** The root layout's `me` for Xavier Baby, whose profile the `profile` fixture is (id 34). */
 const me = {
 	id: 34,
@@ -315,6 +326,39 @@ describe('the motion setting', () => {
 
 		renderWith(Page, { data: { ...organiser, motion: 'off' }, form: null });
 		expect(screen.getByRole('checkbox', { name: 'Animate the site on this device' })).not.toBeChecked();
+	});
+
+	it('describes the switch with its hint', () => {
+		renderWith(Page, { data: organiser, form: null });
+
+		expect(screen.getByRole('checkbox', { name: 'Animate the site on this device' })).toHaveAccessibleDescription(
+			'Animations stay off if the device asks for reduced motion.'
+		);
+	});
+
+	describe('after a save', () => {
+		afterEach(() => {
+			pageState.url = new URL('http://localhost/account');
+		});
+
+		it('confirms it in the motion section, which the redirect targets, and focuses the confirmation', () => {
+			pageState.url = new URL('http://localhost/account?saved=motion#motion');
+			renderWith(Page, { data, form: null });
+
+			const motion = section('Animations');
+			expect(motion).toHaveAttribute('id', 'motion');
+			const status = within(motion).getByRole('status');
+			expect(status).toHaveTextContent('Changes saved');
+			expect(document.activeElement).toBe(status);
+			expect(within(section('Email address')).queryByRole('status')).toBeNull();
+		});
+
+		it('confirms nothing without saved=motion', () => {
+			renderWith(Page, { data, form: null });
+
+			expect(within(section('Animations')).queryByRole('status')).toBeNull();
+			expect(document.activeElement).toBe(document.body);
+		});
 	});
 
 	it('sits below the password form and above the danger zone for a person', () => {

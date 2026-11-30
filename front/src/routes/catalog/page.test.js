@@ -102,6 +102,12 @@ describe('catalog page', () => {
 		expect(section('Header').getAllByRole('button', { name: 'Orga · Log out' })).toHaveLength(2);
 	});
 
+	it("gives the organiser who never played their account link beside the ORGA pill", () => {
+		visit();
+
+		expect(section('Header').getByRole('link', { name: 'Hugo · My account' })).toHaveAttribute('href', '/account');
+	});
+
 	it('shows a TabBar with the photos tab', () => {
 		visit();
 
