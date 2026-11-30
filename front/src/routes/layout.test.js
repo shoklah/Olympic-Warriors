@@ -38,14 +38,15 @@ describe('root layout', () => {
 		expect(screen.getAllByRole('link', { name: 'Players' }).length).toBeGreaterThan(1);
 	});
 
-	it('gives the login, claim, account, forgot, reset and register pages no tab bar', () => {
+	it('gives the login, claim, account, forgot, reset, register and catalog pages no tab bar', () => {
 		for (const [routeId, pathname] of [
 			['/login', '/login'],
 			['/claim/[uid]/[token]', '/claim/MzQ/claim-token-demo'],
 			['/account', '/account'],
 			['/forgot', '/forgot'],
 			['/reset/[uid]/[token]', '/reset/MzQ/claim-token-demo'],
-			['/register', '/register']
+			['/register', '/register'],
+			['/catalog', '/catalog']
 		]) {
 			const { container, unmount } = renderAt(routeId, pathname);
 

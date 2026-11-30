@@ -154,6 +154,9 @@ Tests sit next to what they cover (`src/lib/*.test.js` for the helpers, `page.te
 
 ## Code conventions
 
+- Every shared component of `front/src/lib/components/` and `builder/` has a section in the dev-only `/catalog` (`routes/catalog`, its load a 404 outside `dev`): an `<h2>` with the file name, its variants and states side by side from `$lib/fixtures/`; a dialog opens from a button or `?open=<Component>`, the Header's phone menu from `?open=menu`. A new or changed shared component updates its section in the same change.
+- The catalog's own labels are plain English, outside the `t` dictionaries: it is a dev tool no visitor sees.
+
 ## Knowledge graph
 
 `graphify-out/` holds a graphify knowledge graph of this repo (`graph.html`, `graph.json`, `GRAPH_REPORT.md`). For architecture questions, prefer `/graphify query "<question>"` over grepping; after large changes run `/graphify --update`. The checked-in graph was last updated on 2026-09-24, after the badge collection release (2,467 nodes, 195 communities). An `--update` passes the changed and deleted files to `build_merge` as absolute paths while the graph stores relative ones, so its pruning silently misses and stale nodes of deleted or changed files survive; relative paths are no fix either, since `build_merge` then also prunes the fresh extraction of changed files. Prune the old `graph.json` of those files before merging, then merge with no `prune_sources`.
