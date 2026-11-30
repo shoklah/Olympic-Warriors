@@ -1,5 +1,6 @@
 <script>
 	import Header from '$lib/components/Header.svelte';
+	import Scene from '$lib/components/Scene.svelte';
 	import TabBar from '$lib/components/TabBar.svelte';
 	import './styles.css';
 	import { onNavigate } from '$app/navigation';
@@ -18,9 +19,13 @@
 	// The hub, the login, claim, account and registration pages and the dev catalog carry no section, so they get no bottom tab bar.
 	const NO_TAB_BAR = new Set(['/', '/[year=year]', '/login', '/claim/[uid]/[token]', '/account', '/forgot', '/reset/[uid]/[token]', '/register', '/[year=year]/builder', '/[year=year]/announce', '/catalog']);
 
+	// The hub draws the scene large as its hero; an error page there, as any other page, the standard one.
+	const HUB = new Set(['/', '/[year=year]']);
+
 	// An unmatched 404 has no route id: no section to show, so no tab bar either.
 	$: showTabBar = $page.route.id !== null && !NO_TAB_BAR.has($page.route.id);
 	// On an error page the year in the URL may be one with no edition, so fall back to the latest.
+	$: variant = !$page.error && HUB.has($page.route.id) ? 'large' : 'standard';
 	$: year = ($page.error ? null : $page.params.year) ?? $page.data.latestYear;
 	$: photosUrl =
 		($page.data.editions ?? []).find((e) => e.year === Number(year))?.photos_url ?? null;
@@ -38,6 +43,8 @@
 </script>
 
 <div class="app" class:has-tabbar={showTabBar}>
+	<Scene {variant} />
+
 	<!-- `me` as a prop, not a context: the pill's photo and name follow invalidateAll(). -->
 	<Header me={data.me} />
 

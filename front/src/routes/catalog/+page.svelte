@@ -23,6 +23,7 @@
 	import PhotoEditor from '$lib/components/PhotoEditor.svelte';
 	import PlaceList from '$lib/components/PlaceList.svelte';
 	import RegistrationForm from '$lib/components/RegistrationForm.svelte';
+	import Scene from '$lib/components/Scene.svelte';
 	import ScoreSheet from '$lib/components/ScoreSheet.svelte';
 	import Showcase from '$lib/components/Showcase.svelte';
 	import StaffBar from '$lib/components/StaffBar.svelte';
@@ -242,6 +243,15 @@
 	</section>
 
 	<section>
+		<h2>Scene</h2>
+		<!-- The scene is fixed to the viewport: each frame holds its own copy, clipped to it. -->
+		<div class="variants column">
+			<div class="variant"><p class="label">standard</p><div class="scene-frame"><Scene variant="standard" /></div></div>
+			<div class="variant"><p class="label">large</p><div class="scene-frame"><Scene variant="large" /></div></div>
+		</div>
+	</section>
+
+	<section>
 		<h2>ScoreSheet</h2>
 		<div class="variants">
 			<button type="button" class="pill" on:click={show('ScoreSheet')}>Open</button>
@@ -428,6 +438,14 @@
 
 	.header-frame > .label {
 		margin-block: 0 0.5rem;
+	}
+
+	/* Paint containment makes the frame the scene's containing block and stacking context. The
+	   large scene's horizon follows the viewport's height, so the frame takes it. */
+	.scene-frame {
+		height: 100vh;
+		border: 1px solid var(--line-strong);
+		contain: paint;
 	}
 
 	.tabbar-frame {

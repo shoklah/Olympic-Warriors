@@ -57,7 +57,7 @@ describe('catalog page', () => {
 	it('heads a section with each shared component', () => {
 		visit();
 
-		for (const name of ['Avatar', 'BadgeSheet', 'Header', 'PlayerSheet', 'ScoreSheet', 'PhotoEditor']) {
+		for (const name of ['Avatar', 'BadgeSheet', 'Header', 'PlayerSheet', 'Scene', 'ScoreSheet', 'PhotoEditor']) {
 			expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
 		}
 	});

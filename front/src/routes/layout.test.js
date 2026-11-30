@@ -24,9 +24,10 @@ vi.mock('$app/navigation', () => ({ goto: vi.fn(), afterNavigate: vi.fn(), onNav
 
 const data = { locale: 'en', organiser: false, me: null, editions: pageState.data.editions, latestYear: 2026 };
 
-const renderAt = (routeId, pathname) => {
+const renderAt = (routeId, pathname, error = null) => {
 	pageState.route = { id: routeId };
 	pageState.url = new URL(`http://localhost${pathname}`);
+	pageState.error = error;
 	return render(Layout, { props: { data } });
 };
 
@@ -53,6 +54,31 @@ describe('root layout', () => {
 			expect(container.querySelector('.app'), routeId).not.toHaveClass('has-tabbar');
 			// Only the header's own tab is left.
 			expect(screen.getAllByRole('link', { name: 'Players' }), routeId).toHaveLength(1);
+			unmount();
+		}
+	});
+
+	it('draws the large scene on the hub routes', () => {
+		for (const [routeId, pathname] of [
+			['/', '/'],
+			['/[year=year]', '/2026']
+		]) {
+			const { container, unmount } = renderAt(routeId, pathname);
+
+			expect(container.querySelector('.app > [data-variant]'), routeId).toHaveAttribute('data-variant', 'large');
+			unmount();
+		}
+	});
+
+	it('draws the standard scene elsewhere, on a 404 and on an error of a hub route', () => {
+		for (const [routeId, pathname, error] of [
+			['/[year=year]/ranking', '/2026/ranking', null],
+			[null, '/2026/nope', { message: 'Not Found' }],
+			['/[year=year]', '/2031', { message: 'Not Found' }]
+		]) {
+			const { container, unmount } = renderAt(routeId, pathname, error);
+
+			expect(container.querySelector('.app > [data-variant]'), pathname).toHaveAttribute('data-variant', 'standard');
 			unmount();
 		}
 	});
