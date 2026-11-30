@@ -81,9 +81,21 @@ describe('the Synthwave theme', () => {
 		expect(contrast(synthwave['--on-primary'], synthwave['--primary'])).toBeGreaterThanOrEqual(4.5);
 	});
 
+	// DESIGN.md's theme contract: a theme defines the type of h1, h2, labels and figures.
+	it.each(['h1', 'h2', '.label', '.num'])('leaves the type of %s to the theme stylesheet', (selector) => {
+		expect(() => rule(selector), `styles.css still styles ${selector}`).toThrow();
+		expect(rule(selector, theme)).toMatch(/font-/);
+	});
+
+	// Orbitron 900 at 2.8rem is wider than the 343px phone column for « Classement ».
+	it('sets h1 at 2.5rem below 600px', () => {
+		const phone = theme.slice(theme.indexOf('@media (max-width: 599.98px)'));
+		expect(rule('h1', phone)).toMatch(/font-size:\s*2\.5rem;/);
+	});
+
 	// Orbitron has no tabular figures: a column of numbers is set in the body face.
 	it('sets figures (.num) in Jost 600 with tabular figures', () => {
-		const num = rule('.num');
+		const num = rule('.num', theme);
 		expect(num).toMatch(/font-family:\s*var\(--font-body\);/);
 		expect(num).toMatch(/font-weight:\s*600;/);
 		expect(num).toMatch(/font-variant-numeric:\s*tabular-nums;/);
@@ -119,11 +131,11 @@ describe('white SVG icons', () => {
 	});
 });
 
-/** The declarations of the one rule whose selector list is exactly `selector`. */
-const rule = (selector) => {
-	const at = css.indexOf(`${selector} {`);
+/** The declarations of the first rule of `source` whose selector list is exactly `selector`. */
+const rule = (selector, source = css) => {
+	const at = source.search(new RegExp(`(^|\\n)\\s*${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{`));
 	expect(at, `no rule for ${selector}`).toBeGreaterThan(-1);
-	return css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at));
+	return source.slice(source.indexOf('{', at) + 1, source.indexOf('}', at));
 };
 
 // Hugo, 2026-09-24: no underline at rest on links among text; the underline shows on hover

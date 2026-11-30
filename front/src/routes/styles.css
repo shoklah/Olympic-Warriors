@@ -20,44 +20,11 @@ body {
 	font-family: var(--font-body);
 }
 
-h1,
-h2,
 h3 {
 	font-family: var(--font-display);
 	font-weight: 400;
 	letter-spacing: 0.06em;
 	color: var(--ink);
-}
-
-/* The page name: Orbitron 900 italic, skewed, filled with the sunset and glowing. */
-h1 {
-	font-weight: 900;
-	font-size: clamp(2.8rem, 8vw, 5.4rem);
-	font-style: italic;
-	letter-spacing: 0.02em;
-	text-transform: uppercase;
-	/* Orbitron is wide: a word longer than the phone column breaks rather than scrolls the page. */
-	overflow-wrap: break-word;
-	transform: skewX(-8deg);
-	background: linear-gradient(#fffbe8 0 40%, #ffd166 52%, #ff8a2a 70%, #ffcf8a);
-	-webkit-background-clip: text;
-	background-clip: text;
-	color: transparent;
-	filter: drop-shadow(0 0 14px rgba(255, 123, 28, 0.55));
-}
-
-/* Section headings in the neon face, never below 1.8rem. */
-h2 {
-	font-family: var(--font-neon);
-	font-size: 2.6rem;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-	/* Like h1: a word wider than the phone column breaks rather than scrolls the page. */
-	overflow-wrap: break-word;
-	color: var(--primary);
-}
-
-h3 {
 	font-size: 1.1rem;
 }
 
@@ -88,22 +55,6 @@ ul {
 
 button:focus:not(:focus-visible) {
 	outline: none;
-}
-
-.label {
-	font-family: var(--font-display);
-	font-weight: 500;
-	font-size: 0.75rem;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-	color: var(--muted);
-}
-
-/* Orbitron has no tabular figures: a column of numbers is set in the body face. */
-.num {
-	font-family: var(--font-body);
-	font-weight: 600;
-	font-variant-numeric: tabular-nums;
 }
 
 /*
@@ -147,12 +98,6 @@ a.dimmed {
 	position: absolute;
 	width: 1px;
 	white-space: nowrap;
-}
-
-@media (max-width: 599.98px) {
-	h2 {
-		font-size: 1.8rem;
-	}
 }
 
 @media (max-width: 999.98px) {
