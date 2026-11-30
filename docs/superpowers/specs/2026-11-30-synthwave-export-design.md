@@ -22,7 +22,6 @@ The owner chose, over a direction step of several rounds, an 80s synthwave look 
 - No server change: no model, migration, view or payload changes. The front's data contracts stay as they are.
 - The 61 badge glyphs keep their current house style (white strokes in a ring); only their ring, metals and surroundings take the new tokens. A redraw of the badges in the icon style is a possible later change.
 - No new page, no new feature, no copy change beyond the motion setting's few strings and what removing the theme switch deletes.
-- The sun offset with the disc kept centred (owner, round 15) is parked: not in this change.
 - Social network posts beyond the announce images: they may later follow `DESIGN.md` too (owner, thinking aloud), not in this change.
 - The kit's checks in CI: they run locally in the workflow; adding them to CI is a later follow-up once the audit is done (owner, grill-me).
 
@@ -56,11 +55,11 @@ How each kit prerequisite is met (owner, A1, B1, C):
 - **B1, the catalog**: a dev-only route `/catalog` showing each shared component of `front/src/lib/components/` in its variants and states, from the fixtures; it answers 404 in production builds.
 - **C, the checks**: Playwright and `@axe-core/playwright` as devDependencies of `front/`.
 
-## The hub hero (layout change; mockup approved, round 15)
+## The hub hero (layout change; mockup approved, round 20)
 
 Question the screen answers: what is Olympic Warriors, when and where is the next edition, and how do I take part?
 
-- The scene drawn large: the sun about 540 px (290 below 600 px) sitting on a horizon at the head plus 62 vh (50 svh on phones), banded below its middle, the eclipse disc (0.8 × sun) centred horizontally on the sun and raised by 0.22 × sun, its corona; the « Olympic Warriors » title SVG centred in the disc with a soft glow. The grid below the horizon as on every page.
+- The scene drawn large, an eclipse in progress (owner, rounds 17 to 20): the sun 480 px (258 below 600 px) sitting on a horizon at the head plus 62 vh (50 svh on phones), offset right of the page's centre by 0.16 × sun, banded below its middle (the graduated bands, see the scene); the eclipse disc 432 px (232), centred horizontally on the page, its centre 0.08 × sun above the sun's centre (−38 px; −21 px), so the sun shows as a crescent on its right; its corona; the « Olympic Warriors » title SVG centred in the disc with a soft glow. The grid below the horizon as on every page.
 - Everything of the scene is fixed: sun, disc, title, horizon, grid, and the discipline icons. The place and dates line, the countdown, the actions and the edition chips scroll over it, above it in stacking order.
 - Icons: from 600 px, the two columns either side of the sun as today (zig-zag); below 600 px, one row of small icons just under the horizon, split in two halves, the content scrolling over it.
 - Place and dates: Orbitron 500, tracked, uppercase, `ink`, with a dark text shadow.
@@ -71,7 +70,7 @@ Question the screen answers: what is Olympic Warriors, when and where is the nex
 - Empty, loading, error: an edition without disciplines shows no icons; dates not confirmed show « Dates à venir » and no countdown, as today; a finished edition shows no countdown, as today. Errors are the error page.
 - 375 / 768 / 1440: the phone sizes apply below 600 px; 768 uses the desktop arrangement with the columns' inset (20 vw) and the icons' size capped as today.
 - Components: `EditionHub` adapted; `Scene` new (below), used here in its large variant.
-- Approved mockup: `~/.claude/workflow-archive/2026-11-30-claude-eloquent-hawking-f7eb52-plan-kit/approved/` (`hub-d1-1440.png`, `hub-d1-375.png`, the scrolled captures). In the mockup the redrawn icons render a little smaller than intended (their SVG margin for the glow): the built icons keep today's visual size.
+- Approved mockup: `~/.claude/workflow-archive/2026-11-30-claude-eloquent-hawking-f7eb52-plan-kit/approved/hub-round20/` (upcoming and finished hub at 1440 and 375, plain and scrolled; its CSS is the last two rounds of `approved/prototype/directions.css`). In the mockup the bands are still; under motion they drift as the scene says. In the mockup the redrawn icons render a little smaller than intended (their SVG margin for the glow): the built icons keep today's visual size.
 
 ## The discipline icons (redraw; style approved, owner picked D1 at ×1.6)
 
@@ -86,10 +85,11 @@ All 25 SVGs in `front/src/lib/img/icons/` (24 disciplines and `default.svg`) are
 
 ## The scene component (`DESIGN.md` export item 1)
 
-The numbers `DESIGN.md` does not carry (the sun's gradient stops and band mask, the disc's size and place on standard pages, the corona's shadows, the grid's lines, perspective and mask) come from the approved prototype, kept with the mockups: `~/.claude/workflow-archive/2026-11-30-claude-eloquent-hawking-f7eb52-plan-kit/approved/prototype/directions.css` (its Synthwave rounds; port the values, never its `:not(#_)` and `[data-direction]` scaffolding) and `layout-onNavigate.diff` (the page-change logic). On standard pages the disc keeps the prototype's place, up and to the left of the sun; only the hub centres it (round 15). Moving the hub's sun off-centre is the parked item.
+The numbers `DESIGN.md` does not carry (the sun's gradient stops and band mask, the disc's size and place on standard pages, the corona's shadows, the grid's lines, perspective and mask) come from the approved prototype, kept with the mockups: `~/.claude/workflow-archive/2026-11-30-claude-eloquent-hawking-f7eb52-plan-kit/approved/prototype/directions.css` (its Synthwave rounds; port the values, never its `:not(#_)` and `[data-direction]` scaffolding) and `layout-onNavigate.diff` (the page-change logic). On standard pages the disc keeps the prototype's place, up and to the left of the sun; only the hub (and the announcement images) centre it over an offset sun.
 
 - New `Scene.svelte`, rendered once by the root `+layout.svelte`, `aria-hidden`, fixed to the viewport: the sky (a fixed layer under everything), the banded sun, the eclipse disc and corona, the horizon gradient, the grid plane with its perspective, the still horizon fade, all `position: fixed`, none of them scrolling under any motion setting.
 - Two variants: the standard one (horizon 470 px, sun 360 px; 330 and 220 below 600 px) on every page, and the large one on the hub (above), chosen by a prop from the layout (the hub routes), not by the page testing anything.
+- The sun's bands, on every sun of the site and its images (owner, round 20): from the sun's middle (46 %) down, 16 bands per sun height, each band's dark gap a growing share of it, `min(0.06 + 0.08 k, 0.75)` for the k-th band, so they start as hairlines and widen towards the horizon. A repeating mask cannot draw that, nor drift it; under motion the bands drift down one band every 2.8 s and each gap widens as it goes (for example an SVG mask of band rects whose positions and gaps follow the offset, or one element per band animating transform and height-as-scale; the plan picks, within `DESIGN.md`'s performance floor). With motion off they stand still at the approved gradation.
 - Pointer events off; nothing in it is focusable.
 
 ## Motion (`DESIGN.md` export items 2 and 3)
@@ -107,7 +107,7 @@ Orbitron (500, 900), Jost (variable) and Monoton (`h2` only), self-hosted woff2 
 
 ## The announcement images (export item 5)
 
-The images take the look fully (owner, grill-me, 2026-11-30): the poster and every team card are drawn on the scene, the sky, a banded sun with the eclipse disc and the grid, in canvas (`$lib/announce/draw.js` and new layout items), with the names in Orbitron and rosters in Jost, gold and cream on near-black. `palette.js` takes Synthwave's colours and `palette.test.js` pins them to the new tokens. The scene leaves the names their room: it sits behind and around the content, and a card's layout still chooses its columns and portrait sizes as today, the room taken by the scene accounted for; the layout tests are updated and extended for the scene items. The images stay dark and do not move. The announce page's own UI is restyled like the others. Question the images answer: who is in which team, shared on social networks, recognisably the event's.
+The images take the look fully (owner, grill-me, 2026-11-30): the poster and every team card are drawn on the scene, the sky, a banded sun with the eclipse disc and the grid, in canvas (`$lib/announce/draw.js` and new layout items), with the names in Orbitron and rosters in Jost, gold and cream on near-black. `palette.js` takes Synthwave's colours and `palette.test.js` pins them to the new tokens. Their layout follows the approved mockup (`approved/announce-round20/`: `poster-4.png`, `poster-12-photos.png`, `card-6.png`, `card-6-photos.png`, `card-11.png`, and `mock.html`, which draws them in canvas and is the reference for the scene's numbers in the images). The poster: the scene as its header (horizon at 600 of 1600, sun 460 offset right by 74, the disc of radius 210 centred with the title in it, its centre 37 above the sun's centre), the logo top left, one Orbitron 500 line « Les équipes 2027 · <place> · <dates> » under the horizon, then the teams in near-opaque panels over the grid in 2, 3 or 4 columns as today, each team name in Orbitron 900 with the sunset gradient and glow over a short gold rule. A card: the scene above the horizon (470 of 1080; sun 310 offset right by 50, disc radius 140 centred, its centre 25 above the sun's centre), the logo top left and « Olympic Warriors 2027 » top right, the team name very large in the gradient on the horizon in front of the eclipse, the players in one near-opaque panel over the grid. The team names' gradient is an exception to `DESIGN.md`'s h1-only rule, for the images only (owner's call, recorded in `DESIGN.md`). The scene leaves the names their room: it sits behind and around the content, and a card's layout still chooses its columns and portrait sizes as today, the room taken by the scene accounted for; the layout tests are updated and extended for the scene items. The images stay dark and do not move. The announce page's own UI is restyled like the others. Question the images answer: who is in which team, shared on social networks, recognisably the event's.
 
 ## Theme structure (export item 6)
 
@@ -179,5 +179,7 @@ After the foundation task (tokens, fonts, scene, motion, page changes), the sess
 - The builder and announce page get no ambient motion or row glow inside their working area.
 - `eclipse.png` is deleted from the repo once the hub no longer uses it.
 - The theme stylesheet's path (`src/routes/themes/synthwave.css`).
-- Standard pages keep the prototype's disc place (offset from the sun); only the hub centres it.
+- Standard pages keep the prototype's disc place (offset from the sun); only the hub and the images centre it over an offset sun.
+- The graduated bands apply to every sun (standard pages and images too), not only the hub's.
+- The team names of the announcement images take the sunset gradient (an exception to the h1-only rule, images only).
 - The `specialist` badge uses a plain white variant of the redrawn icon, generated from the same drawing.

@@ -120,7 +120,7 @@ All three are OFL fonts from Google Fonts, self-hosted as woff2 under `front/sta
 
 ## Layout
 
-Unchanged from the current site: the content column (`--page`), the header, the discipline rail, the tabs, the result list, the schedule and the bottom tab bar on phones keep their structure and order. The scene sits behind the column: the sun is centred to the right of the title (left `calc(50% + 120px)` on desktop, `calc(50% - 40px)` on a phone), the grid spans the full width below the horizon. **The scene is fixed to the screen** (owner, 2026-11-30): sky, sun, eclipse, grid and horizon stay where they are at the top of the page, and the content scrolls over them, so the horizon is always in view. **The hub** (`/` and `/<year>`) drops the eclipse photograph: its hero is the scene drawn large, a bigger banded sun and eclipse over the grid, with the countdown and dates in Orbitron in front of it (owner, 2026-11-30). It has not been rendered yet: the export's design draws it as a mockup at 375 and 1440px for approval. **Every page carries the full moving scene** (owner, 2026-11-30): the reading pages, the forms (account, registration, login, claim, reset) and the organisers' builder and announcement pages alike. On those, every form, list and drag area sits on an opaque `panel`, so nothing a person types into or drags shows the grid through it.
+Unchanged from the current site: the content column (`--page`), the header, the discipline rail, the tabs, the result list, the schedule and the bottom tab bar on phones keep their structure and order. The scene sits behind the column: the sun is centred to the right of the title (left `calc(50% + 120px)` on desktop, `calc(50% - 40px)` on a phone), the grid spans the full width below the horizon. **The scene is fixed to the screen** (owner, 2026-11-30): sky, sun, eclipse, grid and horizon stay where they are at the top of the page, and the content scrolls over them, so the horizon is always in view. **The sun's bands** start at its middle as hairline gaps that widen towards the horizon (each gap a larger share of its band than the one above, from about 6 % to 75 %; owner, round 20), on every sun the site and its images draw. **The hub** (`/` and `/<year>`) drops the eclipse photograph: its hero is the scene drawn large, a bigger banded sun and eclipse over the grid, with the countdown and dates in Orbitron in front of it (owner, 2026-11-30). There the sun is only a little larger than the disc (480 and 432px; 258 and 232px on a phone), offset right by 0.16 of its size, and the disc, holding the « Olympic Warriors » title, is centred on the page and lowered over the sun (its centre 0.08 of the sun's size above the sun's centre), so the eclipse reads as happening: the sun shows as a crescent on the right (owner, rounds 17 to 20; mockup approved). **Every page carries the full moving scene** (owner, 2026-11-30): the reading pages, the forms (account, registration, login, claim, reset) and the organisers' builder and announcement pages alike. On those, every form, list and drag area sits on an opaque `panel`, so nothing a person types into or drags shows the grid through it.
 
 ## Elevation & Depth
 
@@ -171,7 +171,7 @@ Motion is part of the style, not decoration added on top. All of it sits behind 
 
 | slot | where | Synthwave |
 |---|---|---|
-| scene | the background component | grid rolls towards the reader (one 70px cell every 1.4s, linear, endless); the sun's bands drift down (one band every 2.8s); the horizon fade is a still layer over the moving grid |
+| scene | the background component | grid rolls towards the reader (one 70px cell every 1.4s, linear, endless); the sun's bands drift down (one band every 2.8s), each widening as it goes so the hairline-to-wide gradation holds while they move; the horizon fade is a still layer over the moving grid |
 | heading | `h1` on arrival, `h2` while shown | `h1` lights up like a neon tube (stepped opacity flicker, 0.9s, once); `h2` stutters briefly every 7s |
 | list-enter | ranking rows on arrival | each row slides in from 28px left and fades in, `--dur-enter`, `--ease-out`, `--stagger` apart (index from the `each` block, not `nth-child`) |
 | figure-ignite | a row's value, after its row | stepped opacity flicker, 0.7s, once |
@@ -218,7 +218,7 @@ Exporting the tokens into `front/src/routes/styles.css` restyles colours, fonts 
 
 **Don't**
 - Glow body text, names, plain rows or every border.
-- Put gradient text anywhere but the `h1`.
+- Put gradient text anywhere but the `h1`, and the team names of the announcement images (images only, owner's call in the export).
 - Use Monoton for anything small or anything a reader must scan.
 - Use `hot` orange for text that carries meaning, or amber for a loss.
 - Bring back pink or purple: this synthwave is amber and cream.
