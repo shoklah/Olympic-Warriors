@@ -434,7 +434,7 @@
 		margin: 0 0 0.75rem;
 	}
 	.notice {
-		margin: 0 0 1rem;
+		margin: 1rem 0;
 		padding: 0.75rem 1rem;
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);

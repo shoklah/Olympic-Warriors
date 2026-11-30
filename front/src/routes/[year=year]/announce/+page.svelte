@@ -148,7 +148,7 @@
 	<h1>{t('announce.title')}</h1>
 
 	{#if teams.length === 0}
-		<p class="notice">{t('announce.empty')}</p>
+		<p class="notice empty">{t('announce.empty')}</p>
 		<a class="pill-link" href="/{year}/builder">{t('builder.link')}</a>
 	{:else}
 		<div class="controls">
@@ -249,6 +249,10 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+	/* One sentence: the reading column's width, not the previews'. */
+	.notice.empty {
+		max-width: 40rem;
 	}
 	.notice,
 	.error {

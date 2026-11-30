@@ -12,6 +12,7 @@
 	import { iconFor } from '$lib/icons';
 	import { bestDisciplines, byDisplayedName, editionStatus, formatAverage, fullName } from '$lib/players';
 	import { disciplineName, useLocale, useT } from '$lib/i18n';
+	import { parisToday } from '$lib/registration';
 
 	export let data;
 
@@ -19,6 +20,10 @@
 	const t = useT();
 
 	$: profile = data.profile;
+	// The root layout's editions carry the start dates the profile payload does not: an edition
+	// still ahead is « À venir », not « En cours ».
+	const today = parisToday();
+	$: startOf = (year) => data.editions?.find((e) => e.year === year)?.start_date ?? null;
 	$: name = fullName(profile);
 	// Defensive: a front deployed ahead of a server that doesn't carry `disciplines` yet.
 	// Ties (equal position) are re-sorted by the name as displayed in this locale, so the
@@ -176,7 +181,7 @@
 		<h2>{t('profile.editions')}</h2>
 		<ul class="editions" role="list">
 			{#each profile.editions as edition}
-				{@const status = editionStatus(edition)}
+				{@const status = editionStatus(edition, startOf(edition.year), today)}
 				<li class="edition" data-testid="edition-row">
 					<a class="year num quiet-link" href="/{edition.year}">{edition.year}</a>
 					{#if edition.team}
@@ -189,8 +194,8 @@
 							<MedalRank rank={edition.rank} />
 							<span class="num of">/ {edition.teams}</span>
 						</span>
-					{:else if status === 'inProgress'}
-						<span class="tag label">{t('profile.inProgress')}</span>
+					{:else if status === 'inProgress' || status === 'upcoming'}
+						<span class="tag label">{t(`profile.${status}`)}</span>
 					{:else}
 						<span class="rank muted">—</span>
 					{/if}
@@ -394,7 +399,8 @@
 
 	.figures {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 14rem));
+		/* The three cards share the column's whole width: capped, they left a blank strip. */
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 8px;
 		margin-bottom: 0.6rem;
 	}

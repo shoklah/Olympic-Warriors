@@ -41,7 +41,9 @@
 		color: var(--bg);
 		font-family: var(--font-display);
 		letter-spacing: 0.15em;
-		padding: 0.6rem 2rem;
+		/* The filled button of the login and forgot pages, at their size. */
+		padding: 0.7rem 3rem;
+		font-size: 1.2rem;
 		border-radius: var(--radius);
 		text-decoration: none;
 		transition: opacity 0.2s;

@@ -130,27 +130,33 @@
 
 	/* The accent alone is too close to the body text to tell the own team from a draw's
 	   opponent, so a dot marks it on its outer side, in its colour and fading. */
-	.team.own::before,
-	.team.own.right::after {
+	.team.own {
+		position: relative;
+		padding-left: 0.9em;
+	}
+
+	.team.own.right {
+		padding-left: 0;
+		padding-right: 0.9em;
+	}
+
+	/* Out of the text flow, level with the first line: a name on two lines keeps both
+	   lines aligned, instead of the second starting under the dot. */
+	.team.own::before {
 		content: '';
-		display: inline-block;
+		position: absolute;
+		left: 0;
+		top: 0.5em;
+		top: calc(0.5lh - 0.225em);
 		width: 0.45em;
 		height: 0.45em;
 		border-radius: 50%;
 		background: currentColor;
-		vertical-align: 0.12em;
-	}
-
-	.team.own::before {
-		margin-right: 0.45em;
 	}
 
 	.team.own.right::before {
-		content: none;
-	}
-
-	.team.own.right::after {
-		margin-left: 0.45em;
+		left: auto;
+		right: 0;
 	}
 
 	.team.own.loser {

@@ -148,6 +148,16 @@
 		target.focus();
 		target.scrollIntoView?.({ block: 'center' });
 	});
+
+	// Said only when an earlier registration really filled something in: one imported without
+	// these answers would announce a pre-filled form that is blank.
+	$: suggestedSomething =
+		!!registration.suggested &&
+		!!(
+			registration.suggested.sport_frequency ||
+			registration.suggested.dietary_restrictions ||
+			(registration.suggested.sports ?? []).length > 0
+		);
 </script>
 
 {#if introText && !formShown}<p class="intro">{introText}</p>{/if}
@@ -209,7 +219,7 @@
 	{:else if saved && !removedRow && !(form?.ok && form.action === 'withdraw')}
 		<!-- Not right after a withdrawal: the status line above already says it. -->
 		<p class="notice">{t('register.withdrawn')}</p>
-	{:else if registration.suggested}
+	{:else if suggestedSomething}
 		<p class="notice">{t('register.suggested', { year: registration.suggested.year })}</p>
 	{/if}
 
@@ -542,6 +552,11 @@
 		padding: 0.75rem 1rem;
 		margin: 0;
 	}
+	/* The brand colour, not the browser's blue. */
+	input[type='radio'],
+	input[type='checkbox'] {
+		accent-color: var(--accent);
+	}
 	.radio,
 	.check {
 		display: flex;
@@ -561,9 +576,15 @@
 	}
 	.fields {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+		/* Wide enough for the longest choice (« Régulièrement, hors club ») to show whole. */
+		grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
 		gap: 0.75rem;
 		align-items: end;
+	}
+	/* One height for text fields and selects, so their labels sit on one line across a row. */
+	.fields :is(input, select) {
+		box-sizing: border-box;
+		min-height: 2.5rem;
 	}
 	.icon-button {
 		display: inline-grid;
