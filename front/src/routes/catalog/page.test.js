@@ -138,6 +138,15 @@ describe('catalog page', () => {
 		expect(plain.length).toBeGreaterThan(0);
 		expect(buttons.filter((b) => b.matches('.button.primary')).length).toBeGreaterThan(0);
 		expect(buttons.filter((b) => b.matches('.button:disabled')).length).toBeGreaterThan(0);
+		expect(buttons.filter((b) => b.matches('.button.primary:disabled')).length).toBeGreaterThan(0);
+		expect(section('Theme rules').getByRole('link')).toHaveClass('button');
+	});
+
+	it('keeps the Theme rules section last', () => {
+		visit();
+
+		const headings = screen.getAllByRole('heading', { level: 2 });
+		expect(headings.at(-1)).toHaveTextContent('Theme rules');
 	});
 
 	it('shows the BuilderTeams too-few error', () => {

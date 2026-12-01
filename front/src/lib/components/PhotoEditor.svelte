@@ -456,7 +456,7 @@
 						disabled={busy !== null}
 						on:change={choose}
 					/>
-					<label for="photo-file">{t('photo.choose')}</label>
+					<label class="button" for="photo-file">{t('photo.choose')}</label>
 				{/if}
 				{#if photo}
 					<!-- aria-disabled rather than disabled on the two buttons that start a request: a
@@ -609,36 +609,13 @@
 		margin-bottom: 0.6rem;
 	}
 
-	/* The label is the button: the file input itself stays focusable but unseen. It draws the
-	   theme's outlined .button itself, since its hover and disabled states follow the input's.
-	   The other controls are the theme's .button and .button.primary, the outlined ones with
-	   no fill of their own; the removal keeps the loss colour (never amber) and only takes the
-	   row hover's fill. */
-	.choose label {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		padding: 0 1.25rem;
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius-pill);
-		background: transparent;
-		color: var(--text);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		cursor: pointer;
-	}
-
+	/* The theme's .button and .button.primary, the outlined ones with no fill of their own. The
+	   label is the button: the file input itself stays focusable but unseen. The removal keeps
+	   the loss colour (never amber) and only takes the row hover's fill. */
+	.choose label,
 	.choose button,
 	.actions .ghost {
 		background: transparent;
-	}
-
-	.file:not(:disabled) + label:hover {
-		color: var(--primary);
-		border-color: var(--primary);
 	}
 
 	.choose .remove {
@@ -655,7 +632,14 @@
 		outline-offset: 2px;
 	}
 
-	.file:disabled + label,
+	/* The label follows its input: disabled with it, and then never lit by the theme's hover. */
+	.file:disabled + label {
+		opacity: 0.35;
+		cursor: default;
+		color: var(--text);
+		border-color: var(--line-strong);
+	}
+
 	.choose button[aria-disabled='true'],
 	.actions button:disabled,
 	.actions button[aria-disabled='true'] {

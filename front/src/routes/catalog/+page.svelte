@@ -425,6 +425,8 @@
 			<div class="variant"><p class="label">.button</p><button type="button" class="button">Outlined</button></div>
 			<div class="variant"><p class="label">.button.primary</p><button type="button" class="button primary">Filled</button></div>
 			<div class="variant"><p class="label">disabled</p><button type="button" class="button" disabled>Disabled</button></div>
+			<div class="variant"><p class="label">.button.primary disabled</p><button type="button" class="button primary" disabled>Disabled</button></div>
+			<div class="variant"><p class="label">a.button</p><a class="button" href="/catalog">Link</a></div>
 		</div>
 	</section>
 </div>
