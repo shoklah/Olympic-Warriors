@@ -166,6 +166,14 @@ describe('catalog page', () => {
 		expect(fills).toEqual(['0%', '50%', '100%']);
 	});
 
+	it('shows a text field at rest and refused in Theme rules', () => {
+		visit();
+
+		const rules = screen.getByRole('heading', { level: 2, name: 'Theme rules' }).closest('section');
+		expect(within(rules).getByRole('textbox', { name: 'Field at rest' })).toHaveClass('field');
+		expect(within(rules).getByRole('textbox', { name: 'Refused field' })).toHaveAttribute('aria-invalid', 'true');
+	});
+
 	it('keeps the Theme rules section last', () => {
 		visit();
 

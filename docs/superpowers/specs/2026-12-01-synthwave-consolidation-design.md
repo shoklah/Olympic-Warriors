@@ -40,7 +40,7 @@ One rule per file, by the DESIGN.md contract (a theme may change look and motion
 ## Cost
 
 - **Announce canvas (F126, F127):** `drawScene` strokes its ~88 grid lines as one path. Every card paints the same scene, so it is drawn once per size on an offscreen canvas and copied with `drawImage`.
-- **Sun (F128, F153):** the `.sun` gets its own compositing layer (`will-change: transform`, `contain: paint`), so its band drift repaints the sun's box alone. See owner decision 2.
+- **Sun (F128, F153):** the `.sun` gets `contain: paint` only (as built: `will-change: transform` moved its pixels, so it has no layer of its own; the repaint cost is unmeasured). See owner decision 2.
 - **`/players` (F129):** only the first 12 rows carry the `list-enter` and `figure` slots. A ranking past 12 rows has scrolled out of view by the time the stagger reaches it.
 - **Neon icons (F130):** each SVG in `lib/img/icons/` defines its geometry once in `<defs>` and draws it six times through `<use>`. Pixel-identical, and roughly halves their weight (56,280 bytes today). They stay inlined as data URIs (each under Vite's 4 KB limit): halved, they cost the bundle half as much, and files would add a request per icon.
 

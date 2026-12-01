@@ -456,6 +456,11 @@
 				</div>
 			</div>
 			<div class="variant">
+				<p class="label">.field (rest, refused)</p>
+				<input class="field" aria-label="Field at rest" placeholder="Placeholder" />
+				<input class="field" aria-label="Refused field" aria-invalid="true" value="Refused" />
+			</div>
+			<div class="variant">
 				<p class="label">.sheet</p>
 				<ul data-sveltekit-reload>
 					<li><a href="/catalog?open=BadgeSheet">BadgeSheet</a></li>

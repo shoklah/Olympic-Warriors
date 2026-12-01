@@ -294,7 +294,7 @@
 				{#if deleteResult?.error}
 					<p class="error" id="danger-message" tabindex="-1" role="alert">{t(deleteResult.error)}</p>
 				{/if}
-				<button class="danger">{t('account.delete')}</button>
+				<button class="button danger">{t('account.delete')}</button>
 			</form>
 		</section>
 	{/if}
@@ -420,14 +420,8 @@
 	}
 
 	/* DESIGN.md's label type, on the loss colour's edge. */
+	/* The theme's .button, squarer and wider, in the loss colour (its hover a loss fill). */
 	.danger {
-		min-height: 44px;
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		cursor: pointer;
 		padding: 0 2rem;
 		background: transparent;
 		border: 1px solid var(--loss);

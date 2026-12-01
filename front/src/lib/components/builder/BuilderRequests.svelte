@@ -259,10 +259,8 @@
 	.tag.zero {
 		font-weight: 400;
 	}
-	/* The theme's .button.primary at the toolbars' smaller size, its label centred when a phone's
-	   grid stretches it. */
+	/* The theme's .button.primary at the toolbars' smaller size. */
 	.submit {
-		justify-content: center;
 		min-height: 2.25rem;
 		padding: 0.375rem 1.125rem;
 		font-size: 0.75rem;

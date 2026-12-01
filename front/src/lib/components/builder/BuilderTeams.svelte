@@ -93,7 +93,7 @@
 			{#if unplaced.length > 0}
 				<button type="button" class="button pill" on:click={() => dispatch('placeNew')}>{t('builder.placeNew')}</button>
 			{/if}
-			<button type="button" class="danger" on:click={() => dispatch('reset')}>{t('builder.reset')}</button>
+			<button type="button" class="button danger" on:click={() => dispatch('reset')}>{t('builder.reset')}</button>
 		{/if}
 	</div>
 	<span class="sep last" aria-hidden="true"></span>
@@ -253,10 +253,9 @@
 		gap: 0.5rem;
 	}
 	/* The theme's .button and .button.primary at the toolbars' smaller size, the outlined pill
-	   with no fill of its own, their labels centred when a phone's grid stretches them. */
+	   with no fill of its own. */
 	.submit,
 	.pill {
-		justify-content: center;
 		min-height: 2.25rem;
 		padding: 0.375rem 1.125rem;
 		font-size: 0.75rem;
@@ -264,16 +263,11 @@
 	.pill {
 		background: transparent;
 	}
-	/* The risky one reads as such, in DESIGN.md's label type: no fill, the loss colour (a loss
-	   never turns amber). */
+	/* The risky one reads as such: the theme's .button at the toolbars' size, with no edge or
+	   fill, in the loss colour (a loss never turns amber). */
 	.danger {
 		min-height: 2.25rem;
-		font-family: var(--font-display);
-		font-weight: 500;
 		font-size: 0.75rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		cursor: pointer;
 		padding: 0 0.5rem;
 		border: 0;
 		background: none;

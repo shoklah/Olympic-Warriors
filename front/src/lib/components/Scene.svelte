@@ -144,7 +144,8 @@
 		background: linear-gradient(var(--bg) 0 22%, transparent);
 	}
 
-	/* Its repaint kept inside it: the hub's 480px sun repaints its bands every frame. */
+	/* Paint-contained (`contain: paint`): the hub's 480px sun repaints its bands every frame; the
+	   cost was not measured, and its own layer (`will-change`) moved its pixels, so it has none. */
 	.sun {
 		left: var(--sun-x);
 		top: var(--sun-y);

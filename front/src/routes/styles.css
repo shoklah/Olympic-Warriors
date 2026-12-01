@@ -76,10 +76,12 @@ button:focus:not(:focus-visible) {
 	text-underline-offset: 0.22em;
 }
 
-/* The controls' box; their look is the theme's (themes/synthwave.css). */
+/* The controls' box, the label centred however wide a grid stretches it; their look is the
+   theme's (themes/synthwave.css). */
 .button {
 	display: inline-flex;
 	align-items: center;
+	justify-content: center;
 	min-height: 44px;
 	padding: 0 1.25rem;
 }

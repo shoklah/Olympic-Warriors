@@ -572,12 +572,7 @@
 
 	/* --- Showcase selection. */
 
-	/* The theme's .button and .button.primary, centred when the picker stretches them, and
-	   fainter when disabled. */
-	.action {
-		justify-content: center;
-	}
-
+	/* The theme's .button and .button.primary, fainter when disabled. */
 	.action:disabled,
 	.action[aria-disabled='true'] {
 		opacity: 0.35;
