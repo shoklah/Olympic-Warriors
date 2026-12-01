@@ -41,7 +41,7 @@ typography:
     fontFamily: "Monoton"
     fontWeight: 400
     use: "section headings (h2) only, at 1.8rem and above"
-  h1: { fontFamily: "{typography.display}", fontWeight: 900, fontSize: "clamp(2.8rem, 8vw, 5.4rem)", fontStyle: italic, transform: "skewX(-8deg)" }
+  h1: { fontFamily: "{typography.display}", fontWeight: 900, fontSize: "clamp(2.8rem, 8vw, 5.4rem) (2.5rem below 600px)", fontStyle: italic, transform: "skewX(-8deg)" }
   h2: { fontFamily: "{typography.neon}", fontSize: "2.6rem (1.8rem below 600px)" }
   label: { fontFamily: "{typography.display}", fontWeight: 500, fontSize: "0.75rem to 0.85rem", letterSpacing: "0.12em to 0.15em", textTransform: uppercase }
   figure: { fontFamily: "{typography.body}", fontWeight: 600, fontVariantNumeric: tabular-nums, use: "values, differences, times and scores in columns" }
@@ -51,7 +51,7 @@ rounded:
   tile: 10px
   pill: 999px
 spacing:
-  page: "min(100% - 2.5rem, 900px)"
+  page: "min(100% - 2rem, 900px)"
   panel-padding: "6px 18px (4px 12px below 600px)"
   row: "14px 0"
   section-gap: 3rem
@@ -114,7 +114,7 @@ Above the horizon line the page fades from black through maroon to a burnt `#3c1
 - **Figures in columns** (values, differences, times, scores) are **Jost 600 with `tabular-nums`**, in their usual colours and glows (owner, 2026-11-30).
 - **Jost** (variable) for team and player names, prose and forms: Orbitron is too wide and too square for long names on a 375px screen.
 - **Monoton** for `h2` only (« Programme », « Palmarès »), never below 1.8rem, never for anything a reader must parse quickly.
-- `h1` (the discipline or page name) is Orbitron 900 italic, skewed -8°, filled with a sunset gradient (`#fffbe8 → #ffd166 → #ff8a2a → #ffcf8a`) with an orange drop-shadow glow. Every stop meets 7:1 on `bg`.
+- `h1` (the discipline or page name) is Orbitron 900 italic, skewed -8°, filled with a sunset gradient (`#fffbe8 → #ffd166 → #ff8a2a → #ffcf8a`) with an orange drop-shadow glow. Every stop meets 7:1 on `bg`. Below 600px it is 2.5rem, the approved prototype's phone size: the clamp's 2.8rem floor broke one-word French titles (« Classement ») mid-word in the 343px column at 375.
 
 All three are OFL fonts from Google Fonts, self-hosted as woff2 under `front/static/fonts/` with `font-display: swap`; Orbitron 900 and Jost are preloaded.
 
@@ -185,11 +185,11 @@ Rows enter by sliding, not scaling, the section change's exit eases in, and the 
 
 **Motion setting.** Motion is on unless the device asks for reduced motion (`prefers-reduced-motion: reduce`) or a logged-in person turns it off on `/account` (owner, 2026-11-30: not in the header). The choice is a `motion` cookie for a year, per device, since stutter belongs to a phone and not to a person, written as `<html data-motion="off">` by `hooks.server.js` (no flash). A visitor who is not logged in relies on the device setting alone. With motion off every slot is skipped and the page shows its final state: the grid still, everything visible, the winner's glow steady. The theme looks the same, it just does not move. A test checks that each theme's animations sit behind that gate.
 
-**Performance floor.** Only the grid moves across a large area, as a composited transform. The sun's bands and the gold glow repaint, both under 400px. No backdrop blur, no WebGL, no animated filters. Ambient animations pause with the tab. Measured on the prototype: 375px, 4× CPU slowdown, scrolling the discipline page: 0 frames over 20ms. The owner checked the grid on an iPhone 16e and an iPhone SE 2nd gen; the page change and the SE's overall smoothness are still to be judged on the phones.
+**Performance floor.** Only the grid moves across a large area, as a composited transform. The sun's bands and the gold glow repaint, both under 400px. No backdrop blur, no WebGL, no animated filters. Ambient animations pause with the tab. Measured on the prototype: 375px, 4× CPU slowdown, scrolling the discipline page: 0 frames over 20ms. The owner checked the grid on an iPhone 16e and an iPhone SE 2nd gen. The export's phone gate was skipped (owner, 2026-12-01: « Skip, continue ») and replaced by the session's own measure on the site's fixtures: 375px, 4× CPU slowdown, frame times sampled with `requestAnimationFrame` while scrolling the discipline page (motion on and off) and `/players`: 0 frames over 20ms. The real-phone check (the page change and the SE's overall smoothness, on the iPhone SE 2nd gen and 16e) is still pending.
 
 ## Dark mode
 
-Synthwave is dark only: the scene is a night sky. **Light mode is dropped for good** (owner, 2026-11-30): each theme has one polarity. The site's light theme, the header's light/dark switch, the `/theme` action and its cookie, `data-theme` and the light blocks in `styles.css` (and their checks in `styles.test.js`) go in the export. The contract allows a theme that is light instead of dark (its own single polarity, with the same contrast rules); none is.
+Synthwave is dark only: the scene is a night sky. **Light mode is dropped for good** (owner, 2026-11-30): each theme has one polarity. The site's light theme, the header's light/dark switch, the `/theme` action and its cookie, `data-theme` and the light blocks in `styles.css` (and their checks in `styles.test.js`) went in the export. The contract allows a theme that is light instead of dark (its own single polarity, with the same contrast rules); none is.
 
 ## Chart colours
 
@@ -197,7 +197,7 @@ The site's bars (the builder's skill bars and compare table, the badge progress 
 
 ## What the token export does not carry
 
-Exporting the tokens into `front/src/routes/styles.css` restyles colours, fonts and radii only. These are built as components and stylesheet code in the export task, and the plan must list them:
+**Done** (the Synthwave export, 2026-11-30 to 2026-12-01): every item below is built. Exporting the tokens (now in `front/src/routes/themes/synthwave.css`, imported first by `styles.css`) restyles colours, fonts and radii only; these were built as components and stylesheet code in the export:
 
 1. **The scene component**, fixed to the viewport (`position: fixed`, the sky on a fixed layer under everything, since iOS ignores `background-attachment: fixed`): sun (gradient disc with banded mask), eclipse disc and corona, horizon gradient, the grid plane with its perspective, and the still horizon fade. Phone sizes: horizon 330px, sun 220px. A large variant is the hub's hero, replacing the eclipse photograph (`EditionHub`), which then leaves the site.
 2. **The motion slots**: the keyframes above, the `--i` index passed from each list's `each` block, the winner's sweep, the view-transition rules, and the root layout's `onNavigate` telling a change of section from a change inside one (same route id) and its direction from the rail.
