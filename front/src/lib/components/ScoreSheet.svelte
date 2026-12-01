@@ -94,8 +94,8 @@
 			{/if}
 
 			<div class="actions">
-				<button type="button" class="ghost" on:click={close}>{t('orga.cancel')}</button>
-				<button type="submit">{t('orga.save')}</button>
+				<button type="button" class="button ghost" on:click={close}>{t('orga.cancel')}</button>
+				<button type="submit" class="button primary">{t('orga.save')}</button>
 			</div>
 		</form>
 	</div>
@@ -107,24 +107,6 @@
 		inset: 0;
 		background: var(--scrim);
 		z-index: 30;
-	}
-
-	.sheet {
-		position: fixed;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		z-index: 31;
-		/* A panel over the page's own text: layered on the page colour, so nothing shows through. */
-		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
-		border: 1px solid var(--line-strong);
-		box-shadow: var(--glow-panel);
-		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-		padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
-		max-height: 90vh;
-		max-height: 90dvh;
-		overflow-y: auto;
-		overscroll-behavior: contain;
 	}
 
 	.line {
@@ -204,53 +186,8 @@
 		gap: 0.6rem;
 	}
 
-	/* Controls in the label type: the save filled amber, cancel on a line-strong edge. */
-	.actions button {
-		min-height: 44px;
-		padding: 0 1.25rem;
-		border-radius: var(--radius-pill);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		background: var(--primary);
-		color: var(--on-primary);
-		border: 1px solid var(--primary);
-		cursor: pointer;
-	}
-
-	/* A filled amber control dims on hover. */
-	.actions button:not(.ghost):hover {
-		opacity: 0.8;
-	}
-
+	/* The theme's .button: the save filled amber, cancel outlined with no fill of its own. */
 	.actions .ghost {
 		background: transparent;
-		color: var(--text);
-		border-color: var(--line-strong);
-	}
-
-	.actions .ghost:hover {
-		color: var(--primary);
-		border-color: var(--primary);
-	}
-
-	button:focus-visible,
-	.stepper input:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
-	@media (min-width: 1000px) {
-		.sheet {
-			left: 50%;
-			right: auto;
-			bottom: auto;
-			top: 50%;
-			width: 420px;
-			transform: translate(-50%, -50%);
-			border-radius: var(--radius-lg);
-		}
 	}
 </style>

@@ -1,4 +1,4 @@
-import { iconSlug } from './icons.js';
+import { byStem, iconSlug } from './icons.js';
 import { disciplineName } from './i18n';
 import { BADGES, SHOWCASE_SIZE, isKnownBadge, isTiered } from './badge-codes.js';
 import fallback from './img/icons-plain/default.svg?url';
@@ -10,15 +10,11 @@ const TIER_METALS = ['bronze', 'silver', 'gold'];
 
 /** Every SVG in ./img/badges, bundled; the file stem is the badge code. */
 const files = import.meta.glob('./img/badges/*.svg', { eager: true, query: '?url', import: 'default' });
-const glyphs = Object.fromEntries(
-	Object.entries(files).map(([path, url]) => [path.slice('./img/badges/'.length, -'.svg'.length), url])
-);
+const glyphs = byStem(files, './img/badges/');
 
 /** The discipline icons' plain variants (white line drawings), for the specialist badge. */
 const plainFiles = import.meta.glob('./img/icons-plain/*.svg', { eager: true, query: '?url', import: 'default' });
-const plainIcons = Object.fromEntries(
-	Object.entries(plainFiles).map(([path, url]) => [path.slice('./img/icons-plain/'.length, -'.svg'.length), url])
-);
+const plainIcons = byStem(plainFiles, './img/icons-plain/');
 
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 

@@ -1,6 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import { localeFrom } from '$lib/i18n/locale.js';
 import { localPath } from '$lib/local-path';
+import { prefCookieOptions } from '$lib/session';
 
 /** Nothing to show here: a GET goes to the hub. */
 export const load = () => {
@@ -11,12 +12,7 @@ export const actions = {
 	/** The header's FR | EN form: store the choice for a year, come back to the same page. */
 	default: async ({ cookies, request }) => {
 		const form = await request.formData();
-		cookies.set('lang', localeFrom(form.get('lang')), {
-			path: '/',
-			maxAge: 60 * 60 * 24 * 365,
-			sameSite: 'lax',
-			httpOnly: false
-		});
+		cookies.set('lang', localeFrom(form.get('lang')), prefCookieOptions());
 		redirect(303, localPath(form.get('redirectTo')));
 	}
 };

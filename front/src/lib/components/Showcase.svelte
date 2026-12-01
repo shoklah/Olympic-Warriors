@@ -166,7 +166,7 @@
 		max-width: 16rem;
 		padding: 8px 10px;
 		/* A panel over the page's own text: layered on the page colour, so nothing shows through. */
-		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
+		background: var(--panel-over-text);
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
 		text-align: center;
@@ -249,11 +249,6 @@
 	/* The theme's tile slot fades the hover in and sinks a pressed medallion. */
 	.interactive button:hover {
 		background: var(--row-hover);
-	}
-
-	.interactive button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	.hint {

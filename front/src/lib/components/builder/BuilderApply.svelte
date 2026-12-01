@@ -24,7 +24,7 @@
 <div class="panel">
 {#if done}
 	<p class="saved" role="status">{t('builder.apply.done')}</p>
-	{#if year}<a class="pill-link quiet-link" href="/{year}/announce">{t('announce.link')}</a>{/if}
+	{#if year}<a class="button pill-link quiet-link" href="/{year}/announce">{t('announce.link')}</a>{/if}
 	{#if done.unscheduled.length > 0}
 		<p>{t('builder.apply.unscheduled')}</p>
 		<ul>{#each done.unscheduled as discipline}<li>{discipline.name}</li>{/each}</ul>
@@ -55,7 +55,7 @@
 		</div>
 	{/if}
 	{#if error}<p class="error" role="alert">{t(error)}</p>{/if}
-	<button type="button" class="submit" disabled={blocked} on:click={() => dispatch('apply')}>{t('builder.apply.button')}</button>
+	<button type="button" class="button primary submit" disabled={blocked} on:click={() => dispatch('apply')}>{t('builder.apply.button')}</button>
 {/if}
 </div>
 
@@ -65,38 +65,17 @@
 		justify-items: start;
 		gap: 1rem;
 		padding: 18px 24px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 	.panel > * {
 		margin: 0;
 	}
-	/* Outlined, in DESIGN.md's label type: amber on hover. */
+	/* The theme's .button with no fill of its own on the panel; a quiet link that never
+	   underlines on hover. */
 	.pill-link {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		padding: 0 1.25rem;
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius-pill);
-		color: var(--text);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
+		background: transparent;
 	}
 	.pill-link:hover {
-		color: var(--primary);
-		border-color: var(--primary);
 		text-decoration: none;
-	}
-	.pill-link:focus-visible,
-	.submit:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 	.figures {
 		display: flex;
@@ -163,26 +142,8 @@
 		color: var(--win);
 		border-left-color: var(--win);
 	}
-	/* The filled amber control, in DESIGN.md's label type, dimmed on hover. */
+	/* The theme's .button.primary, a touch wider. */
 	.submit {
-		min-height: 44px;
 		padding: 0 1.5rem;
-		border-radius: var(--radius-pill);
-		border: 1px solid var(--primary);
-		background: var(--primary);
-		color: var(--on-primary);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		cursor: pointer;
-	}
-	.submit:hover:not(:disabled) {
-		opacity: 0.8;
-	}
-	.submit:disabled {
-		opacity: 0.4;
-		cursor: not-allowed;
 	}
 </style>

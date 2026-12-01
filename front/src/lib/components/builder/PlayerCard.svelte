@@ -143,7 +143,6 @@
 	}
 	select:focus-visible {
 		border-color: var(--primary);
-		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}
 	/* Outlined: amber under the pointer and while pressed (the lock). */
@@ -163,10 +162,6 @@
 	.icon-button[aria-pressed='true'] {
 		color: var(--primary);
 		border-color: var(--primary);
-	}
-	.icon-button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 	.icon-button svg {
 		width: 1.125rem;

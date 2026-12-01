@@ -110,6 +110,26 @@ describe('players leaderboard page', () => {
 		expect(row.textContent.match(/place in/g)).toHaveLength(10);
 	});
 
+	it('only the first 12 rows enter', () => {
+		const people = Array.from({ length: 14 }, (_, i) => ({ ...ranked[1], id: 100 + i, position: i + 1 }));
+		renderWith(Page, { data: { players: people } });
+
+		const rows = screen.getAllByTestId('player-row');
+		expect(rows).toHaveLength(14);
+		rows.forEach((row, i) => {
+			const slots = row.getAttribute('data-slot').split(' ');
+			const figure = within(row).getByTestId('average').querySelector('.value');
+			expect(slots).toContain('row');
+			if (i < 12) {
+				expect(slots).toContain('list-enter');
+				expect(figure).toHaveAttribute('data-slot', 'figure');
+			} else {
+				expect(slots).not.toContain('list-enter');
+				expect(figure).not.toHaveAttribute('data-slot');
+			}
+		});
+	});
+
 	it('lists the players not ranked yet by name, with their editions and no position', () => {
 		renderWith(Page, { data });
 

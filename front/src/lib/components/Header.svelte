@@ -103,13 +103,13 @@
 		</button>
 		<!-- One set of controls for both layouts: inline in the bar from 600px up
 		     (`display: contents`), a panel under the bar behind the menu button below. -->
-		<div id="header-settings" class="settings" class:open>
+		<div id="header-settings" class="settings panel" class:open>
 			{#if organiser}
 				{#if me}
 					<!-- An organiser has an account page like any player: the same link, beside the
 					     ORGA pill (its own row in the phone menu), never inside it. -->
 					<div class="account">
-						{#if canRegister}<a class="register" href="/register">{t('nav.register')}</a>{/if}
+						{#if canRegister}<a class="button register" href="/register">{t('nav.register')}</a>{/if}
 						<a class="who" href="/account" aria-label={accountName}>
 							<Avatar photo={smallPhoto} name={me} size="1.5rem" />
 							<span class="name">{me.first_name || t('account.title')}</span>
@@ -120,7 +120,7 @@
 				<form method="POST" action="/logout" class="orga">
 					<input type="hidden" name="redirectTo" value={here} />
 					<!-- The accessible name must contain the visible text (WCAG 2.5.3). -->
-					<button aria-label="{t('orga.pill')} · {t('orga.logout')}">
+					<button class="button primary" aria-label="{t('orga.pill')} · {t('orga.logout')}">
 						<span class="who">
 							<span class="pill">{t('orga.pill')}</span>
 						</span>
@@ -130,7 +130,7 @@
 			{:else if me}
 				<!-- A logged-in player: the way to their account page, and the way out beside it. -->
 				<div class="account">
-					{#if canRegister}<a class="register" href="/register">{t('nav.register')}</a>{/if}
+					{#if canRegister}<a class="button register" href="/register">{t('nav.register')}</a>{/if}
 					<a class="who" href="/account" aria-label={accountName}>
 						<Avatar photo={smallPhoto} name={me} size="1.5rem" />
 						<span class="name">{me.first_name || t('account.title')}</span>
@@ -149,7 +149,7 @@
 				</div>
 			{:else}
 				<!-- Same slot as the pills: a visitor gets the way in, anyone logged in the way out. -->
-				<a class="login" href="/login">{t('header.login')}</a>
+				<a class="button login" href="/login">{t('header.login')}</a>
 			{/if}
 			<!-- A plain POST (no use:enhance): the redirect reloads the page in the new language. -->
 			<form method="POST" action="/lang" class="lang" aria-label={t('header.language')}>
@@ -223,9 +223,6 @@
 	   line-strong hairline; hover lights them amber. Each sets its own box. */
 	select,
 	.lang button,
-	.orga button,
-	.account a.register,
-	.login,
 	.menu-label,
 	.account .logout {
 		font-family: var(--font-display);
@@ -311,7 +308,6 @@
 	}
 
 	.lang button:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: -3px;
 	}
 
@@ -319,25 +315,9 @@
 		margin: 0;
 	}
 
-	/* The organiser's mode, on: the one filled control of the bar. */
+	/* The organiser's mode, on: the one filled control of the bar (the theme's .button.primary). */
 	.orga button {
-		min-height: 44px;
 		padding: 0 1em;
-		background: var(--primary);
-		color: var(--on-primary);
-		border: 1px solid var(--primary);
-		border-radius: var(--radius-pill);
-		cursor: pointer;
-	}
-
-	/* A filled amber control dims on hover. */
-	.orga button:hover {
-		opacity: 0.8;
-	}
-
-	.orga button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	.who {
@@ -384,30 +364,22 @@
 	}
 
 	.account a.who:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: 2px;
 	}
 
+	/* The theme's .button, quiet: muted on no fill, amber on hover. */
 	.account a.register {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
 		padding: 0 1em;
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius-pill);
+		background: transparent;
 		color: var(--muted);
-		text-decoration: none;
 		white-space: nowrap;
 	}
 
 	.account a.register:hover {
 		color: var(--primary);
-		border-color: var(--primary);
-		text-decoration: none;
 	}
 
 	.account a.register:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: 2px;
 	}
 
@@ -423,25 +395,18 @@
 		display: flex;
 	}
 
+	/* The theme's .button, quiet: muted on no fill, amber on hover. */
 	.login {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
 		padding: 0 1em;
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius-pill);
+		background: transparent;
 		color: var(--muted);
-		text-decoration: none;
 	}
 
 	.login:hover {
 		color: var(--primary);
-		border-color: var(--primary);
-		text-decoration: none;
 	}
 
 	.login:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: 2px;
 	}
 
@@ -466,11 +431,6 @@
 	.menu-toggle[aria-expanded='true'] {
 		color: var(--primary);
 		border-color: var(--primary);
-	}
-
-	.round:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	.round svg {
@@ -517,13 +477,7 @@
 	}
 
 	a:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: -2px;
-	}
-
-	select:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	nav a[aria-current='page'] {
@@ -562,9 +516,9 @@
 			display: none;
 		}
 
-		/* A panel (DESIGN.md): the panel fill, an amber hairline and the soft glow. It opens over
-		   the page's own text rather than the grid, so the fill sits on the page colour: the
-		   heading under it would otherwise show through the panel's 14%. */
+		/* The theme's panel, edge to edge under the bar: its hairline at the bottom only, no
+		   corners. It opens over the page's own text rather than the grid, so the fill sits on
+		   the page colour: the heading under it would otherwise show through the panel's 14%. */
 		.settings.open {
 			display: flex;
 			flex-direction: column;
@@ -573,9 +527,9 @@
 			left: 0;
 			right: 0;
 			padding: 0 16px;
-			background: linear-gradient(var(--panel), var(--panel)), var(--bg);
-			border-bottom: 1px solid var(--line-strong);
-			box-shadow: var(--glow-panel);
+			background: var(--panel-over-text);
+			border-width: 0 0 1px;
+			border-radius: 0;
 		}
 
 		.settings > * {

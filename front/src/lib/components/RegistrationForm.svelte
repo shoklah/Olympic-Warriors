@@ -175,7 +175,7 @@
 	{#if registered && saved}
 		<p class="notice">{t('register.registeredClosed')}</p>
 		<!-- Closed: what they submitted stays readable (the form is gone). -->
-		<section class="summary" aria-labelledby="register-summary">
+		<section class="summary panel" aria-labelledby="register-summary">
 			<h2 id="register-summary">{t('register.summary.title')}</h2>
 			<dl>
 				{#each registration.skills as skill}
@@ -239,7 +239,7 @@
 		on:go={({ detail }) => goTo(detail)}
 	/>
 
-	<form method="POST" action="?/save" class="registration" bind:this={formElement} on:submit={onSubmit}>
+	<form method="POST" action="?/save" class="registration panel" bind:this={formElement} on:submit={onSubmit}>
 		{#each registration.skills as skill}
 			<input type="hidden" name="skill" value={skill.identifier} />
 		{/each}
@@ -262,11 +262,11 @@
 				{#each values.sports as row, i}
 					<div class="sport" role="group" aria-label="{t('register.sports.sport')} {i + 1}">
 						<div class="fields">
-						<div class="field">
+						<div class="entry">
 							<label for="sport-{i}-sport">{t('register.sports.sport')}</label>
 							<input id="sport-{i}-sport" type="text" name="sport.{i}.sport" maxlength="80" bind:value={row.sport} />
 						</div>
-						<div class="field">
+						<div class="entry">
 							<label for="sport-{i}-level">{t('register.sports.level')}</label>
 							<select id="sport-{i}-level" name="sport.{i}.level" bind:value={row.level}>
 								<option value="">{t('register.sports.none')}</option>
@@ -275,7 +275,7 @@
 								{/each}
 							</select>
 						</div>
-						<div class="field">
+						<div class="entry">
 							<label for="sport-{i}-practice">{t('register.sports.practice')}</label>
 							<select id="sport-{i}-practice" name="sport.{i}.practice" bind:value={row.practice}>
 								<option value="">{t('register.sports.none')}</option>
@@ -285,16 +285,16 @@
 							</select>
 						</div>
 						<div class="duration">
-							<div class="field short">
+							<div class="entry short">
 								<label for="sport-{i}-years">{t('register.sports.years')}</label>
 								<input id="sport-{i}-years" type="number" name="sport.{i}.years" min="0" step="1" bind:value={row.years} />
 							</div>
-							<div class="field short">
+							<div class="entry short">
 								<label for="sport-{i}-months">{t('register.sports.months')}</label>
 								<input id="sport-{i}-months" type="number" name="sport.{i}.months" min="0" max="11" step="1" bind:value={row.months} />
 							</div>
 						</div>
-						<div class="field wide">
+						<div class="entry wide">
 							<label for="sport-{i}-notes">{t('register.sports.notes')}</label>
 							<input id="sport-{i}-notes" type="text" name="sport.{i}.notes" maxlength="200" bind:value={row.notes} />
 						</div>
@@ -331,7 +331,7 @@
 				{month ? t('register.skillsIntro', { month }) : t('register.skillsIntroNoMonth')}
 			</p>
 			{#each registration.skills as skill}
-				<div class="field slider">
+				<div class="entry slider">
 					<label for="rating-{skill.identifier}">{skillName(skill)}</label>
 					<div class="range">
 						<span class="end" aria-hidden="true" title={t('register.scaleLow')}>1</span>
@@ -350,7 +350,7 @@
 					</div>
 				</div>
 			{/each}
-			<div class="field slider">
+			<div class="entry slider">
 				<label for="global-level">{t('register.globalLevel')}</label>
 				<p class="hint" id="global-level-hint">
 					{programme
@@ -377,24 +377,24 @@
 
 		<div class="step" data-step="3" hidden={js && step !== 3}>
 			<h2 id="register-step-3" tabindex="-1">{t('register.step.3')}</h2>
-			<div class="field">
+			<div class="entry">
 				<label for="team-with">{t('register.teamWith')}</label>
 				<p class="hint" id="team-with-hint">{t('register.teamWithHint')}</p>
 				<textarea id="team-with" aria-describedby="team-with-hint" name="team_with" rows="3" maxlength="500" bind:value={values.team_with}></textarea>
 			</div>
-			<div class="field">
+			<div class="entry">
 				<label for="team-avoid">{t('register.teamAvoid')}</label>
 				<p class="hint" id="team-avoid-hint">{t('register.teamAvoidHint')}</p>
 				<textarea id="team-avoid" aria-describedby="team-avoid-hint" name="team_avoid" rows="3" maxlength="500" bind:value={values.team_avoid}></textarea>
 			</div>
 
-			<div class="field">
+			<div class="entry">
 				<label for="dietary">{t('register.dietary')} <span class="optional">({t('register.optional')})</span></label>
 				<textarea id="dietary" name="dietary_restrictions" rows="2" maxlength="500" bind:value={values.dietary_restrictions}></textarea>
 			</div>
 
 			{#if registration.email.editable}
-				<div class="field">
+				<div class="entry">
 					<label for="register-email">{t('register.email')}</label>
 					<p class="hint" id="register-email-hint">{t('register.emailNeeded')}</p>
 					<input id="register-email" aria-describedby="register-email-hint" type="email" name="email" autocomplete="email" required bind:value={values.email} />
@@ -421,36 +421,32 @@
 		<div class="nav-buttons">
 			{#if nextError}<p class="error" role="alert">{t('register.step.incomplete')}</p>{/if}
 			{#if js && step > 1}
-				<button type="button" class="pill" on:click={() => goTo(step - 1)}>{t('register.step.previous')}</button>
+				<button type="button" class="button pill" on:click={() => goTo(step - 1)}>{t('register.step.previous')}</button>
 			{/if}
 			{#if js && step < STEPS.length}
-				<button type="button" class="submit" on:click={next}>{t('register.step.next')}</button>
+				<button type="button" class="button primary submit" on:click={next}>{t('register.step.next')}</button>
 			{/if}
-			<button class="submit final" hidden={js && step !== STEPS.length}>{registered ? t('register.submitEdit') : t('register.submit')}</button>
+			<button class="button primary submit final" hidden={js && step !== STEPS.length}>{registered ? t('register.submitEdit') : t('register.submit')}</button>
 		</div>
 	</form>
 
 	{#if registered}
-		<form method="POST" action="?/withdraw" class="withdraw" hidden={js && step !== STEPS.length}>
+		<form method="POST" action="?/withdraw" class="withdraw panel" hidden={js && step !== STEPS.length}>
 			<p class="notes">{t('register.withdrawNote')}</p>
 			{#if withdrawResult?.error}
 				<p class="error" id="register-errors" tabindex="-1" role="alert">{t(withdrawResult.error)}</p>
 			{/if}
-			<button class="pill">{t('register.withdraw')}</button>
+			<button class="button pill">{t('register.withdraw')}</button>
 		</form>
 	{/if}
 {/if}
 
 <style>
-	/* The form, the notices, the summary and the withdrawal are panels over the scene. */
+	/* The form, the summary and the withdrawal are the theme's panels over the scene. */
 	.registration,
 	.summary,
 	.withdraw {
 		padding: 18px 24px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 	.registration {
 		display: grid;
@@ -477,7 +473,7 @@
 		display: grid;
 		gap: 1.75rem;
 	}
-	.step[data-step='3'] .field,
+	.step[data-step='3'] .entry,
 	.step[data-step='3'] .email {
 		margin: 0;
 	}
@@ -523,12 +519,12 @@
 	.nav-buttons .error {
 		flex-basis: 100%;
 	}
-	.field {
+	.entry {
 		display: grid;
 		gap: 0.25rem;
 		margin-bottom: 0.75rem;
 	}
-	.field label,
+	.entry label,
 	legend {
 		font-weight: 600;
 	}
@@ -556,7 +552,6 @@
 	/* Focused: the field's own edge turns amber, inside the cream focus ring. */
 	:is(input[type='number'], input[type='text'], input[type='email'], select, textarea):focus-visible {
 		border-color: var(--primary);
-		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}
 	input[type='number'] {
@@ -640,7 +635,7 @@
 	.add {
 		margin-top: 0.75rem;
 	}
-	.field.wide {
+	.entry.wide {
 		grid-column: 1 / -1;
 	}
 	.duration {
@@ -648,10 +643,10 @@
 		gap: 0.5rem;
 		align-items: end;
 	}
-	.fields .field {
+	.fields .entry {
 		margin-bottom: 0;
 	}
-	.field.short input {
+	.entry.short input {
 		max-width: 5rem;
 	}
 	/* On a panel too: the status line sits above the form, over the scene. */
@@ -671,43 +666,19 @@
 		border: 1px solid var(--win);
 		margin-bottom: 1rem;
 	}
-	/* Controls in DESIGN.md's label type: the outlined pill turns amber on hover, the filled
-	   amber button dims. */
+	/* The theme's .button and .button.primary, a touch wider; the outlined pill is quiet, muted
+	   on no fill, and amber on hover. */
 	.submit,
 	.pill {
 		justify-self: start;
-		min-height: 44px;
 		padding: 0 1.4rem;
-		border-radius: var(--radius-pill);
-		border: 1px solid var(--line-strong);
+	}
+	.pill {
 		background: transparent;
 		color: var(--muted);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		cursor: pointer;
-	}
-	.submit {
-		border-color: var(--primary);
-		background: var(--primary);
-		color: var(--on-primary);
-	}
-	.submit:hover {
-		opacity: 0.8;
 	}
 	.pill:hover:not(:disabled) {
 		color: var(--primary);
-		border-color: var(--primary);
-	}
-	:is(.submit, .pill):focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	.pill:disabled {
-		opacity: 0.4;
-		cursor: not-allowed;
 	}
 	.summary dl {
 		display: grid;

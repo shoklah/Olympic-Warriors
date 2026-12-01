@@ -57,7 +57,7 @@ describe('catalog page', () => {
 	it('heads a section with each shared component', () => {
 		visit();
 
-		for (const name of ['Avatar', 'BadgeSheet', 'Header', 'PlayerSheet', 'Scene', 'ScoreSheet', 'PhotoEditor']) {
+		for (const name of ['Avatar', 'BadgeSheet', 'Header', 'PlayerSheet', 'Scene', 'ScoreSheet', 'SectionTabs', 'PhotoEditor']) {
 			expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
 		}
 	});
@@ -128,6 +128,57 @@ describe('catalog page', () => {
 		visit();
 
 		expect(section('TabBar').getByRole('link', { name: 'Photos' })).toBeInTheDocument();
+	});
+
+	it("shows the theme's button: outlined, filled and disabled", () => {
+		visit();
+
+		const buttons = section('Theme rules').getAllByRole('button');
+		const plain = buttons.filter((b) => b.matches('.button:not(.primary):not(:disabled)'));
+		expect(plain.length).toBeGreaterThan(0);
+		expect(buttons.filter((b) => b.matches('.button.primary')).length).toBeGreaterThan(0);
+		expect(buttons.filter((b) => b.matches('.button:disabled')).length).toBeGreaterThan(0);
+		expect(buttons.filter((b) => b.matches('.button.primary:disabled')).length).toBeGreaterThan(0);
+		expect(section('Theme rules').getByRole('link', { name: 'Link' })).toHaveClass('button');
+	});
+
+	// A bottom sheet is fixed to the viewport: the section names `.sheet` and links to each
+	// dialog's own capture rather than holding one.
+	it("shows the theme's panel and links each .sheet dialog", () => {
+		visit();
+
+		const rules = screen.getByRole('heading', { level: 2, name: 'Theme rules' }).closest('section');
+		expect(rules.querySelector('.panel')).not.toBeNull();
+		expect(within(rules).getByText('.sheet')).toBeInTheDocument();
+		const hrefs = within(rules)
+			.getAllByRole('link')
+			.map((link) => link.getAttribute('href'));
+		for (const dialog of ['BadgeSheet', 'ScoreSheet', 'PhotoEditor', 'PlayerSheet']) {
+			expect(hrefs).toContain(`/catalog?open=${dialog}`);
+		}
+	});
+
+	it("shows the theme's meter empty, half and full", () => {
+		visit();
+
+		const rules = screen.getByRole('heading', { level: 2, name: 'Theme rules' }).closest('section');
+		const fills = [...rules.querySelectorAll('.meter > .meter-fill')].map((fill) => fill.style.width);
+		expect(fills).toEqual(['0%', '50%', '100%']);
+	});
+
+	it('shows a text field at rest and refused in Theme rules', () => {
+		visit();
+
+		const rules = screen.getByRole('heading', { level: 2, name: 'Theme rules' }).closest('section');
+		expect(within(rules).getByRole('textbox', { name: 'Field at rest' })).toHaveClass('field');
+		expect(within(rules).getByRole('textbox', { name: 'Refused field' })).toHaveAttribute('aria-invalid', 'true');
+	});
+
+	it('keeps the Theme rules section last', () => {
+		visit();
+
+		const headings = screen.getAllByRole('heading', { level: 2 });
+		expect(headings.at(-1)).toHaveTextContent('Theme rules');
 	});
 
 	it('shows the BuilderTeams too-few error', () => {

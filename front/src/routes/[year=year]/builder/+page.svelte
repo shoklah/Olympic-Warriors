@@ -315,7 +315,7 @@
 			{#if saveState === 'stale'}
 				<p class="error" role="alert">
 					{t('builder.stale')}
-					<button type="button" class="pill" on:click={loadTheirs}>{t('builder.stale.load')}</button>
+					<button type="button" class="button" on:click={loadTheirs}>{t('builder.stale.load')}</button>
 				</p>
 			{:else if saveState === 'error'}
 				<p class="error" role="alert">{t('builder.save.error')}</p>
@@ -407,10 +407,10 @@
 
 		<div class="nav-buttons">
 			{#if step > 1}
-				<button type="button" class="pill" on:click={() => (step -= 1)}>{t('builder.step.previous')}</button>
+				<button type="button" class="button" on:click={() => (step -= 1)}>{t('builder.step.previous')}</button>
 			{/if}
 			{#if step < STEPS.length}
-				<button type="button" class="submit" on:click={() => (step += 1)}>{t('builder.step.next')}</button>
+				<button type="button" class="button primary" on:click={() => (step += 1)}>{t('builder.step.next')}</button>
 			{/if}
 		</div>
 	{/if}
@@ -471,40 +471,6 @@
 		line-height: 1.25rem;
 		min-height: 1.25rem;
 		text-shadow: var(--shadow-on-scene);
-	}
-	/* Controls in DESIGN.md's label type: the outlined pill (on a panel's fill, over the scene)
-	   turns amber on hover, the filled amber button dims. */
-	.pill,
-	.submit {
-		min-height: 44px;
-		padding: 0 1.25rem;
-		border-radius: var(--radius-pill);
-		border: 1px solid var(--line-strong);
-		background: var(--panel);
-		color: var(--text);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		cursor: pointer;
-	}
-	.pill:hover {
-		color: var(--primary);
-		border-color: var(--primary);
-	}
-	.submit {
-		border-color: var(--primary);
-		background: var(--primary);
-		color: var(--on-primary);
-	}
-	.submit:hover {
-		opacity: 0.8;
-	}
-	.pill:focus-visible,
-	.submit:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 	.nav-buttons {
 		display: flex;

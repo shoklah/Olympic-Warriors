@@ -77,4 +77,13 @@ describe('every neon icon has its plain twin', () => {
 		expect(neon.length).toBeGreaterThan(0);
 		expect(plain).toEqual(neon);
 	});
+
+	// The plain twin holds the drawing once; the neon one must too, its layers drawing it through <use>.
+	it('each neon icon writes its geometry once', () => {
+		const paths = (files, dir) =>
+			Object.fromEntries(Object.entries(files).map(([path, svg]) => [path.slice(dir.length), [...svg.matchAll(/ d="([^"]*)"/g)].map((m) => m[1]).sort()]));
+		const neonPaths = paths(import.meta.glob('./img/icons/*.svg', { query: '?raw', import: 'default', eager: true }), './img/icons/');
+		const plainPaths = paths(import.meta.glob('./img/icons-plain/*.svg', { query: '?raw', import: 'default', eager: true }), './img/icons-plain/');
+		expect(neonPaths).toEqual(plainPaths);
+	});
 });

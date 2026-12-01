@@ -283,36 +283,36 @@
 
 {#if heading}<h2 class="visually-hidden">{t('profile.badges')}</h2>{/if}
 
-<div class="progress">
+<div class="progress panel">
 	<p>{t('badge.progress', { n: collection.earned, total: collection.total })}</p>
-	<div class="bar" aria-hidden="true"><div class="fill" style="width: {pct}%"></div></div>
+	<div class="bar meter" aria-hidden="true"><div class="meter-fill" style="width: {pct}%"></div></div>
 </div>
 
 <!-- Nothing to choose from without an earned badge. -->
 {#if editable && collection.earned > 0}
 	{#if selecting}
-		<div class="picker-intro">
+		<div class="picker-intro panel">
 			<!-- Focused when the mode starts, only to be read out: not a control. -->
 			<p tabindex="-1" bind:this={introEl}>{t('showcase.intro', { max: SHOWCASE_SIZE })}</p>
 			{#if showcase && !showcase.auto}
 				<!-- No codes: the action puts [], back to the rarest badges. aria-disabled rather
 				     than disabled while saving, so the focused button keeps focus. -->
 				<form method="POST" action="?/showcase" use:enhance={submit}>
-					<button type="submit" class="action" aria-disabled={busy ? 'true' : undefined}
+					<button type="submit" class="button action" aria-disabled={busy ? 'true' : undefined}
 						>{t('showcase.automatic')}</button
 					>
 				</form>
 			{/if}
 		</div>
 	{:else}
-		<button type="button" class="action choose" bind:this={chooseButton} on:click={startSelecting}
+		<button type="button" class="button action choose" bind:this={chooseButton} on:click={startSelecting}
 			>{t('showcase.choose')}</button
 		>
 	{/if}
 {/if}
 
 {#each collection.families as family (family.key)}
-	<section class="family">
+	<section class="family panel">
 		<h3 class="label">
 			{t(`badge.family.${family.key}`)}
 			<!-- "3/5" reads as a fraction or a date to a screen reader: hide it and say the
@@ -397,12 +397,12 @@
 				<span class="visually-hidden">{t('showcase.picked', { n: picks.length, max: SHOWCASE_SIZE })}</span>
 			{/if}
 		</p>
-		<button type="button" class="action" disabled={busy} on:click={cancel}>{t('showcase.cancel')}</button>
+		<button type="button" class="button action" disabled={busy} on:click={cancel}>{t('showcase.cancel')}</button>
 		<form method="POST" action="?/showcase" use:enhance={submit}>
 			{#each picks as code (code)}
 				<input type="hidden" name="codes" value={code} />
 			{/each}
-			<button type="submit" class="action primary" aria-disabled={busy ? 'true' : undefined}
+			<button type="submit" class="button action primary" aria-disabled={busy ? 'true' : undefined}
 				>{t('showcase.save')}</button
 			>
 		</form>
@@ -412,17 +412,6 @@
 <BadgeSheet slot={activeSlot} open={activeSlot !== null} {badgeStats} {progress} on:close={closeSheet} />
 
 <style>
-	/* DESIGN.md's panel under the count, the intro and each family: over a phone's sun bands
-	   and the grid, bare text and medallions are unreadable. */
-	.progress,
-	.picker-intro,
-	.family {
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
-	}
-
 	.progress {
 		display: flex;
 		flex-wrap: wrap;
@@ -438,19 +427,10 @@
 		min-width: 12rem;
 	}
 
-	/* DESIGN.md's chart colours: an amber fill on a sunken track with a hairline edge. */
+	/* The theme's meter, at its own height. */
 	.bar {
 		flex: 1 1 10rem;
 		height: 6px;
-		border: 1px solid var(--line);
-		border-radius: var(--radius-pill);
-		background: var(--bg-sunken);
-		overflow: hidden;
-	}
-
-	.fill {
-		height: 100%;
-		background: var(--primary);
 	}
 
 	.family {
@@ -490,11 +470,6 @@
 		color: var(--primary);
 	}
 
-	.slot:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
 	.tooltip {
 		position: absolute;
 		left: 50%;
@@ -517,7 +492,7 @@
 	.tooltip-box {
 		display: block;
 		padding: 8px 10px;
-		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
+		background: var(--panel-over-text);
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
 		text-align: center;
@@ -597,46 +572,7 @@
 
 	/* --- Showcase selection. */
 
-	/* Controls in the label type: outlined on a line-strong edge and amber on hover, Save
-	   filled amber and dimmed on hover. */
-	.action {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		min-height: 44px;
-		padding: 0 1.25rem;
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius-pill);
-		background: var(--panel);
-		color: var(--text);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		cursor: pointer;
-	}
-
-	.action:not(.primary):not(:disabled):not([aria-disabled='true']):hover {
-		color: var(--primary);
-		border-color: var(--primary);
-	}
-
-	.action.primary {
-		background: var(--primary);
-		border-color: var(--primary);
-		color: var(--on-primary);
-	}
-
-	.action.primary:not([aria-disabled='true']):hover {
-		opacity: 0.8;
-	}
-
-	.action:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
+	/* The theme's .button and .button.primary, fainter when disabled. */
 	.action:disabled,
 	.action[aria-disabled='true'] {
 		opacity: 0.35;
@@ -720,7 +656,7 @@
 		gap: 8px;
 		margin: 0 0 1.6rem;
 		padding: 10px 12px;
-		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
+		background: var(--panel-over-text);
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius-lg);
 		box-shadow: 0 8px 0 8px var(--bg);

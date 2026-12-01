@@ -96,17 +96,17 @@
 	<p class="hint">{t('builder.requests.none')}</p>
 {/if}
 {#if cards.length > 0}
-	<div class="toolbar" bind:this={toolbarEl}>
+	<div class="toolbar panel" bind:this={toolbarEl}>
 		<div class="actions">
 			<HistoryButtons {canUndo} {canRedo} on:undo on:redo />
 			{#if summary.clear > 0}
-				<button type="button" class="submit" on:click={confirmClear}>{t('builder.requests.confirmClear', { n: summary.clear })}</button>
+				<button type="button" class="button primary submit" on:click={confirmClear}>{t('builder.requests.confirmClear', { n: summary.clear })}</button>
 			{/if}
 		</div>
 		<span class="sep" aria-hidden="true"></span>
 		<ToolSwitch checked={reviewOnly} on:change={(e) => setReviewOnly(e.detail)}>{t('builder.requests.reviewOnly')}</ToolSwitch>
 	</div>
-	<div class="tally" aria-live="polite">
+	<div class="tally panel" aria-live="polite">
 		<span class="tally-total">{t('builder.requests.count.total', { n: summary.total })}</span>
 		<span class="tag good" class:zero={summary.confirmed === 0}>
 			<RequestIcon name="check" />{t('builder.requests.count.confirmed', { n: summary.confirmed })}
@@ -130,7 +130,7 @@
 	{/if}
 	<ul class="grid">
 		{#each shown as card (card.player.id)}
-			<li class="card">
+			<li class="card panel">
 				<h3 class="who">{fullName(card.player)}</h3>
 				{#each card.rows as row (row.kind)}
 					<section class="kind {row.kind}" aria-label="{fullName(card.player)}: {t(`builder.requests.${row.kind}`)}">
@@ -208,15 +208,6 @@
 		margin: 0 0 1rem;
 		text-shadow: var(--shadow-on-scene);
 	}
-	/* The toolbar, the tally and each player's card are panels over the scene (DESIGN.md). */
-	.toolbar,
-	.tally,
-	.card {
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
-	}
 	.toolbar {
 		display: flex;
 		flex-wrap: wrap;
@@ -268,28 +259,11 @@
 	.tag.zero {
 		font-weight: 400;
 	}
-	/* The filled amber control, in DESIGN.md's label type, dimmed on hover. */
+	/* The theme's .button.primary at the toolbars' smaller size. */
 	.submit {
 		min-height: 2.25rem;
 		padding: 0.375rem 1.125rem;
-		border-radius: var(--radius-pill);
-		border: 1px solid var(--primary);
-		background: var(--primary);
-		color: var(--on-primary);
-		font-family: var(--font-display);
-		font-weight: 500;
 		font-size: 0.75rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		cursor: pointer;
-	}
-	.submit:hover {
-		opacity: 0.8;
-	}
-	.submit:focus-visible,
-	.chip:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 	.grid {
 		display: grid;
@@ -423,10 +397,6 @@
 	.ignore:hover {
 		color: var(--primary);
 	}
-	.ignore:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
 	.why {
 		font-size: 0.8125rem;
 		color: var(--muted);
@@ -482,7 +452,6 @@
 	}
 	select:focus-visible {
 		border-color: var(--primary);
-		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}
 	/* Cards side by side share their row's height (the grid stretches them); rows are never

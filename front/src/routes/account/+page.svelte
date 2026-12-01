@@ -100,20 +100,20 @@
 	<p class="username">{t('account.username', { name: account.username })}</p>
 
 	{#if registration}
-		<section aria-labelledby="account-registration">
+		<section class="panel" aria-labelledby="account-registration">
 			<h2 id="account-registration">{t('account.section.registration')}</h2>
-			<a class="pill action" href={registration.href}>{t('account.registrationLink', { year: registration.year })}</a>
+			<a class="button pill action" href={registration.href}>{t('account.registrationLink', { year: registration.year })}</a>
 		</section>
 	{/if}
 
 	{#if profile}
-	<section aria-labelledby="account-photo">
+	<section class="panel" aria-labelledby="account-photo">
 		<h2 id="account-photo">{t('account.section.photo')}</h2>
 		<div class="photo">
 			<Avatar photo={profile.photo?.large ?? null} name={profile} />
 			<button
 				type="button"
-				class="pill"
+				class="button pill"
 				aria-haspopup="dialog"
 				bind:this={camera}
 				on:click={() => (editing = true)}>{t('account.photoEdit')}</button
@@ -129,7 +129,7 @@
 		/>
 	</section>
 
-	<section aria-labelledby="account-showcase">
+	<section class="panel" aria-labelledby="account-showcase">
 		<h2 id="account-showcase">{t('account.section.showcase')}</h2>
 		<BadgeCollection
 			{collection}
@@ -146,11 +146,11 @@
 	     deletion clears it, so the whole page reloads as after /login. An account that can
 	     neither play nor register (an organiser who never played) gets the motion setting alone. -->
 	{#if account.can_register}
-	<section aria-labelledby="account-email" bind:this={sections.email}>
+	<section class="panel" aria-labelledby="account-email" bind:this={sections.email}>
 		<h2 id="account-email">{t('account.email')}</h2>
 		<form method="POST" action="?/email">
 			<input type="text" name="username" autocomplete="username" value={account.username} readonly hidden />
-			<div class="field">
+			<div class="entry">
 				<label for="email-address">{t('account.email')}</label>
 				<input
 					id="email-address"
@@ -158,18 +158,18 @@
 					name="email"
 					autocomplete="email"
 					value={emailResult?.email ?? account.email}
-					class:invalid={blamed.emailAddress}
+					class="field"
 					{...fieldState(blamed.emailAddress, 'email')}
 				/>
 			</div>
-			<div class="field">
+			<div class="entry">
 				<label for="email-password">{t('account.currentPassword')}</label>
 				<input
 					id="email-password"
 					type="password"
 					name="password"
 					autocomplete="current-password"
-					class:invalid={blamed.emailPassword}
+					class="field"
 					{...fieldState(blamed.emailPassword, 'email')}
 				/>
 			</div>
@@ -178,45 +178,45 @@
 			{:else if emailResult?.ok}
 				<p class="saved" id="email-message" tabindex="-1" role="status">{t('account.saved')}</p>
 			{/if}
-			<button class="submit">{t('account.saveEmail')}</button>
+			<button class="button primary submit">{t('account.saveEmail')}</button>
 		</form>
 	</section>
 
-	<section aria-labelledby="account-password" bind:this={sections.password}>
+	<section class="panel" aria-labelledby="account-password" bind:this={sections.password}>
 		<h2 id="account-password">{t('account.section.password')}</h2>
 		<form method="POST" action="?/password">
 			<!-- Tells a password manager which account the new password belongs to. -->
 			<input type="text" name="username" autocomplete="username" value={account.username} readonly hidden />
-			<div class="field">
+			<div class="entry">
 				<label for="password-current">{t('account.currentPassword')}</label>
 				<input
 					id="password-current"
 					type="password"
 					name="current"
 					autocomplete="current-password"
-					class:invalid={blamed.currentPassword}
+					class="field"
 					{...fieldState(blamed.currentPassword, 'password')}
 				/>
 			</div>
-			<div class="field">
+			<div class="entry">
 				<label for="password-new">{t('account.newPassword')}</label>
 				<input
 					id="password-new"
 					type="password"
 					name="new"
 					autocomplete="new-password"
-					class:invalid={blamed.newPassword}
+					class="field"
 					{...fieldState(blamed.newPassword, 'password')}
 				/>
 			</div>
-			<div class="field">
+			<div class="entry">
 				<label for="password-confirmation">{t('account.newPasswordConfirmation')}</label>
 				<input
 					id="password-confirmation"
 					type="password"
 					name="confirmation"
 					autocomplete="new-password"
-					class:invalid={blamed.confirmation}
+					class="field"
 					{...fieldState(blamed.confirmation, 'password')}
 				/>
 			</div>
@@ -229,13 +229,13 @@
 			{:else if passwordResult?.ok}
 				<p class="saved" id="password-message" tabindex="-1" role="status">{t('account.saved')}</p>
 			{/if}
-			<button class="submit">{t('account.savePassword')}</button>
+			<button class="button primary submit">{t('account.savePassword')}</button>
 		</form>
 	</section>
 	{/if}
 
 	<!-- A device setting, for every account; the reload carries the new <html data-motion>. -->
-	<section id="motion" aria-labelledby="account-motion" bind:this={sections.motion}>
+	<section id="motion" class="panel" aria-labelledby="account-motion" bind:this={sections.motion}>
 		<h2 id="account-motion">{t('account.motion.title')}</h2>
 		<form method="POST" action="?/motion">
 			<ToolSwitch name="motion" checked={data.motion === 'on'} describedby="motion-hint"
@@ -245,16 +245,16 @@
 			{#if motionSaved}
 				<p class="saved" id="motion-message" tabindex="-1" role="status">{t('account.saved')}</p>
 			{/if}
-			<button class="submit">{t('account.motion.save')}</button>
+			<button class="button primary submit">{t('account.motion.save')}</button>
 		</form>
 	</section>
 
 	{#if account.can_register}
-	<section aria-labelledby="account-session">
+	<section class="panel" aria-labelledby="account-session">
 		<h2 id="account-session">{t('account.section.session')}</h2>
 		<form method="POST" action="/logout">
 			<input type="hidden" name="redirectTo" value="/" />
-			<button class="pill">{t('account.logout')}</button>
+			<button class="button pill">{t('account.logout')}</button>
 		</form>
 	</section>
 	{/if}
@@ -262,12 +262,12 @@
 	<!-- An organiser's account is never deleted from here (the API refuses it too): an
 	     organiser who plays gets every section above, not this one. -->
 	{#if account.can_register && !account.is_staff}
-		<section class="danger-zone" aria-labelledby="account-danger" bind:this={sections.deactivate}>
+		<section class="danger-zone panel" aria-labelledby="account-danger" bind:this={sections.deactivate}>
 			<h2 id="account-danger">{t('account.delete')}</h2>
 			<form method="POST" action="?/deactivate">
 				<p class="text">{t('account.dangerText')}</p>
 				<input type="text" name="username" autocomplete="username" value={account.username} readonly hidden />
-				<div class="field">
+				<div class="entry">
 					<label for="danger-confirmation">{t('account.confirmWord', { word: t('account.confirmWordValue') })}</label>
 					<input
 						id="danger-confirmation"
@@ -276,25 +276,25 @@
 						autocomplete="off"
 						spellcheck="false"
 						placeholder={t('account.confirmWordValue')}
-						class:invalid={blamed.word}
+						class="field"
 						{...fieldState(blamed.word, 'deactivate')}
 					/>
 				</div>
-				<div class="field">
+				<div class="entry">
 					<label for="danger-password">{t('account.currentPassword')}</label>
 					<input
 						id="danger-password"
 						type="password"
 						name="password"
 						autocomplete="current-password"
-						class:invalid={blamed.deletePassword}
+						class="field"
 						{...fieldState(blamed.deletePassword, 'deactivate')}
 					/>
 				</div>
 				{#if deleteResult?.error}
 					<p class="error" id="danger-message" tabindex="-1" role="alert">{t(deleteResult.error)}</p>
 				{/if}
-				<button class="danger">{t('account.delete')}</button>
+				<button class="button danger">{t('account.delete')}</button>
 			</form>
 		</section>
 	{/if}
@@ -312,14 +312,10 @@
 		overflow-wrap: anywhere;
 	}
 
-	/* Each section is a panel over the scene (DESIGN.md: every form). */
+	/* Each section is the theme's panel over the scene (DESIGN.md: every form). */
 	section {
 		margin: 0 0 1rem;
 		padding: 16px 18px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 
 	h2 {
@@ -343,7 +339,7 @@
 		max-width: 30rem;
 	}
 
-	.field {
+	.entry {
 		width: 100%;
 		display: flex;
 		flex-direction: column;
@@ -356,32 +352,10 @@
 		font-weight: 600;
 	}
 
-	/* The claim page's underlined fields. */
-	input {
-		background: transparent;
-		color: var(--text);
-		border: 0;
-		border-bottom: 2px solid var(--line-strong);
-		width: 100%;
+	/* The theme's text field (.field), lower and smaller here. */
+	.field {
 		padding: 0.5rem 0.25rem;
-		font-family: inherit;
 		font-size: 1.1rem;
-		font-weight: 600;
-		transition: border-color 0.2s;
-	}
-
-	input::placeholder {
-		color: var(--muted);
-	}
-
-	input:focus-visible {
-		outline: none;
-		border-bottom-color: var(--primary);
-	}
-
-	input.invalid,
-	input.invalid:focus-visible {
-		border-bottom-color: var(--loss);
 	}
 
 	.error,
@@ -418,45 +392,17 @@
 		font-size: 0.9rem;
 	}
 
-	/* Controls in DESIGN.md's label type. */
-	button,
-	.pill {
-		min-height: 44px;
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		cursor: pointer;
-	}
-
-	button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
-	/* The filled amber control, dimmed on hover. */
+	/* The theme's .button.primary, squarer and wider, with no edge. */
 	.submit {
 		padding: 0 2rem;
-		background: var(--primary);
-		color: var(--on-primary);
 		border: none;
 		border-radius: var(--radius);
 	}
 
-	.submit:hover {
-		opacity: 0.8;
-	}
-
-	/* Outlined like the header's pills: amber on hover. */
+	/* The theme's .button, quiet like the header's pills: muted on no fill, amber on hover. */
 	.pill {
-		display: inline-flex;
-		align-items: center;
-		text-decoration: none;
 		padding: 0 1.1em;
 		background: transparent;
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius-pill);
 		color: var(--muted);
 	}
 
@@ -467,18 +413,13 @@
 
 	.pill:hover {
 		color: var(--primary);
-		border-color: var(--primary);
-	}
-
-	.pill:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	.danger-zone {
 		border-color: var(--loss);
 	}
 
+	/* The theme's .button, squarer and wider, in the loss colour (its hover a loss fill). */
 	.danger {
 		padding: 0 2rem;
 		background: transparent;

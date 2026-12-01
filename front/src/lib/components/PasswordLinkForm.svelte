@@ -72,29 +72,29 @@
 </svelte:head>
 
 {#if invalid}
-	<section class="notice">
-		<h1><span class="title" style="--chars: {longestWord(t(titleKey))}">{t(titleKey)}</span></h1>
+	<section class="notice panel">
+		<h1><span class="title fit-title" style="--chars: {longestWord(t(titleKey))}">{t(titleKey)}</span></h1>
 		<p>{t(invalidKey)}</p>
 		<!-- Where a new link comes from, when the visitor can get one alone. -->
 		<slot name="invalid" />
 	</section>
 {:else if data.state === 'throttled'}
-	<section class="notice">
-		<h1><span class="title" style="--chars: {longestWord(t(titleKey))}">{t(titleKey)}</span></h1>
+	<section class="notice panel">
+		<h1><span class="title fit-title" style="--chars: {longestWord(t(titleKey))}">{t(titleKey)}</span></h1>
 		<p>{t('login.throttled')}</p>
 	</section>
 {:else}
 	<!-- A plain POST, never use:enhance: the redirect after a submit then reloads the whole page,
 	     so the root layout resolves the organiser and me from the new cookie, as /login does. -->
-	<form method="POST" action="?/{action}">
-		<h1><span class="title" style="--chars: {longestWord(greeting)}">{greeting}</span></h1>
+	<form method="POST" action="?/{action}" class="panel">
+		<h1><span class="title fit-title" style="--chars: {longestWord(greeting)}">{greeting}</span></h1>
 
 		<div class="identity">
 			<div class="identifier">
 				<p data-testid="username">
 					{t('claim.username')} <strong bind:this={usernameElement}>{data.username}</strong>
 				</p>
-				<button type="button" class="copy" aria-label={t('claim.copyUsername')} on:click={copyUsername}>
+				<button type="button" class="button copy" aria-label={t('claim.copyUsername')} on:click={copyUsername}>
 					{t('claim.copy')}
 				</button>
 			</div>
@@ -106,7 +106,7 @@
 		<!-- Tells a password manager which account the new password belongs to. -->
 		<input type="text" name="username" autocomplete="username" value={data.username} readonly hidden />
 
-		<div class="field">
+		<div class="entry">
 			<label class="visually-hidden" for="{prefix}-password">{t('claim.password')}</label>
 			{#if passwordErrors.length > 0}
 				<div class="error" id="{prefix}-password-errors">
@@ -120,13 +120,13 @@
 				name="password"
 				autocomplete="new-password"
 				placeholder={t('claim.password')}
-				class:invalid={passwordErrors.length > 0}
+				class="field"
 				aria-invalid={passwordErrors.length > 0 ? 'true' : undefined}
 				aria-describedby={passwordDescription}
 			/>
 		</div>
 
-		<div class="field">
+		<div class="entry">
 			<label class="visually-hidden" for="{prefix}-confirmation">{t('claim.confirmation')}</label>
 			{#if confirmationErrors.length > 0}
 				<div class="error" id="{prefix}-confirmation-errors">
@@ -140,13 +140,13 @@
 				name="confirmation"
 				autocomplete="new-password"
 				placeholder={t('claim.confirmation')}
-				class:invalid={confirmationErrors.length > 0}
+				class="field"
 				aria-invalid={confirmationErrors.length > 0 ? 'true' : undefined}
 				aria-describedby={confirmationErrors.length > 0 ? `${prefix}-confirmation-errors` : undefined}
 			/>
 		</div>
 
-		<button class="submit">{t(submitKey)}</button>
+		<button class="button primary submit">{t(submitKey)}</button>
 	</form>
 {/if}
 
@@ -161,10 +161,6 @@
 		margin: 5rem auto;
 		gap: 2rem;
 		padding: 2rem 1.5rem;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 
 	h1,
@@ -179,8 +175,7 @@
 		text-align: center;
 	}
 
-	/* The title shrinks until its longest word (--chars) fits the panel, as the discipline page's
-	   does: Orbitron 900 takes up to about 0.85em a letter. */
+	/* The title (.fit-title) shrinks until its longest word fits the panel. */
 	h1 {
 		width: 100%;
 		container-type: inline-size;
@@ -189,7 +184,6 @@
 	.title {
 		/* A block of its own: its lines then take its own size, not the h1's taller strut. */
 		display: block;
-		font-size: min(1em, 100cqi / var(--chars) / 0.85);
 	}
 
 	.notice p {
@@ -222,32 +216,15 @@
 		-webkit-user-select: all;
 	}
 
-	/* An outlined control, like the header's login pill: amber on hover. */
+	/* The theme's .button, quiet like the header's login pill: muted on no fill, amber on hover. */
 	.copy {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
 		padding: 0 1.1em;
 		background: transparent;
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius-pill);
 		color: var(--muted);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		cursor: pointer;
 	}
 
 	.copy:hover {
 		color: var(--primary);
-		border-color: var(--primary);
-	}
-
-	.copy:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	.copy-status {
@@ -262,64 +239,21 @@
 		font-weight: 600;
 	}
 
-	.field {
+	.entry {
 		width: 100%;
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
 	}
 
-	input {
-		background: transparent;
-		color: var(--text);
-		border: 0;
-		border-bottom: 2px solid var(--line-strong);
-		width: 100%;
-		padding: 0.5rem 1rem;
-		font-family: inherit;
-		font-size: 1.25rem;
-		font-weight: 600;
-		transition: border-color 0.2s;
-	}
 
-	input::placeholder {
-		color: var(--muted);
-	}
-
-	input:focus-visible {
-		outline: none;
-		border-bottom-color: var(--primary);
-	}
-
-	input.invalid,
-	input.invalid:focus-visible {
-		border-bottom-color: var(--loss);
-	}
-
-	/* The filled amber control: DESIGN.md's label type, dims on hover. */
+	/* The theme's .button.primary, squarer and wider, with no edge. */
 	.submit {
-		background: var(--primary);
-		color: var(--on-primary);
-		font-family: var(--font-display);
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		min-height: 44px;
 		padding: 0 2rem;
 		border: none;
 		border-radius: var(--radius);
 		font-size: 0.85rem;
-		cursor: pointer;
 		transition: opacity 0.2s;
-	}
-
-	.submit:hover {
-		opacity: 0.8;
-	}
-
-	.submit:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	@media (max-width: 599.98px) {

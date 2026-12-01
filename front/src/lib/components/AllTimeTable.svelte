@@ -18,7 +18,7 @@
 <h2 class="visually-hidden">{t('discipline.tab.allTime')}</h2>
 
 {#if players.length === 0}
-	<p class="empty" data-slot="push">{t('discipline.allTime.empty')}</p>
+	<p class="empty panel" data-slot="push">{t('discipline.allTime.empty')}</p>
 {:else}
 	<!-- One panel: over the scene the years line would cross the sun's bands on a phone. -->
 	<div class="panel" data-slot="push">
@@ -27,7 +27,7 @@
 			{#each players as player}
 				<li>
 					<a
-						class="row"
+						class="row ranked-row"
 						class:gold={player.position === 1}
 						class:silver={player.position === 2}
 						class:bronze={player.position === 3}
@@ -46,15 +46,9 @@
 {/if}
 
 <style>
-	/* DESIGN.md's panel, for the list and for its empty state. */
-	.panel,
-	.empty {
+	/* The theme's panel, for the list and for its empty state. */
+	.panel {
 		margin: 0 0 2rem;
-		padding: 6px 18px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 
 	/* The years head the list, over a hairline like the rows'. */
@@ -95,13 +89,7 @@
 		text-decoration: none;
 	}
 
-	.row:hover {
-		background: var(--row-hover);
-		text-decoration: none;
-	}
-
 	.row:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: -2px;
 	}
 
@@ -114,10 +102,6 @@
 	}
 
 	@media (max-width: 599.98px) {
-		.panel {
-			padding: 4px 12px;
-		}
-
 		.empty {
 			padding: 14px 12px;
 		}
