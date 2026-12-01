@@ -159,14 +159,14 @@
 							<div class="cell">
 								{#if row.lead === 'a'}<span class="lead">{t('builder.compare.lead', { n: row.delta })}</span>{/if}
 								<span class="value num">{shown(row.a)}</span>
-								<span class="track" aria-hidden="true"><span class="fill" style="width: {row.a * 10}%"></span></span>
+								<span class="track meter" aria-hidden="true"><span class="fill meter-fill" style="width: {row.a * 10}%"></span></span>
 							</div>
 							{#if row.aEstimated}<span class="note">{t('builder.preview.estimated')}</span>{/if}
 						</td>
 						<th scope="row">{row.name}</th>
 						<td class="b" class:estimated={row.bEstimated}>
 							<div class="cell">
-								<span class="track" aria-hidden="true"><span class="fill" style="width: {row.b * 10}%"></span></span>
+								<span class="track meter" aria-hidden="true"><span class="fill meter-fill" style="width: {row.b * 10}%"></span></span>
 								<span class="value num">{shown(row.b)}</span>
 								{#if row.lead === 'b'}<span class="lead">{t('builder.compare.lead', { n: row.delta })}</span>{/if}
 							</div>
@@ -241,7 +241,7 @@
 			{#each profile.bars as bar (bar.identifier)}
 				<li class:estimated={bar.estimated}>
 					<span class="skill">{bar.name}</span>
-					<span class="track" aria-hidden="true"><span class="fill" style="width: {bar.value * 10}%"></span></span>
+					<span class="track meter" aria-hidden="true"><span class="fill meter-fill" style="width: {bar.value * 10}%"></span></span>
 					<span class="value num">{shown(bar.value)}</span>
 					{#if bar.estimated}<span class="note">{t('builder.preview.estimated')}</span>{/if}
 				</li>
@@ -347,19 +347,9 @@
 	.skill {
 		grid-column: 1 / -1;
 	}
-	/* DESIGN.md's chart colours: a --bg-sunken track with a --line edge, series A amber, no glow. */
+	/* The theme's meter (series A amber), a little taller. */
 	.track {
-		display: block;
 		height: 0.5rem;
-		background: var(--bg-sunken);
-		border: 1px solid var(--line);
-		border-radius: var(--radius-pill);
-		overflow: hidden;
-	}
-	.fill {
-		display: block;
-		height: 100%;
-		background: var(--primary);
 	}
 	.estimated .fill {
 		opacity: 0.35;

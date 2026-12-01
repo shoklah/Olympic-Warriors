@@ -158,6 +158,14 @@ describe('catalog page', () => {
 		}
 	});
 
+	it("shows the theme's meter empty, half and full", () => {
+		visit();
+
+		const rules = screen.getByRole('heading', { level: 2, name: 'Theme rules' }).closest('section');
+		const fills = [...rules.querySelectorAll('.meter > .meter-fill')].map((fill) => fill.style.width);
+		expect(fills).toEqual(['0%', '50%', '100%']);
+	});
+
 	it('keeps the Theme rules section last', () => {
 		visit();
 

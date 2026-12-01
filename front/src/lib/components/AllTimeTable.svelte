@@ -27,7 +27,7 @@
 			{#each players as player}
 				<li>
 					<a
-						class="row"
+						class="row ranked-row"
 						class:gold={player.position === 1}
 						class:silver={player.position === 2}
 						class:bronze={player.position === 3}
@@ -86,11 +86,6 @@
 		gap: 14px;
 		padding: 14px 0;
 		color: var(--text);
-		text-decoration: none;
-	}
-
-	.row:hover {
-		background: var(--row-hover);
 		text-decoration: none;
 	}
 

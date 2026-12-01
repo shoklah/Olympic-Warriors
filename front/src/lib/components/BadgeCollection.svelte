@@ -285,7 +285,7 @@
 
 <div class="progress panel">
 	<p>{t('badge.progress', { n: collection.earned, total: collection.total })}</p>
-	<div class="bar" aria-hidden="true"><div class="fill" style="width: {pct}%"></div></div>
+	<div class="bar meter" aria-hidden="true"><div class="meter-fill" style="width: {pct}%"></div></div>
 </div>
 
 <!-- Nothing to choose from without an earned badge. -->
@@ -427,19 +427,10 @@
 		min-width: 12rem;
 	}
 
-	/* DESIGN.md's chart colours: an amber fill on a sunken track with a hairline edge. */
+	/* The theme's meter, at its own height. */
 	.bar {
 		flex: 1 1 10rem;
 		height: 6px;
-		border: 1px solid var(--line);
-		border-radius: var(--radius-pill);
-		background: var(--bg-sunken);
-		overflow: hidden;
-	}
-
-	.fill {
-		height: 100%;
-		background: var(--primary);
 	}
 
 	.family {

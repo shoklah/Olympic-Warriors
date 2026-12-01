@@ -429,6 +429,14 @@
 			<div class="variant"><p class="label">a.button</p><a class="button" href="/catalog">Link</a></div>
 			<div class="variant"><p class="label">.panel</p><div class="panel"><p>DESIGN.md's panel: 6px 18px, 4px 12px below 600px.</p></div></div>
 			<div class="variant">
+				<p class="label">.meter (0, half, full)</p>
+				<div class="meters">
+					<div class="meter"><div class="meter-fill" style="width: 0%"></div></div>
+					<div class="meter"><div class="meter-fill" style="width: 50%"></div></div>
+					<div class="meter"><div class="meter-fill" style="width: 100%"></div></div>
+				</div>
+			</div>
+			<div class="variant">
 				<p class="label">.sheet</p>
 				<ul data-sveltekit-reload>
 					<li><a href="/catalog?open=BadgeSheet">BadgeSheet</a></li>
@@ -483,6 +491,13 @@
 	/* The GameRow section's panel, roomier than the theme's. */
 	.column.panel {
 		padding: 18px 22px;
+	}
+
+	/* A meter takes its container's width: the examples get a bar's room. */
+	.meters {
+		display: grid;
+		gap: 0.75rem;
+		width: 12rem;
 	}
 
 	.card ul {

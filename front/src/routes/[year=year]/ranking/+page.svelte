@@ -37,7 +37,7 @@
 		<div class="list panel" data-slot="push">
 			{#each teams as team, i}
 				<a
-					class="team-card"
+					class="team-card ranked-row"
 					class:gold={team.ranking === 1}
 					class:silver={team.ranking === 2}
 					class:bronze={team.ranking === 3}
@@ -65,7 +65,7 @@
 						</span>
 					</span>
 					{#if team.total_points !== null}
-						<span class="num pts" class:zero={team.total_points === 0} data-slot="figure">{team.total_points} {t('team.pts')}</span>
+						<span class="num pts ranked-value" class:zero={team.total_points === 0} data-slot="figure">{team.total_points} {t('team.pts')}</span>
 					{/if}
 				</a>
 			{/each}
@@ -117,11 +117,6 @@
 
 	.team-card:last-child {
 		border-bottom: 0;
-	}
-
-	.team-card:hover {
-		background: var(--row-hover);
-		text-decoration: none;
 	}
 
 	.team-card:focus-visible {
@@ -176,15 +171,10 @@
 		line-height: 1;
 		text-align: right;
 		white-space: nowrap;
-		color: var(--ink);
 	}
 
-	/* The winner's value is gold and glows; a zero is muted and never does. */
-	.team-card.gold .pts {
-		color: var(--gold);
-		text-shadow: var(--glow-value);
-	}
-
+	/* The theme's ranked-row rules colour the value; a zero stays muted in the winner's row too,
+	   which the theme's gold rule (0,2,0) would otherwise light. */
 	.team-card .pts.zero {
 		color: var(--muted);
 		text-shadow: none;

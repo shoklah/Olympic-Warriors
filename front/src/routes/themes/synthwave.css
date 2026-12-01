@@ -222,6 +222,39 @@ h2 {
 	box-shadow: var(--glow-panel);
 }
 
+/* DESIGN.md's chart colours: a sunken track with a hairline edge and an amber fill, no glow
+   (their box in styles.css). The component sets the fill's width. */
+.meter {
+	border: 1px solid var(--line);
+	border-radius: var(--radius-pill);
+	background: var(--bg-sunken);
+}
+
+.meter-fill {
+	background: var(--primary);
+}
+
+/* A list of result rows (`.ranked-row`, its figure `.ranked-value`): the hover, the value in
+   ink, the winner's (`.gold`) gold and glowing, a zero (`.zero`) muted and never glowing. */
+.ranked-row:where(:hover) {
+	background: var(--row-hover);
+	text-decoration: none;
+}
+
+.ranked-value {
+	color: var(--ink);
+}
+
+.ranked-value:where(.zero) {
+	color: var(--muted);
+	text-shadow: none;
+}
+
+.ranked-row:where(.gold) .ranked-value {
+	color: var(--gold);
+	text-shadow: var(--glow-value);
+}
+
 @media (max-width: 599.98px) {
 	/* The phone's header bar and hub hero (see :root). */
 	:root {

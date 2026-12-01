@@ -36,7 +36,7 @@
 				{@const { shown, more } = shownPlaces(player.places)}
 				<li>
 					<a
-						class="row ranked"
+						class="row ranked ranked-row"
 						class:has-show={player.showcase?.length}
 						class:gold={player.position === 1}
 						class:silver={player.position === 2}
@@ -67,7 +67,7 @@
 						</span>
 						<span class="visually-hidden">{spoken(player)}</span>
 						<span class="average" data-testid="average" aria-hidden="true">
-							<span class="num value" data-slot={i < ENTER_ROWS ? 'figure' : undefined}>{formatAverage(player.average_rank, locale)}</span>
+							<span class="num value ranked-value" data-slot={i < ENTER_ROWS ? 'figure' : undefined}>{formatAverage(player.average_rank, locale)}</span>
 							<span class="label long">{t('players.averageRank')}</span>
 							<span class="label short">{t('players.averageRankShort')}</span>
 						</span>
@@ -83,7 +83,7 @@
 			{#each waiting as player}
 				{@const showcase = showcaseLabel(player.showcase, locale)}
 				<li>
-					<a class="row waiting" href="/players/{player.id}" data-testid="unranked-row" data-slot="row">
+					<a class="row waiting ranked-row" href="/players/{player.id}" data-testid="unranked-row" data-slot="row">
 						<Avatar photo={player.photo ?? null} name={player} size="2rem" lazy />
 						<span class="head">
 							<span class="name">{fullName(player)}</span>
@@ -216,12 +216,11 @@
 	}
 
 	/* Lifted above the rows below, whose badges are positioned: a showcase tooltip hangs
-	   over them. The theme's row slot fades the hover in and nudges a pressed row. */
+	   over them. The theme's ranked-row hover tints it; its row slot fades the hover in and
+	   nudges a pressed row. */
 	.row:hover {
 		position: relative;
 		z-index: 1;
-		background: var(--row-hover);
-		text-decoration: none;
 	}
 
 	.row:focus-visible {
@@ -316,13 +315,6 @@
 		font-size: 1.6rem;
 		line-height: 1;
 		letter-spacing: 0.06em;
-		color: var(--ink);
-	}
-
-	/* The leader's figure is gold and glows, as a result list's winner value. */
-	.row.gold .average .value {
-		color: var(--gold);
-		text-shadow: var(--glow-value);
 	}
 
 	.average .label {

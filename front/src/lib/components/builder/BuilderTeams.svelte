@@ -171,7 +171,7 @@
 					{#each skills as s}
 						<li title="{skillName(s)} {formatAverage(result.teams[i].skills[s.identifier], locale)}">
 							<span class="tag">{shortSkill(s)}</span>
-							<span class="track"><span class="fill" style="width: {result.teams[i].skills[s.identifier] * 10}%"></span></span>
+							<span class="meter"><span class="meter-fill" style="width: {result.teams[i].skills[s.identifier] * 10}%"></span></span>
 						</li>
 					{/each}
 				</ul>
@@ -427,20 +427,6 @@
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
-	}
-	/* DESIGN.md's chart colours: a --bg-sunken track with a --line edge, an amber fill, no glow. */
-	.track {
-		display: block;
-		height: 0.375rem;
-		background: var(--bg-sunken);
-		border: 1px solid var(--line);
-		border-radius: var(--radius-pill);
-		overflow: hidden;
-	}
-	.fill {
-		display: block;
-		height: 100%;
-		background: var(--primary);
 	}
 	/* Side by side, every card the same size (the tallest row sets the height); one column on a
 	   phone keeps each card as tall as its content. */

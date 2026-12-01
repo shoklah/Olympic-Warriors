@@ -331,6 +331,25 @@ describe('component style blocks', () => {
 		expect(copies).toEqual([]);
 	});
 
+	// A list of result rows takes the theme's ranked-row rules: the hover, the value's colour,
+	// the winner's gold glow and the muted zero are written once, in the theme.
+	it('the ranked-row recipe lives in the theme', () => {
+		expect(rule('.ranked-row:where(:hover)', theme)).toMatch(/background:\s*var\(--row-hover\);/);
+		expect(rule('.ranked-row:where(.gold) .ranked-value', theme)).toMatch(/text-shadow:\s*var\(--glow-value\);/);
+		const svelte = readdirSync('src', { recursive: true })
+			.map((path) => path.replaceAll('\\', '/'))
+			.filter((path) => path.endsWith('.svelte'));
+		const ranked = [
+			'routes/[year=year]/ranking/+page.svelte',
+			'routes/[year=year]/disciplines/[id]/+page.svelte',
+			'routes/players/+page.svelte',
+			'lib/components/AllTimeTable.svelte'
+		];
+		expect(svelte).toEqual(expect.arrayContaining(ranked));
+		expect(svelte.filter((path) => readFileSync(`src/${path}`, 'utf8').includes('var(--glow-value)'))).toEqual([]);
+		expect(ranked.filter((path) => readFileSync(`src/${path}`, 'utf8').includes('var(--row-hover)'))).toEqual([]);
+	});
+
 	// `.field` is the theme's text-field class only; a label-and-input wrapper is `.entry`.
 	it('puts the theme field class on inputs only', () => {
 		const others = readdirSync('src', { recursive: true })

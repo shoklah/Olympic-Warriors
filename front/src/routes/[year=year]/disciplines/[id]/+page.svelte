@@ -174,7 +174,7 @@
 							: null}
 					{@const zero = result.ranking !== null && result.result_type !== 'TIM' && result.points === 0}
 					<a
-						class="result-row"
+						class="result-row ranked-row"
 						class:no-diff={difference === null}
 						class:gold={result.ranking === 1}
 						class:silver={result.ranking === 2}
@@ -189,7 +189,7 @@
 						{#if difference !== null}
 							<span class="num diff">{difference}</span>
 						{/if}
-						<span class="num value" class:zero data-slot="figure">
+						<span class="num value ranked-value" class:zero data-slot="figure">
 							{#if result.ranking === null}
 								—
 							{:else if result.result_type === 'TIM'}
@@ -358,11 +358,6 @@
 		border-bottom: 0;
 	}
 
-	.result-row:hover {
-		background: var(--row-hover);
-		text-decoration: none;
-	}
-
 	/* A timed result, or a discipline without games, has no difference to show. */
 	.result-row.no-diff {
 		grid-template-columns: 52px minmax(0, 1fr) 7rem;
@@ -393,15 +388,10 @@
 		white-space: nowrap;
 		font-size: 1.2rem;
 		line-height: 1;
-		color: var(--ink);
 	}
 
-	/* The winner's value is gold and glows; a zero is muted and never does. */
-	.result-row.gold .value {
-		color: var(--gold);
-		text-shadow: var(--glow-value);
-	}
-
+	/* The theme's ranked-row rules colour the value; a zero stays muted in the winner's row too,
+	   which the theme's gold rule (0,2,0) would otherwise light. */
 	.result-row .value.zero {
 		color: var(--muted);
 		text-shadow: none;

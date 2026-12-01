@@ -168,8 +168,8 @@
 					<span class="value"
 						><span class="num">{collection.earned}</span> <span class="num total">/ {collection.total}</span></span
 					>
-					<span class="bar" aria-hidden="true"
-						><span style="width: {(100 * collection.earned) / collection.total}%"></span></span
+					<span class="bar meter" aria-hidden="true"
+						><span class="meter-fill" style="width: {(100 * collection.earned) / collection.total}%"></span></span
 					>
 					<span class="visually-hidden">{t('profile.seeCollection')}</span>
 				</a>
@@ -472,19 +472,9 @@
 		color: var(--muted);
 	}
 
-	/* DESIGN.md's chart colours: an amber fill on a sunken track with a hairline edge. */
+	/* The theme's meter, at its own height. */
 	.count-card .bar {
 		height: 6px;
-		border: 1px solid var(--line);
-		border-radius: var(--radius-pill);
-		background: var(--bg-sunken);
-		overflow: hidden;
-	}
-
-	.count-card .bar span {
-		display: block;
-		height: 100%;
-		background: var(--primary);
 	}
 
 	.best-list {

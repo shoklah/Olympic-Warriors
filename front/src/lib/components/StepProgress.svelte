@@ -23,7 +23,7 @@
 <nav class="progress panel" {hidden} aria-label={label}>
 	<p class="progress-text num">{text}</p>
 	<div
-		class="bar"
+		class="meter"
 		role="progressbar"
 		aria-label={label}
 		aria-valuemin="1"
@@ -31,7 +31,7 @@
 		aria-valuenow={step}
 		aria-valuetext={text}
 	>
-		<div class="fill" style="width: {(step / total) * 100}%"></div>
+		<div class="meter-fill" style="width: {(step / total) * 100}%"></div>
 	</div>
 	<ol>
 		{#each steps as s}
@@ -63,17 +63,6 @@
 	.progress-text {
 		margin: 0 0 0.5rem;
 		color: var(--muted);
-	}
-	.bar {
-		height: 0.375rem;
-		border-radius: 999px;
-		background: var(--bg-sunken);
-		border: 1px solid var(--line);
-		overflow: hidden;
-	}
-	.fill {
-		height: 100%;
-		background: var(--primary);
 	}
 	.progress ol {
 		display: flex;
