@@ -64,7 +64,7 @@
 </script>
 
 <div class="toolbar">
-	<div class="field">
+	<div class="entry">
 		<label for="per-team">{t('builder.perTeam')}</label>
 		<div class="size">
 			<input
@@ -219,11 +219,11 @@
 		width: 1px;
 		background: var(--line);
 	}
-	.field {
+	.entry {
 		display: grid;
 		gap: 0.25rem;
 	}
-	.field label {
+	.entry label {
 		color: var(--muted);
 		font-weight: 600;
 	}

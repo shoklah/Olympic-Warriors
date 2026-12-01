@@ -272,6 +272,21 @@ describe('component style blocks', () => {
 		expect(copies).toEqual([]);
 	});
 
+	// `.field` is the theme's text-field class only; a label-and-input wrapper is `.entry`.
+	it('puts the theme field class on inputs only', () => {
+		const others = readdirSync('src', { recursive: true })
+			.map((path) => path.replaceAll('\\', '/'))
+			.filter((path) => path.endsWith('.svelte'))
+			.flatMap((path) => {
+				const source = readFileSync(`src/${path}`, 'utf8');
+				return [...source.matchAll(/class="[^"]*\bfield\b[^"]*"/g)]
+					.map((m) => source.slice(0, m.index).match(/<([\w-]+)[^<]*$/)[1])
+					.filter((tag) => tag !== 'input')
+					.map((tag) => `${path}: <${tag}>`);
+			});
+		expect(others).toEqual([]);
+	});
+
 	it.each(files)('%s declares each top-level selector once', (_path, css) => {
 		const selectors = topLevelSelectors(css);
 		expect(selectors.filter((s, i) => selectors.indexOf(s) !== i)).toEqual([]);
