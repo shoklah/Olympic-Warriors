@@ -228,9 +228,12 @@
 					/>
 				</div>
 			{/each}
+			<!-- On demand, like the dialogs: a refused form focuses its first field on mount, which
+			     would open the catalog scrolled down to it. -->
 			<div class="variant">
 				<p class="label">refused</p>
-				<PasswordLinkForm
+				<button type="button" class="pill" on:click={show('PasswordLinkForm-refused')}>Refused</button>
+				{#if open === 'PasswordLinkForm-refused'}<PasswordLinkForm
 					data={{ state: 'ready', first_name: 'Léa', username: 'leamartin' }}
 					form={{ password: ['claim.error.password_too_short'], confirmation: ['claim.error.mismatch'] }}
 					action="claim"
@@ -239,7 +242,7 @@
 					greetingKey="claim.greeting"
 					submitKey="claim.submit"
 					invalidKey="claim.invalidLink"
-				/>
+				/>{/if}
 			</div>
 		</div>
 	</section>

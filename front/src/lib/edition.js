@@ -24,6 +24,12 @@ export function disciplinePath(year, disciplineId, allTime = false) {
 	return `/${year}/disciplines/${disciplineId}${allTime ? `?tab=${ALL_TIME_TAB}` : ''}`;
 }
 
+/** The letters of the longest word of a title (`--chars`), which shrinks until that word fits its
+ * column: a name breaks between words only. */
+export function longestWord(text) {
+	return Math.max(...text.split(/[\s-]+/).map((word) => word.length));
+}
+
 /** Discipline row by id, or null. */
 export function findDiscipline(summary, disciplineId) {
 	return summary.disciplines.find((d) => d.id === disciplineId) ?? null;

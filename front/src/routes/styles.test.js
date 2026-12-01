@@ -159,6 +159,15 @@ describe('the Synthwave theme', () => {
 		}
 	);
 
+	// Focus rings are cream (--accent) everywhere; amber marks a focused field's own edge only.
+	it('rings keyboard focus in --accent, never in amber', () => {
+		const amberRings = readdirSync('src', { recursive: true })
+			.map((path) => path.replaceAll('\\', '/'))
+			.filter((path) => path.endsWith('.svelte'))
+			.filter((path) => /outline:[^;]*var\(--primary\)/.test(readFileSync(`src/${path}`, 'utf8')));
+		expect(amberRings).toEqual([]);
+	});
+
 	// DESIGN.md's motion setting: with motion off the winner's glow is steady, so the gold rank
 	// glows at rest and the gated pulse only animates on top of it.
 	it('glows the gold rank at rest, outside the motion gate', () => {

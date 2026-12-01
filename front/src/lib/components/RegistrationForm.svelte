@@ -553,8 +553,10 @@
 		border-radius: var(--radius);
 		font: inherit;
 	}
+	/* Focused: the field's own edge turns amber, inside the cream focus ring. */
 	:is(input[type='number'], input[type='text'], input[type='email'], select, textarea):focus-visible {
-		outline: 2px solid var(--primary);
+		border-color: var(--primary);
+		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}
 	input[type='number'] {

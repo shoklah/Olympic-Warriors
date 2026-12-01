@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { onMount } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWith } from '$lib/test-utils';
@@ -66,6 +66,22 @@ describe('catalog page', () => {
 		visit();
 
 		expect(screen.queryByRole('dialog')).toBeNull();
+	});
+
+	// A refused PasswordLinkForm focuses its first field on mount: shown on load, it would open
+	// the catalog scrolled deep down with focus in that field.
+	it('shows the refused PasswordLinkForm on demand only', async () => {
+		visit();
+		expect(document.getElementById('catalog-refused-password')).toBeNull();
+		expect(document.activeElement).toBe(document.body);
+
+		await fireEvent.click(section('PasswordLinkForm').getByRole('button', { name: 'Refused' }));
+		expect(document.getElementById('catalog-refused-password')).toHaveAttribute('aria-invalid', 'true');
+	});
+
+	it('shows the refused PasswordLinkForm with ?open=PasswordLinkForm-refused', () => {
+		visit('?open=PasswordLinkForm-refused');
+		expect(document.getElementById('catalog-refused-password')).toHaveAttribute('aria-invalid', 'true');
 	});
 
 	it('opens the dialog ?open= names on load', () => {

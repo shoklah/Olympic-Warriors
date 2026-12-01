@@ -1,6 +1,6 @@
 <script>
 	import { enhance } from '$app/forms';
-	import { ALL_TIME_TAB, disciplinePath, entryTime, formatDifference, formatTime, roundCount } from '$lib/edition';
+	import { ALL_TIME_TAB, disciplinePath, entryTime, formatDifference, formatTime, longestWord, roundCount } from '$lib/edition';
 	import { iconFor } from '$lib/icons';
 	import { disciplineName, useLocale, useT } from '$lib/i18n';
 	import AllTimeTable from '$lib/components/AllTimeTable.svelte';
@@ -21,7 +21,7 @@
 	$: year = data.summary.edition.year;
 	$: name = disciplineName(locale, data.discipline.name);
 	// The title shrinks so its longest word fits the column: a name breaks between words only.
-	$: chars = Math.max(...name.split(/[\s-]+/).map((word) => word.length));
+	$: chars = longestWord(name);
 	// The load reads ?tab=; the all-time table is only fetched on its own tab.
 	$: allTime = data.tab === ALL_TIME_TAB;
 	$: rounds = (data.schedule ?? []).filter((round) => round.games.length > 0);

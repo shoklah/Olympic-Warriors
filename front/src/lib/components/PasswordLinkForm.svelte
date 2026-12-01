@@ -1,5 +1,6 @@
 <script>
 	import { onMount, tick } from 'svelte';
+	import { longestWord } from '$lib/edition';
 	import { useT } from '$lib/i18n';
 
 	/**
@@ -21,6 +22,7 @@
 
 	// The action's 404 (the link was used or expired since the page loaded) wins over the load.
 	$: invalid = data.state === 'invalid' || Boolean(form?.invalid);
+	$: greeting = t(greetingKey, { name: data.first_name || data.username });
 	$: passwordErrors = form?.password ?? [];
 	$: confirmationErrors = form?.confirmation ?? [];
 	// The password field also reads the line above the form (throttled, failed), since that
@@ -71,21 +73,21 @@
 
 {#if invalid}
 	<section class="notice">
-		<h1>{t(titleKey)}</h1>
+		<h1><span class="title" style="--chars: {longestWord(t(titleKey))}">{t(titleKey)}</span></h1>
 		<p>{t(invalidKey)}</p>
 		<!-- Where a new link comes from, when the visitor can get one alone. -->
 		<slot name="invalid" />
 	</section>
 {:else if data.state === 'throttled'}
 	<section class="notice">
-		<h1>{t(titleKey)}</h1>
+		<h1><span class="title" style="--chars: {longestWord(t(titleKey))}">{t(titleKey)}</span></h1>
 		<p>{t('login.throttled')}</p>
 	</section>
 {:else}
 	<!-- A plain POST, never use:enhance: the redirect after a submit then reloads the whole page,
 	     so the root layout resolves the organiser and me from the new cookie, as /login does. -->
 	<form method="POST" action="?/{action}">
-		<h1>{t(greetingKey, { name: data.first_name || data.username })}</h1>
+		<h1><span class="title" style="--chars: {longestWord(greeting)}">{greeting}</span></h1>
 
 		<div class="identity">
 			<div class="identifier">
@@ -177,8 +179,17 @@
 		text-align: center;
 	}
 
+	/* The title shrinks until its longest word (--chars) fits the panel, as the discipline page's
+	   does: Orbitron 900 takes up to about 0.85em a letter. */
 	h1 {
-		overflow-wrap: anywhere;
+		width: 100%;
+		container-type: inline-size;
+	}
+
+	.title {
+		/* A block of its own: its lines then take its own size, not the h1's taller strut. */
+		display: block;
+		font-size: min(1em, 100cqi / var(--chars) / 0.85);
 	}
 
 	.notice p {
