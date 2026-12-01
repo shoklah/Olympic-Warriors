@@ -12,12 +12,15 @@ describe('PALETTE', () => {
 		['bg', '--bg'],
 		['raised', '--bg-raised'],
 		['sunken', '--bg-sunken'],
+		['panel', '--panel'],
 		['line', '--line'],
+		['lineStrong', '--line-strong'],
 		['ink', '--ink'],
 		['text', '--text'],
 		['muted', '--muted'],
-		['accent', '--accent'],
-		['gold', '--gold']
+		['primary', '--primary'],
+		['gold', '--gold'],
+		['hot', '--hot']
 	])('%s is the theme token %s', (key, name) => {
 		expect(token(name), name).toBeDefined();
 		expect(PALETTE[key].toLowerCase()).toBe(token(name));

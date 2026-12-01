@@ -2,6 +2,18 @@ import { describe, expect, it, vi } from 'vitest';
 import { drawLayout } from './draw.js';
 import { PALETTE } from './palette.js';
 
+/** What the fake context's gradient factories return (jsdom has no CanvasGradient). */
+class FakeGradient {
+	constructor(kind, args) {
+		this.kind = kind;
+		this.args = args;
+		this.stops = [];
+	}
+	addColorStop(offset, color) {
+		this.stops.push([offset, color]);
+	}
+}
+
 /** A 2D context that records what is drawn. */
 function fakeContext() {
 	const calls = [];
@@ -15,6 +27,8 @@ function fakeContext() {
 							// a real canvas throws on a negative radius
 							if (key === 'arc' && args[2] < 0) throw new DOMException('negative radius', 'IndexSizeError');
 							calls.push([key, ...args]);
+							// createLinearGradient and createRadialGradient: a gradient that records its stops
+							if (key.startsWith('create')) return new FakeGradient(key, args);
 						},
 			set: (target, key, value) => ((target[key] = value), calls.push(['set', key, value]), true)
 		}
@@ -25,7 +39,8 @@ function fakeContext() {
 const image = { width: 128, height: 128 };
 const layout = (items) => ({ width: 100, height: 100, items });
 const avatarItem = (photo) => ({ type: 'avatar', x: 10, y: 20, size: 60, player: { first_name: 'Ana', last_name: 'Lopez', photo } });
-const textItem = { type: 'text', x: 5, y: 9, text: 'Aigles', family: 'display', weight: 900, size: 64, color: 'accent', align: 'center' };
+const textItem = { type: 'text', x: 5, y: 9, text: 'Aigles', family: 'display', weight: 900, size: 64, color: 'ink', align: 'center' };
+const sceneItem = { type: 'scene', width: 1080, horizon: 470, sun: { cx: 590, d: 310 }, disc: { cx: 540, cy: 290, r: 140 }, glow: { cx: 590, cy: 320, r: 400 } };
 
 describe('drawLayout', () => {
 	it('fills rects with the palette colour, rounded when asked, with a stroke', () => {
@@ -45,7 +60,7 @@ describe('drawLayout', () => {
 
 		expect(drawn('fillText')).toEqual([['fillText', 'Aigles', 5, 9]]);
 		expect(calls).toContainEqual(['set', 'font', '900 64px Orbitron, sans-serif']);
-		expect(calls).toContainEqual(['set', 'fillStyle', PALETTE.accent]);
+		expect(calls).toContainEqual(['set', 'fillStyle', PALETTE.ink]);
 		expect(calls).toContainEqual(['set', 'textAlign', 'center']);
 	});
 
@@ -89,6 +104,31 @@ describe('drawLayout', () => {
 
 		expect(() => drawLayout(ctx, layout(items), { images: new Map() })).not.toThrow();
 		expect(drawn('arc')).toHaveLength(0);
+	});
+
+	it('fills a gradient text with the sunset gradient, from its top to its baseline', () => {
+		const { ctx, calls, drawn } = fakeContext();
+
+		drawLayout(ctx, layout([{ ...textItem, gradient: 'sunset' }]), { images: new Map() });
+
+		const fill = calls.find(([k, key]) => k === 'set' && key === 'fillStyle')[2];
+		expect(fill).toBeInstanceOf(FakeGradient);
+		expect(fill.args).toEqual([0, 9 - 64, 0, 9]);
+		expect(fill.stops).toEqual([[0, '#fffbe8'], [0.45, '#ffd166'], [1, '#ff8a2a']]);
+		expect(calls).toContainEqual(['set', 'shadowBlur', 64 * 0.3]);
+		expect(drawn('fillText')).toEqual([['fillText', 'Aigles', 5, 9]]);
+	});
+
+	it('draws the scene: sky, sun clipped to its round, the disc, the grid clipped below the horizon', () => {
+		const { ctx, drawn } = fakeContext();
+
+		drawLayout(ctx, { width: 1080, height: 1080, items: [sceneItem] }, { images: new Map() });
+
+		expect(drawn('arc').map(([, x, y, r]) => [x, y, r])).toEqual(expect.arrayContaining([[590, 470 - 155, 155], [540, 290, 140]]));
+		expect(drawn('clip')).toHaveLength(2); // the sun's round, the ground
+		expect(drawn('fill').length).toBeGreaterThan(0);
+		expect(drawn('createRadialGradient')).toHaveLength(1);
+		expect(drawn('save')).toHaveLength(drawn('restore').length);
 	});
 
 	it('does not throw on an empty layout', () => {

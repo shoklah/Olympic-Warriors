@@ -4,6 +4,7 @@
 	import { formatDateRange } from '$lib/edition';
 	import Breadcrumb from '$lib/components/Breadcrumb.svelte';
 	import logo from '$lib/img/logo.svg';
+	import title from '$lib/img/title.svg';
 	import { cardLayout, posterLayout } from '$lib/announce/layout.js';
 	import { drawLayout } from '$lib/announce/draw.js';
 	import { fontsReady, loadImages } from '$lib/announce/images.js';
@@ -40,9 +41,9 @@
 			// storage blocked: the defaults stand
 		}
 		await fontsReady();
-		// `loadImages` keys the images by url; the painter looks the logo up by role.
-		const brand = await loadImages([logo]);
-		addImages(brand.has(logo) ? new Map([['logo', brand.get(logo)]]) : new Map());
+		// `loadImages` keys the images by url; the painter looks the logo and the title up by role.
+		const brand = await loadImages([logo, title]);
+		addImages(new Map([['logo', brand.get(logo)], ['title', brand.get(title)]].filter(([, image]) => image)));
 		ready = true;
 	});
 

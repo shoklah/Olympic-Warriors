@@ -19,8 +19,8 @@ describe('fontString', () => {
 		expect(fontString({ family: 'body', weight: 600, size: 30 })).toBe('600 30px Jost, sans-serif');
 	});
 
-	// Orbitron is self-hosted at 500 and 900 only: the images draw their display texts at 900.
-	it('sets every display text of the images in Orbitron 900', () => {
+	// Orbitron is self-hosted at 500 and 900 only: the images draw their display texts in those.
+	it('sets every display text of the images in Orbitron 500 or 900', () => {
 		const teams = manyTeams(3);
 		const options = { photos: false, measure, labels };
 		const display = [...texts(posterLayout(teams, options)), ...texts(cardLayout(teams[0], options))].filter(
@@ -28,7 +28,7 @@ describe('fontString', () => {
 		);
 
 		expect(display.length).toBeGreaterThan(0);
-		expect(display.every((i) => i.weight === 900)).toBe(true);
+		expect(display.every((i) => i.weight === 900 || i.weight === 500)).toBe(true);
 	});
 });
 
@@ -88,21 +88,58 @@ describe('fitText', () => {
 describe('posterLayout', () => {
 	const poster = (teams, photos = true) => posterLayout(teams, { photos, measure, labels });
 
-	it('is 1600 wide with the header texts and a background', () => {
+	it('is 1600 wide with a background, the logo and one line of title and subtitle', () => {
 		const layout = poster(manyTeams(4));
 
 		expect(layout.width).toBe(POSTER.width);
 		expect(layout.items[0]).toMatchObject({ type: 'rect', x: 0, y: 0, w: POSTER.width, fill: 'bg' });
 		expect(layout.items[0].h).toBe(layout.height);
-		expect(texts(layout).map((t) => t.text)).toEqual(expect.arrayContaining([labels.title, labels.subtitle]));
+		expect(texts(layout).map((t) => t.text)).toContain(`${labels.title} · ${labels.subtitle}`.toUpperCase());
 		expect(layout.items.some((i) => i.type === 'logo')).toBe(true);
+	});
+
+	it('draws the scene next, its eclipse disc 37 above the sun centre, the title image in the disc', () => {
+		const layout = poster(manyTeams(4));
+		const scene = layout.items[1];
+
+		expect(scene).toMatchObject({ type: 'scene', width: POSTER.width, horizon: 600, sun: { cx: 874, d: 460 }, disc: { cx: 800, r: 210 } });
+		expect(scene.horizon - scene.sun.d / 2 - scene.disc.cy).toBe(37);
+		const title = layout.items.find((i) => i.type === 'title');
+		expect(title.x + title.w / 2).toBeCloseTo(scene.disc.cx);
+		expect(title.y + title.h / 2).toBeCloseTo(scene.disc.cy);
+		expect(title.w).toBeLessThan(2 * scene.disc.r);
+	});
+
+	it('puts every team block below the horizon and inside the width, 12 and 16 teams alike', () => {
+		for (const n of [12, 16]) {
+			const layout = poster(manyTeams(n, 8));
+			const { horizon } = layout.items[1];
+			const blocks = layout.items.filter((i) => i.type === 'rect' && i.fill === 'panel');
+
+			expect(blocks, `${n} teams`).toHaveLength(n);
+			for (const b of blocks) {
+				expect(b).toMatchObject({ stroke: 'lineStrong' });
+				expect(b.radius).toBeGreaterThan(0);
+				expect(b.y).toBeGreaterThan(horizon);
+				expect(b.x).toBeGreaterThanOrEqual(0);
+				expect(b.x + b.w).toBeLessThanOrEqual(POSTER.width);
+				expect(b.y + b.h).toBeLessThanOrEqual(layout.height);
+			}
+		}
+	});
+
+	it('writes the team names in the sunset gradient', () => {
+		const names = texts(poster(manyTeams(4))).filter((t) => t.text.startsWith('ÉQUIPE'));
+
+		expect(names).toHaveLength(4);
+		expect(names.every((t) => t.gradient === 'sunset')).toBe(true);
 	});
 
 	it('lays teams out in the columns the count calls for, in id order', () => {
 		const layout = poster([...manyTeams(8)].reverse());
-		const titles = texts(layout).filter((t) => t.text.startsWith('Équipe'));
+		const titles = texts(layout).filter((t) => t.text.startsWith('ÉQUIPE'));
 
-		expect(titles.map((t) => t.text)).toEqual(Array.from({ length: 8 }, (_, i) => `Équipe ${i + 1}`));
+		expect(titles.map((t) => t.text)).toEqual(Array.from({ length: 8 }, (_, i) => `ÉQUIPE ${i + 1}`));
 		expect(new Set(titles.map((t) => t.x)).size).toBe(3); // 8 teams: 3 columns
 		expect(new Set(titles.map((t) => t.y)).size).toBe(3); // 3 rows
 	});
@@ -131,7 +168,7 @@ describe('posterLayout', () => {
 
 	it('makes the blocks of a row the same height, the tallest roster setting it', () => {
 		const layout = poster([team(1, 'A', [player(1, 'a', 'a')]), team(2, 'B', [player(2, 'b', 'b'), player(3, 'c', 'c'), player(4, 'd', 'd')])]);
-		const blocks = layout.items.filter((i) => i.type === 'rect' && i.fill === 'raised');
+		const blocks = layout.items.filter((i) => i.type === 'rect' && i.fill === 'panel');
 
 		expect(blocks).toHaveLength(2);
 		expect(blocks[0].h).toBe(blocks[1].h);
@@ -148,7 +185,7 @@ describe('posterLayout', () => {
 
 	it('handles an empty edition and a team without players', () => {
 		expect(poster([]).height).toBeGreaterThan(0);
-		expect(poster([team(1, 'Vide', [])]).items.some((i) => i.type === 'text' && i.text === 'Vide')).toBe(true);
+		expect(poster([team(1, 'Vide', [])]).items.some((i) => i.type === 'text' && i.text === 'VIDE')).toBe(true);
 	});
 });
 
@@ -165,8 +202,39 @@ describe('cardLayout', () => {
 		const layout = card(3);
 
 		expect(layout).toMatchObject({ width: 1080, height: 1080 });
-		expect(texts(layout).map((t) => t.text)).toEqual(expect.arrayContaining(['Aigles', labels.event]));
+		expect(texts(layout).map((t) => t.text)).toEqual(expect.arrayContaining(['AIGLES', labels.event.toUpperCase()]));
 		expect(layout.items.some((i) => i.type === 'logo')).toBe(true);
+	});
+
+	it('draws the scene with the eclipse disc 25 above the sun centre, the name on it in the gradient', () => {
+		const layout = card(3);
+		const scene = layout.items[1];
+		const name = texts(layout).find((t) => t.text === 'AIGLES');
+
+		expect(scene).toMatchObject({ type: 'scene', width: 1080, horizon: 470, sun: { cx: 590, d: 310 }, disc: { cx: 540, r: 140 } });
+		expect(scene.horizon - scene.sun.d / 2 - scene.disc.cy).toBe(25);
+		expect(name).toMatchObject({ y: 420, align: 'center', gradient: 'sunset' });
+	});
+
+	it('holds the players in one panel under the horizon', () => {
+		const layout = card(8);
+		const panels = layout.items.filter((i) => i.type === 'rect' && i.fill === 'panel');
+
+		expect(panels).toHaveLength(1);
+		expect(panels[0]).toMatchObject({ y: 516, stroke: 'lineStrong' });
+		expect(panels[0].y + panels[0].h).toBeLessThanOrEqual(1080);
+		for (const item of [...avatars(layout), ...texts(layout).filter((t) => /^P\d/.test(t.text))]) {
+			expect(item.y).toBeGreaterThan(panels[0].y);
+			expect(item.y).toBeLessThan(panels[0].y + panels[0].h);
+		}
+	});
+
+	it('fits a 40-character team name within the margins', () => {
+		const long = cardLayout(team(1, 'Les Intrépides Coureurs du Grand Plateau', []), { photos: false, measure, labels });
+		const name = texts(long).find((t) => t.gradient === 'sunset');
+
+		expect('Les Intrépides Coureurs du Grand Plateau').toHaveLength(40);
+		expect(measure(name.text, fontString(name))).toBeLessThanOrEqual(1080 - 2 * 72);
 	});
 
 	it('uses one column for up to 3 players, two up to 8 and three beyond', () => {
@@ -221,7 +289,7 @@ describe('cardLayout', () => {
 
 	it('shrinks a long team name to fit and handles a team without players', () => {
 		const long = cardLayout(team(1, 'Les Valeureux Guerriers de la Grande Plaine Orientale', []), { photos: true, measure, labels });
-		const name = texts(long).find((t) => t.text.startsWith('Les Valeureux'));
+		const name = texts(long).find((t) => t.text.startsWith('LES VALEUREUX'));
 
 		expect(measure(name.text, fontString(name))).toBeLessThanOrEqual(1080 - 2 * 72);
 		expect(avatars(long)).toHaveLength(0);

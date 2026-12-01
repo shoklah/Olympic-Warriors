@@ -8,6 +8,10 @@ vi.mock('$lib/announce/images.js', () => ({
 	fontsReady: vi.fn(async () => {}),
 	loadImages: vi.fn(async () => new Map())
 }));
+vi.mock('$lib/announce/draw.js', async (original) => {
+	const actual = await original();
+	return { drawLayout: vi.fn(actual.drawLayout) };
+});
 vi.mock('$lib/announce/export.js', async (original) => ({
 	...(await original()),
 	toPng: vi.fn(async () => new Blob(['png'])),
@@ -17,22 +21,27 @@ vi.mock('$lib/announce/export.js', async (original) => ({
 
 import { loadImages } from '$lib/announce/images.js';
 import { download, downloadZip } from '$lib/announce/export.js';
+import { drawLayout } from '$lib/announce/draw.js';
 
 const calls = [];
 beforeEach(() => {
 	calls.length = 0;
 	localStorage.clear();
-	const ctx = new Proxy({}, { get: (_, key) => (key === 'measureText' ? (t) => ({ width: String(t).length * 10 }) : (...args) => calls.push([key, ...args])), set: () => true });
+	const gradient = { addColorStop() {} };
+	const method = (key) => (...args) => (calls.push([key, ...args]), key.startsWith('create') ? gradient : undefined);
+	const ctx = new Proxy({}, { get: (_, key) => (key === 'measureText' ? (t) => ({ width: String(t).length * 10 }) : method(key)), set: () => true });
 	vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx);
 	vi.mocked(loadImages).mockReset();
 	vi.mocked(loadImages).mockImplementation(async () => new Map());
 	vi.mocked(download).mockReset();
 	vi.mocked(downloadZip).mockClear();
+	vi.mocked(drawLayout).mockClear();
 });
 afterEach(() => vi.restoreAllMocks());
 
 const data = (teams = summary.teams) => ({ summary: { ...summary, teams }, editable: true });
 const filled = (name) => calls.filter(([k, text]) => k === 'fillText' && text === name);
+const lines = (start) => calls.filter(([k, text]) => k === 'fillText' && String(text).startsWith(start));
 
 describe('announce page', () => {
 	it('draws the poster and a card per team, in French, with the photos off', async () => {
@@ -41,24 +50,36 @@ describe('announce page', () => {
 		await waitFor(() => expect(screen.queryByText('Preparing the images…')).toBeNull());
 		expect(screen.getByRole('img', { name: 'Preview of the teams poster' })).toBeInTheDocument();
 		expect(screen.getAllByRole('img', { name: /^Preview of the card of / })).toHaveLength(3);
-		expect(filled('Aigles').length).toBeGreaterThanOrEqual(2); // on the poster and on its card
+		expect(filled('AIGLES').length).toBeGreaterThanOrEqual(2); // on the poster and on its card
 		// the page is in English, the images are not: French unless the organiser picks another
-		expect(filled('Les équipes 2026').length).toBeGreaterThan(0);
+		expect(lines('LES ÉQUIPES 2026 · ').length).toBeGreaterThan(0);
 		expect(screen.getByLabelText('Show photos')).not.toBeChecked();
 		expect(screen.queryByText(/Photos were added for the site/)).toBeNull();
 	});
 
-	it('loads the logo at mount and the photos only once the switch is on', async () => {
+	it('loads the logo and the title at mount and the photos only once the switch is on', async () => {
 		const PHOTO = '/media/avatars/11-7c3e9a1f5b2d-sm.webp';
 		renderWith(Page, { data: data() });
 		await waitFor(() => expect(screen.queryByText('Preparing the images…')).toBeNull());
 		const requested = () => vi.mocked(loadImages).mock.calls.flatMap(([urls]) => urls);
-		expect(requested()).toHaveLength(1); // the brand logo alone
+		expect(requested()).toHaveLength(2); // the brand logo and title alone
+		expect(requested().some((u) => u.includes('logo'))).toBe(true);
+		expect(requested().some((u) => u.includes('title'))).toBe(true);
 		expect(requested()).not.toContain(PHOTO);
 
 		await fireEvent.click(screen.getByLabelText('Show photos'));
 
 		await waitFor(() => expect(requested()).toContain(PHOTO));
+	});
+
+	it('hands the painter the logo and the title by role', async () => {
+		vi.mocked(loadImages).mockImplementation(async (urls) => new Map(urls.map((u) => [u, { url: u }])));
+		renderWith(Page, { data: data() });
+
+		await waitFor(() => expect(drawLayout).toHaveBeenCalled());
+		const { images } = vi.mocked(drawLayout).mock.calls.at(-1)[2];
+		expect(images.get('logo').url).toMatch(/logo/);
+		expect(images.get('title').url).toMatch(/title/);
 	});
 
 	it('loads a photo that appears in the data afterwards, once', async () => {
@@ -104,7 +125,7 @@ describe('announce page', () => {
 
 		await fireEvent.change(screen.getByLabelText('Image language'), { target: { value: 'en' } });
 
-		await waitFor(() => expect(filled('The 2026 teams').length).toBeGreaterThan(0));
+		await waitFor(() => expect(lines('THE 2026 TEAMS · ').length).toBeGreaterThan(0));
 		expect(localStorage.getItem('announce.lang')).toBe('en');
 	});
 
@@ -113,7 +134,7 @@ describe('announce page', () => {
 		renderWith(Page, { data: data() });
 
 		await waitFor(() => expect(screen.getByLabelText('Image language')).toHaveValue('en'));
-		await waitFor(() => expect(filled('The 2026 teams').length).toBeGreaterThan(0));
+		await waitFor(() => expect(lines('THE 2026 TEAMS · ').length).toBeGreaterThan(0));
 	});
 
 	it('downloads the poster, one card and everything', async () => {
@@ -156,7 +177,7 @@ describe('announce page', () => {
 		localStorage.setItem('announce.photos', 'on');
 		let resolve;
 		vi.mocked(loadImages).mockImplementation((urls) =>
-			urls.length === 1 && urls[0].includes('logo') ? Promise.resolve(new Map()) : new Promise((r) => (resolve = r))
+			urls.some((u) => u.includes('logo')) ? Promise.resolve(new Map()) : new Promise((r) => (resolve = r))
 		);
 		renderWith(Page, { data: data() });
 

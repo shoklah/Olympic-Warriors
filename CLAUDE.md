@@ -179,6 +179,7 @@ Tests sit next to what they cover (`src/lib/*.test.js` for the helpers, `page.te
 - Short text over the scene outside any panel (the builder's hints and save status, the announce page's hints) takes `text-shadow: var(--shadow-on-scene)`; an outlined pill there sits on `--panel`.
 - Form fields read as fields on their panel: an underline or edge in `--line-strong`; on focus that underline or edge itself turns amber (`--primary`), while a focus ring, where the field has one, stays `--accent` like every focus ring of the front (`styles.test.js` refuses an amber `outline`); `--loss` when refused, placeholders `--muted`; radios, checkboxes and sliders take `accent-color: var(--primary)`.
 - No Svelte `transition:`/`in:` on a page or component: the theme's gated slots are the only motion, so the motion setting turns all of it off.
+- The announcement images draw the Synthwave scene as a `scene` layout item (the approved announce mock's numbers, the sun's bands from `sunBands()`), their panels as `rect` items with `fill: 'panel'` (the painter adds the panel glow), the sunset gradient (`gradient: 'sunset'`) on team names only; a canvas has no `text-transform`, so `layout.js` uppercases the Orbitron texts (team names, event line) itself, names of people keep their case.
 - `DisciplineRail` tiles show the icon alone and carry the shown name as their `title` (the tooltip under a pointer) beside the same `aria-label`.
 
 ## Knowledge graph
