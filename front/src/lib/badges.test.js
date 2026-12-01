@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fr from './i18n/fr.js';
 import en from './i18n/en.js';
 import { translator } from './i18n';
+import { iconFor } from './icons.js';
 import {
 	BADGES,
 	FAMILIES,
@@ -92,9 +93,20 @@ describe('badgeMetal', () => {
 });
 
 describe('badgeGlyph', () => {
-	it('is the badge glyph, or the discipline icon for specialist', () => {
+	it('is the badge glyph, or the plain discipline icon for specialist', () => {
 		expect(badgeGlyph({ code: 'champion' })).toMatch(/badges\/champion\.svg$/);
-		expect(badgeGlyph({ code: 'specialist', discipline: 'Rugby' })).toMatch(/icons\/rugby\.svg$/);
+		expect(badgeGlyph({ code: 'specialist', discipline: 'Rugby' })).toMatch(/icons-plain\/rugby\.svg$/);
+	});
+
+	// The neon icons carry their own colours; a medallion needs the white line drawing.
+	it('gives specialist the plain variant, not the neon icon', () => {
+		const glyph = badgeGlyph({ code: 'specialist', discipline: 'Relay' });
+		expect(glyph).toMatch(/icons-plain\/relay\.svg$/);
+		expect(glyph).not.toBe(iconFor('Relay'));
+	});
+
+	it('gives specialist of an unknown discipline the plain default', () => {
+		expect(badgeGlyph({ code: 'specialist', discipline: 'Underwater Chess' })).toMatch(/icons-plain\/default\.svg$/);
 	});
 });
 

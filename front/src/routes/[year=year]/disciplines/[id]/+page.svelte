@@ -264,9 +264,8 @@
 	}
 
 	h1 img {
-		height: 40px;
-		width: 40px;
-		filter: var(--icon-filter);
+		height: 50px;
+		width: 50px;
 	}
 
 	.rail {

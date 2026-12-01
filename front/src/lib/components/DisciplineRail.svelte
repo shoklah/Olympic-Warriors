@@ -101,10 +101,10 @@
 		opacity: 1;
 	}
 
+	/* The icon's box pads the drawing for its glow: 95% draws it at the old 76%. */
 	.tile img {
-		height: 76%;
-		width: 76%;
-		filter: var(--icon-filter);
+		height: 95%;
+		width: 95%;
 	}
 
 	.tile:not(.current):hover {
@@ -112,14 +112,15 @@
 		transform: translateY(-2px);
 	}
 
-	/* The icons are white SVGs: the theme says whether they need inverting on the accent fill. */
 	.tile.current {
 		background: var(--accent);
 		border-color: var(--accent);
 	}
 
+	/* The neon icon keeps its colours: on the accent fill it sits on its own dark inset. */
 	.tile.current img {
-		filter: var(--icon-filter-on-accent);
+		background: var(--bg-sunken);
+		border-radius: 50%;
 	}
 
 	.tile:focus-visible {

@@ -1,7 +1,7 @@
-import { iconFor } from './icons.js';
+import { iconSlug } from './icons.js';
 import { disciplineName } from './i18n';
 import { BADGES, SHOWCASE_SIZE, isKnownBadge, isTiered } from './badge-codes.js';
-import fallback from './img/icons/default.svg?url';
+import fallback from './img/icons-plain/default.svg?url';
 
 // The catalogue lives in the glyph-free badge-codes.js; importing it from here still works.
 export { BADGES, SHOWCASE_SIZE, isKnownBadge, isTiered };
@@ -14,7 +14,16 @@ const glyphs = Object.fromEntries(
 	Object.entries(files).map(([path, url]) => [path.slice('./img/badges/'.length, -'.svg'.length), url])
 );
 
+/** The discipline icons' plain variants (white line drawings), for the specialist badge. */
+const plainFiles = import.meta.glob('./img/icons-plain/*.svg', { eager: true, query: '?url', import: 'default' });
+const plainIcons = Object.fromEntries(
+	Object.entries(plainFiles).map(([path, url]) => [path.slice('./img/icons-plain/'.length, -'.svg'.length), url])
+);
+
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+
+/** A discipline's plain icon: the neon one carries its own colours, a medallion needs white. */
+export const plainIconFor = (name) => plainIcons[iconSlug(name)] ?? fallback;
 
 export const hasGlyph = (code) => hasOwn(glyphs, code);
 
@@ -30,9 +39,9 @@ export function badgeMetal(badge) {
 	return metal === 'tiers' ? TIER_METALS[badgeTier(badge) - 1] : metal;
 }
 
-/** The glyph URL: the discipline's own icon for specialist. */
+/** The glyph URL: the discipline's own icon, in its plain variant, for specialist. */
 export function badgeGlyph(badge) {
-	if (badge.code === 'specialist') return iconFor(badge.discipline ?? '');
+	if (badge.code === 'specialist') return plainIconFor(badge.discipline ?? '');
 	return glyphs[badge.code] ?? fallback;
 }
 

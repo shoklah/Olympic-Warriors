@@ -502,10 +502,9 @@
 	}
 
 	.best img {
-		width: 20px;
-		height: 20px;
+		width: 25px;
+		height: 25px;
 		flex-shrink: 0;
-		filter: var(--icon-filter);
 	}
 
 	.more {
@@ -621,9 +620,8 @@
 	}
 
 	.discipline img {
-		width: 20px;
-		height: 20px;
-		filter: var(--icon-filter);
+		width: 25px;
+		height: 25px;
 	}
 
 	.discipline .name {

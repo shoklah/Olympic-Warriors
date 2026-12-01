@@ -160,6 +160,7 @@ Tests sit next to what they cover (`src/lib/*.test.js` for the helpers, `page.te
 - An action that must reload the page with a redirect (as `/account`'s `motion`) confirms through the URL: it redirects to `?saved=<action>#<section id>`, and the page shows `account.saved` in that section and focuses it on mount as for a `form` result.
 - Scene layers are `position: fixed` and never scroll; the sun's bands come from `sunBands()` in `$lib/scene.js`, for the site and the images alike.
 - Every `@keyframes` and `animation` lives in the gated block at the end of `themes/synthwave.css`; components expose `data-slot` attributes and `--i`, never their own animations; restyles keep `data-slot` and `data-rail` (the root layout reads the rail's links for the page-change direction).
+- Discipline icons carry their own colours (no `--icon-filter`); badge glyphs keep the filter; the `specialist` badge uses the plain variant.
 
 ## Knowledge graph
 

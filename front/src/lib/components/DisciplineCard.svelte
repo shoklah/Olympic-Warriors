@@ -81,10 +81,10 @@
 		border: 1px solid var(--line);
 	}
 
+	/* The icon's box pads the drawing for its glow: 95% draws it at the old 76%. */
 	.icon img {
-		height: 76%;
-		width: 76%;
-		filter: var(--icon-filter);
+		height: 95%;
+		width: 95%;
 	}
 
 	/* Only the tile dims: the name and the subtitle stay readable. */

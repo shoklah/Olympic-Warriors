@@ -204,9 +204,8 @@
 
 	.discipline img {
 		flex: none;
-		height: 16px;
-		width: 16px;
-		filter: var(--icon-filter);
+		height: 20px;
+		width: 20px;
 	}
 
 	.name {

@@ -107,25 +107,23 @@ describe('the Synthwave theme', () => {
 });
 
 describe('white SVG icons', () => {
-	// The hub stays dark, so its icon columns need no filter.
-	const EXEMPT = ['lib/components/EditionHub.svelte'];
 	const count = (source, pattern) => source.match(pattern)?.length ?? 0;
 	const files = readdirSync('src', { recursive: true })
-		// Forward slashes on every platform, so the exemption matches on Windows too.
+		// Forward slashes on every platform, so the test names read the same on Windows.
 		.map((path) => path.replaceAll('\\', '/'))
-		.filter((path) => path.endsWith('.svelte') && !EXEMPT.includes(path))
+		.filter((path) => path.endsWith('.svelte'))
 		.map((path) => [path, readFileSync(`src/${path}`, 'utf8')])
-		.filter(([, source]) => /iconFor\(|badgeGlyph\(/.test(source));
+		.filter(([, source]) => /badgeGlyph\(/.test(source));
 
 	it('are found', () => {
 		expect(files.length).toBeGreaterThan(0);
 	});
 
-	// Discipline icons and badge glyphs are white: on a light surface they must be inverted.
+	// Badge glyphs are white (the discipline icons carry their own colours): each takes the theme's filter.
 	// One filter rule per icon image at least, so a second image in a file cannot ride on
 	// the first one's rule; two images sharing one selector need the rule written twice.
 	it.each(files)('%s filters each of them through the theme', (_path, source) => {
-		const images = count(source, /<img\b[^>]*\b(iconFor|badgeGlyph)\(/g);
+		const images = count(source, /<img\b[^>]*\bbadgeGlyph\(/g);
 		expect(images).toBeGreaterThan(0);
 		expect(count(source, /filter: var\(--icon-filter/g)).toBeGreaterThanOrEqual(images);
 	});
