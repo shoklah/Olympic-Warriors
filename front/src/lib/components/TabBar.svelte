@@ -62,9 +62,9 @@
 		display: flex;
 		align-items: center;
 		/* DESIGN.md's tab bar: a touch more opaque than a panel, an amber hairline and an upward glow. */
-		background: rgba(7, 4, 10, 0.92);
+		background: var(--tabbar-fill);
 		border-top: 1px solid var(--line-strong);
-		box-shadow: 0 -6px 20px rgba(255, 123, 28, 0.15);
+		box-shadow: var(--glow-tabbar);
 	}
 
 	a {
@@ -94,11 +94,11 @@
 	/* The current item gold, glowing like the header's current tab. */
 	a[aria-current='page'] {
 		color: var(--gold);
-		text-shadow: 0 0 10px rgba(255, 180, 60, 0.7);
+		text-shadow: var(--glow-current);
 	}
 
 	a[aria-current='page'] .icon {
-		box-shadow: 0 0 10px rgba(255, 180, 60, 0.7);
+		box-shadow: var(--glow-current);
 	}
 
 	.icon {

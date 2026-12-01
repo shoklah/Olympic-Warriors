@@ -33,7 +33,7 @@
 		background: var(--panel);
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
-		box-shadow: 0 0 0 1px rgba(255, 123, 28, 0.25), 0 0 40px rgba(255, 123, 28, 0.18);
+		box-shadow: var(--glow-panel);
 		color: var(--text);
 		text-align: center;
 	}

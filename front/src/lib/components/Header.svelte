@@ -529,7 +529,7 @@
 	nav a[aria-current='page'] {
 		color: var(--gold);
 		box-shadow: inset 0 -2px 0 var(--gold);
-		text-shadow: 0 0 10px rgba(255, 180, 60, 0.7);
+		text-shadow: var(--glow-current);
 	}
 
 	/* The tab bar takes over on phones: hide the whole landmark, not just its list. */
@@ -575,7 +575,7 @@
 			padding: 0 16px;
 			background: linear-gradient(var(--panel), var(--panel)), var(--bg);
 			border-bottom: 1px solid var(--line-strong);
-			box-shadow: 0 0 0 1px rgba(255, 123, 28, 0.25), 0 0 40px rgba(255, 123, 28, 0.18);
+			box-shadow: var(--glow-panel);
 		}
 
 		.settings > * {
