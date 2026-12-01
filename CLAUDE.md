@@ -149,7 +149,6 @@ Tests sit next to what they cover (`src/lib/*.test.js` for the helpers, `page.te
   - base-url: http://localhost:{port}
   - checks-from: front
   - look: direction
-  - adopted: no
   - screens: /, /2026, /2026/ranking, /2026/teams/1, /2026/disciplines, /2026/disciplines/10, /2026/disciplines/10?tab=all-time, /2026/disciplines/11, /2027/disciplines/20?as=organiser, /2027/disciplines/21?as=organiser, /2026/ranking?as=organiser, /2026/teams/3, /2026/nope, /players, /players/34, /players/34?tab=badges, /players/34?as=player, /login, /forgot, /claim/x/y, /reset/x/y, /account?as=player, /account?as=organiser, /register?as=player, /2027/builder?as=organiser, /2027/announce?as=organiser, /catalog, /catalog?open=BadgeSheet, /catalog?open=ScoreSheet, /catalog?open=PhotoEditor, /catalog?open=PlayerSheet, /catalog?open=menu
 
 ## Code conventions
