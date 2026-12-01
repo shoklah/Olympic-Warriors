@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { POSTER, cardLayout, columnsFor, fitText, fontString, orderedPlayers, posterLayout } from './layout.js';
 
-// A measurer that makes a character as wide as half the font size.
-const measure = (text, font) => text.length * (Number(/(\d+)px/.exec(font)[1]) / 2);
+// A measurer that makes a character of Orbitron 900 (the team names) 0.72 of the font size, its
+// average in a browser canvas over long names, and any other character half the font size.
+const measure = (text, font) => text.length * Number(/(\d+)px/.exec(font)[1]) * (font.startsWith('900 ') ? 0.72 : 0.5);
 const labels = { title: 'Les équipes 2029', subtitle: 'Paris · 14 – 15 septembre 2029', event: 'Olympic Warriors 2029' };
 const player = (id, first, last, photo = null) => ({ id, first_name: first, last_name: last, photo });
 const team = (id, name, players) => ({ id, name, players });
 const texts = (layout) => layout.items.filter((i) => i.type === 'text');
 const avatars = (layout) => layout.items.filter((i) => i.type === 'avatar');
+const nameLines = (layout) => texts(layout).filter((t) => t.gradient === 'sunset');
 const manyTeams = (n, perTeam = 3) =>
 	Array.from({ length: n }, (_, i) =>
 		team(i + 1, `Équipe ${i + 1}`, Array.from({ length: perTeam }, (_, j) => player(i * 10 + j, `P${j}`, `Nom${i}`)))
@@ -183,6 +185,33 @@ describe('posterLayout', () => {
 		expect(measure(name.text, fontString(name))).toBeLessThanOrEqual(colW - 2 * POSTER.pad - POSTER.avatar - 20);
 	});
 
+	// In 4 columns a 17-character name is wider than its column even at the 26px floor.
+	it('wraps a team name too long for its column onto two lines, whole, above its rule and players', () => {
+		const teams = manyTeams(13);
+		teams[0] = team(1, 'Les Cerfs Volants', teams[0].players);
+		const layout = poster(teams);
+		const [block] = layout.items.filter((i) => i.type === 'rect' && i.fill === 'panel');
+		const inside = (i) => i.x >= block.x && i.x < block.x + block.w && i.y > block.y && i.y < block.y + block.h;
+		const lines = nameLines(layout).filter(inside);
+		const rule = layout.items.find((i) => i.type === 'rect' && i.fill === 'gold' && inside(i));
+		const players = texts(layout).filter((t) => inside(t) && t.family === 'body');
+
+		expect(lines.map((t) => t.text)).toEqual(['LES CERFS', 'VOLANTS']);
+		for (const line of lines) expect(measure(line.text, fontString(line))).toBeLessThanOrEqual(block.w - 2 * POSTER.pad);
+		expect(lines[1].y - lines[0].y).toBeGreaterThanOrEqual(lines[0].size);
+		expect(rule.y).toBeGreaterThan(lines[1].y);
+		expect(Math.min(...players.map((t) => t.y - t.size / 2))).toBeGreaterThan(rule.y + rule.h);
+		expect(Math.max(...players.map((t) => t.y + t.size / 2))).toBeLessThanOrEqual(block.y + block.h);
+	});
+
+	it('keeps the rules and players of a row level when one name of it wraps', () => {
+		const teams = manyTeams(13);
+		teams[0] = team(1, 'Les Cerfs Volants', teams[0].players);
+		const rules = poster(teams).items.filter((i) => i.type === 'rect' && i.fill === 'gold').slice(0, 4);
+
+		expect(new Set(rules.map((r) => r.y)).size).toBe(1);
+	});
+
 	it('handles an empty edition and a team without players', () => {
 		expect(poster([]).height).toBeGreaterThan(0);
 		expect(poster([team(1, 'Vide', [])]).items.some((i) => i.type === 'text' && i.text === 'VIDE')).toBe(true);
@@ -239,12 +268,22 @@ describe('cardLayout', () => {
 		}
 	});
 
-	it('fits a 40-character team name within the margins', () => {
+	// One line holds about 22 characters of Orbitron 900 at the 60px floor: a longer name wraps.
+	it('keeps a 40-character team name whole on two lines, under the event line and above the panel', () => {
 		const long = cardLayout(team(1, 'Les Intrépides Coureurs du Grand Plateau', []), { photos: false, measure, labels });
-		const name = texts(long).find((t) => t.gradient === 'sunset');
+		const lines = nameLines(long);
+		const event = texts(long).find((t) => t.text === labels.event.toUpperCase());
+		const logo = long.items.find((i) => i.type === 'logo');
+		const panel = long.items.find((i) => i.type === 'rect' && i.fill === 'panel');
 
 		expect('Les Intrépides Coureurs du Grand Plateau').toHaveLength(40);
-		expect(measure(name.text, fontString(name))).toBeLessThanOrEqual(1080 - 2 * 72);
+		expect(lines.map((t) => t.text).join(' ')).toBe('LES INTRÉPIDES COUREURS DU GRAND PLATEAU');
+		expect(lines).toHaveLength(2);
+		for (const line of lines) expect(measure(line.text, fontString(line))).toBeLessThanOrEqual(1080 - 2 * 72);
+		expect(lines[1].y - lines[0].y).toBeGreaterThanOrEqual(lines[0].size);
+		expect(lines[0].y - lines[0].size).toBeGreaterThan(Math.max(event.y, logo.y + logo.h));
+		expect(lines[1].y).toBeLessThan(panel.y);
+		expect(lines.every((t) => t.halo && t.align === 'center')).toBe(true);
 	});
 
 	it('uses one column for up to 3 players, two up to 8 and three beyond', () => {

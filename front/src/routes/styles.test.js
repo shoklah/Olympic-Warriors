@@ -93,6 +93,18 @@ describe('the Synthwave theme', () => {
 		expect(rule('h1', phone)).toMatch(/font-size:\s*2\.5rem;/);
 	});
 
+	// Monoton's own space is 0.15em, under its wide letters « PAR ÉPREUVE » reads as one word.
+	it('spaces the words of h2 apart', () => {
+		const [, spacing] = rule('h2', theme).match(/word-spacing:\s*([\d.]+)em;/) ?? [];
+		expect(Number(spacing)).toBeGreaterThanOrEqual(0.25);
+	});
+
+	// The fixed sun's crescent can sit behind a heading at any width (a long h1 at 1440 too).
+	it('rims h1 and h2 in --bg at every width, against the sun', () => {
+		expect(rule('h1', theme)).toMatch(/filter:\s*drop-shadow\(0 0 2px var\(--bg\)\)/);
+		expect(rule('h2', theme)).toMatch(/text-shadow:\s*0 0 2px var\(--bg\)/);
+	});
+
 	// Orbitron has no tabular figures: a column of numbers is set in the body face.
 	it('sets figures (.num) in Jost 600 with tabular figures', () => {
 		const num = rule('.num', theme);

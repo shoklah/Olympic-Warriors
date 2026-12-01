@@ -40,6 +40,26 @@ export function fitText(measure, text, { family, weight, size, min, maxWidth }) 
 	return { text: width(current, '…') <= maxWidth ? '…' : '', size: current };
 }
 
+/**
+ * A team name on one line when `fitText` keeps it whole, else on two broken between words where
+ * the wider line is narrowest, both at the size that fits that line (a line still too wide at
+ * `min` is cut like `fitText` cuts). `lead` is the distance between the two baselines.
+ */
+function fitName(measure, value, options) {
+	const one = fitText(measure, value, options);
+	const words = value.split(/\s+/);
+	const lead = (size) => Math.round(size * 1.15);
+	if (one.text === value || words.length < 2) return { lines: [one.text], size: one.size, lead: lead(one.size) };
+	const width = (t) => measure(t, fontString(options));
+	const widest = (lines) => Math.max(...lines.map(width));
+	const lines = words
+		.slice(1)
+		.map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])
+		.reduce((best, split) => (widest(split) < widest(best) ? split : best));
+	const { size } = fitText(measure, lines.reduce((a, b) => (width(b) > width(a) ? b : a)), options);
+	return { lines: lines.map((line) => fitText(measure, line, { ...options, size, min: size }).text), size, lead: lead(size) };
+}
+
 const text = (x, y, value, fit, extra) => ({ type: 'text', x, y, text: value, ...fit, ...extra });
 const avatar = (x, y, size, p) => ({ type: 'avatar', x, y, size, player: { first_name: p.first_name, last_name: p.last_name, photo: p.photo ?? null } });
 
@@ -72,7 +92,13 @@ export function posterLayout(teams, { photos, measure, labels, width = POSTER.wi
 
 	const chunks = [];
 	for (let i = 0; i < ordered.length; i += cols) chunks.push(ordered.slice(i, i + cols));
-	const heights = chunks.map((chunk) => 2 * pad + POSTER.title + Math.max(1, ...chunk.map((t) => t.players.length)) * rowH);
+	// A name too long for its column takes a second line, which lowers its whole row's rules and
+	// rosters by that line, so a row stays level.
+	const names = chunks.map((chunk) =>
+		chunk.map((t) => fitName(measure, t.name.toUpperCase(), { family: 'display', weight: 900, size: 46, min: 26, maxWidth: colW - 2 * pad }))
+	);
+	const extras = names.map((row) => Math.max(0, ...row.map((n) => (n.lines.length - 1) * n.lead)));
+	const heights = chunks.map((chunk, row) => 2 * pad + POSTER.title + extras[row] + Math.max(1, ...chunk.map((t) => t.players.length)) * rowH);
 	// The grid runs on for 60px under the last row.
 	const height = header + heights.reduce((a, b) => a + b, 0) + Math.max(0, chunks.length - 1) * gap + margin + 60;
 
@@ -93,12 +119,14 @@ export function posterLayout(teams, { photos, measure, labels, width = POSTER.wi
 		chunk.forEach((t, col) => {
 			const x = margin + col * (colW + gap);
 			items.push({ type: 'rect', x, y, w: colW, h: heights[row], fill: 'panel', stroke: 'lineStrong', radius: 14 });
-			const name = fitText(measure, t.name.toUpperCase(), { family: 'display', weight: 900, size: 46, min: 26, maxWidth: colW - 2 * pad });
-			items.push(text(x + pad, y + pad + 50, name.text, { size: name.size }, { family: 'display', weight: 900, color: 'ink', gradient: 'sunset' }));
-			items.push({ type: 'rect', x: x + pad, y: y + pad + 72, w: 72, h: 3, fill: 'gold' });
+			const name = names[row][col];
+			name.lines.forEach((line, i) =>
+				items.push(text(x + pad, y + pad + 50 + i * name.lead, line, { size: name.size }, { family: 'display', weight: 900, color: 'ink', gradient: 'sunset' }))
+			);
+			items.push({ type: 'rect', x: x + pad, y: y + pad + 72 + extras[row], w: 72, h: 3, fill: 'gold' });
 			const offset = photos ? avatarSize + 20 : 0;
 			orderedPlayers(t.players).forEach((p, i) => {
-				const top = y + pad + POSTER.title + i * rowH;
+				const top = y + pad + POSTER.title + extras[row] + i * rowH;
 				if (photos) items.push(avatar(x + pad, top + (rowH - avatarSize) / 2, avatarSize, p));
 				const label = fitText(measure, fullName(p), { family: 'body', weight: 600, size: 30, min: 20, maxWidth: colW - 2 * pad - offset });
 				items.push(text(x + pad + offset, top + rowH / 2, label.text, { size: label.size }, { family: 'body', weight: 600, color: 'text', baseline: 'middle' }));
@@ -110,7 +138,8 @@ export function posterLayout(teams, { photos, measure, labels, width = POSTER.wi
 }
 
 /**
- * One team's 1080 square card: the scene with the team name very large on the horizon, the logo
+ * One team's 1080 square card: the scene with the team name very large on the horizon (two lines
+ * when it is long), the logo
  * and event line on top, then the players in one panel over the grid, in 1 column up to 3, 2 up
  * to 8 and 3 beyond (a portrait over a name in 3 columns), the portrait size following the room
  * each player has.
@@ -123,8 +152,13 @@ export function cardLayout(team, { photos, measure, labels, size = CARD.size }) 
 	const event = labels.event.toUpperCase();
 	items.push(text(size - margin, margin + 40, event, fitText(measure, event, { family: 'display', weight: 500, size: 24, min: 16, maxWidth: size - 2 * margin - 120 }), { family: 'display', weight: 500, color: 'ink', align: 'right' }));
 
-	const name = fitText(measure, team.name.toUpperCase(), { family: 'display', weight: 900, size: 118, min: 60, maxWidth: size - 2 * margin });
-	items.push(text(size / 2, 420, name.text, { size: name.size }, { family: 'display', weight: 900, color: 'ink', align: 'center', gradient: 'sunset', halo: true }));
+	// A long name takes two lines, its last one on the usual baseline, the first above it.
+	const name = fitName(measure, team.name.toUpperCase(), { family: 'display', weight: 900, size: 118, min: 52, maxWidth: size - 2 * margin });
+	name.lines.forEach((line, i) =>
+		items.push(
+			text(size / 2, 420 - (name.lines.length - 1 - i) * name.lead, line, { size: name.size }, { family: 'display', weight: 900, color: 'ink', align: 'center', gradient: 'sunset', halo: true })
+		)
+	);
 	items.push({ type: 'rect', x: margin - 16, y: panelTop, w: size - 2 * margin + 32, h: size - margin - panelTop + 16, fill: 'panel', stroke: 'lineStrong', radius: 14 });
 
 	const players = orderedPlayers(team.players);

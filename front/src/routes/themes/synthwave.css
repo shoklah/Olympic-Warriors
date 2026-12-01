@@ -118,7 +118,9 @@ h1 {
 	-webkit-background-clip: text;
 	background-clip: text;
 	color: transparent;
-	filter: drop-shadow(0 0 14px rgba(255, 123, 28, 0.55));
+	/* A dark rim under the glow keeps the letters off the sun's crescent, which a long title
+	   reaches at any width. */
+	filter: drop-shadow(0 0 2px var(--bg)) drop-shadow(0 0 3px var(--bg)) drop-shadow(0 0 14px rgba(255, 123, 28, 0.55));
 }
 
 /* Section headings in the neon face, never below 1.8rem. */
@@ -127,10 +129,14 @@ h2 {
 	font-weight: 400;
 	font-size: 2.6rem;
 	letter-spacing: 0.04em;
+	/* Monoton's own space is narrower than its letters' gaps: words would run together. */
+	word-spacing: 0.3em;
 	text-transform: uppercase;
 	/* Like h1: a word wider than the phone column breaks rather than scrolls the page. */
 	overflow-wrap: break-word;
 	color: var(--primary);
+	/* Like h1: a section heading can cross the sun's bands. */
+	text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 6px var(--bg);
 }
 
 .label {
@@ -158,17 +164,13 @@ h2 {
 		--hub-disc: 232px;
 	}
 
-	/* The approved prototype's phone size: « Classement » fits the 343px column. Its end reaches
-	   the sun's crescent there, so a dark rim under the glow keeps the letters off it. */
+	/* The approved prototype's phone size: « Classement » fits the 343px column. */
 	h1 {
 		font-size: 2.5rem;
-		filter: drop-shadow(0 0 2px var(--bg)) drop-shadow(0 0 3px var(--bg)) drop-shadow(0 0 14px rgba(255, 123, 28, 0.55));
 	}
 
-	/* Like h1: on a phone a section heading can cross the sun's bands. */
 	h2 {
 		font-size: 1.8rem;
-		text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 6px var(--bg);
 	}
 }
 
