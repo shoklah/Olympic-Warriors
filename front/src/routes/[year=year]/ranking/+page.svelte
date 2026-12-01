@@ -36,13 +36,15 @@
 
 	<!-- The only list of teams: the podium and the rosters in one card each. -->
 	<div class="list">
-		{#each teams as team}
+		{#each teams as team, i}
 			<a
 				class="team-card"
 				class:gold={team.ranking === 1}
 				class:silver={team.ranking === 2}
 				class:bronze={team.ranking === 3}
 				data-testid="team-card"
+				data-slot="list-enter row{team.ranking === 1 ? ' winner' : ''}"
+				style="--i: {i}"
 				href="/{year}/teams/{team.id}"
 			>
 				<MedalRank rank={team.ranking} />
@@ -64,7 +66,7 @@
 					</span>
 				</span>
 				{#if team.total_points !== null}
-					<span class="num pts">{team.total_points} {t('team.pts')}</span>
+					<span class="num pts" data-slot="figure">{team.total_points} {t('team.pts')}</span>
 				{/if}
 			</a>
 		{/each}

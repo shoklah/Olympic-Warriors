@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/svelte';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { onNavigate } from '$app/navigation';
 import Layout from './+layout.svelte';
 
 // The page store as the layout reads it: each test sets the route before rendering, and
@@ -81,5 +82,56 @@ describe('root layout', () => {
 			expect(container.querySelector('.app > [data-variant]'), pathname).toHaveAttribute('data-variant', 'standard');
 			unmount();
 		}
+	});
+});
+
+describe('root layout page change', () => {
+	const navigation = {
+		from: { route: { id: '/[year=year]/ranking' }, url: new URL('http://localhost/2026/ranking') },
+		to: { route: { id: '/[year=year]/disciplines/[id]' }, url: new URL('http://localhost/2026/disciplines/10') },
+		complete: Promise.resolve()
+	};
+
+	// The callback the layout gave onNavigate, run as SvelteKit would on a navigation.
+	const navigate = () => {
+		onNavigate.mockClear();
+		const { unmount } = renderAt('/players', '/players');
+		onNavigate.mock.calls[0][0](navigation);
+		unmount();
+	};
+
+	const start = vi.fn(() => ({ finished: Promise.resolve() }));
+
+	afterEach(() => {
+		delete document.startViewTransition;
+		delete document.documentElement.dataset.motion;
+		vi.unstubAllGlobals();
+		start.mockClear();
+	});
+
+	it('runs a view transition when motion is on', () => {
+		document.startViewTransition = start;
+
+		navigate();
+
+		expect(start).toHaveBeenCalledOnce();
+	});
+
+	it('runs none when the motion setting is off', () => {
+		document.startViewTransition = start;
+		document.documentElement.dataset.motion = 'off';
+
+		navigate();
+
+		expect(start).not.toHaveBeenCalled();
+	});
+
+	it('runs none when the device asks for reduced motion', () => {
+		document.startViewTransition = start;
+		vi.stubGlobal('matchMedia', (query) => ({ matches: query === '(prefers-reduced-motion: reduce)' }));
+
+		navigate();
+
+		expect(start).not.toHaveBeenCalled();
 	});
 });

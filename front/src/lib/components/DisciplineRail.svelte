@@ -41,6 +41,7 @@
 	{#each disciplines as discipline}
 		<a
 			class="tile"
+			data-slot="tile"
 			class:unrevealed={!discipline.reveal_score}
 			class:current={discipline.id === currentId}
 			href={disciplinePath(year, discipline.id, allTime)}

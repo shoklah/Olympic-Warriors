@@ -37,7 +37,7 @@
 	$: name2 = team2Name ?? t('team.unknown');
 </script>
 
-<div class="game-row" data-testid="game-row">
+<div class="game-row" data-testid="game-row" data-slot="scroll-enter">
 	{#if onEdit}
 		<!-- The organiser taps the pairing to open the score sheet: no links inside a button. -->
 		<button type="button" class="teams edit" on:click={onEdit} title={t('orga.edit')}>

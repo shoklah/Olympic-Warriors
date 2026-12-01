@@ -96,6 +96,7 @@
 	<nav class="tabs" aria-label={t('discipline.tabs')}>
 		<a
 			class="tab"
+			data-slot="tab"
 			href={disciplinePath(year, data.discipline.id)}
 			data-sveltekit-noscroll
 			data-sveltekit-keepfocus
@@ -103,6 +104,7 @@
 		>
 		<a
 			class="tab"
+			data-slot="tab"
 			href={disciplinePath(year, data.discipline.id, true)}
 			data-sveltekit-noscroll
 			data-sveltekit-keepfocus
@@ -124,7 +126,7 @@
 
 		{#if editable && !hasRounds}
 			<!-- The organiser's entry form replaces the list: one line per team, one form each. -->
-			<div id="entries">
+			<div id="entries" data-slot="push">
 				{#each data.entries as entry (entry.id)}
 					<form method="POST" action="?/result" class="result-line" data-testid="result-line" use:enhance={keepValues}>
 						<input type="hidden" name="result" value={entry.id} />
@@ -160,10 +162,10 @@
 				{/each}
 			</div>
 		{:else if data.results === null}
-			<p class="not-revealed">{t('discipline.notRevealed')}</p>
+			<p class="not-revealed" data-slot="push">{t('discipline.notRevealed')}</p>
 		{:else}
-			<div id="results">
-				{#each data.results as result}
+			<div id="results" data-slot="push">
+				{#each data.results as result, i}
 					{@const difference =
 						hasRounds && result.result_type === 'PTS' && result.points_difference !== null
 							? formatDifference(result.points_difference)
@@ -175,6 +177,8 @@
 						class:silver={result.ranking === 2}
 						class:bronze={result.ranking === 3}
 						data-testid="result-row"
+						data-slot="list-enter row{result.ranking === 1 ? ' winner' : ''}"
+						style="--i: {i}"
 						href="/{year}/teams/{result.team}"
 					>
 						<MedalRank rank={result.ranking} />
@@ -182,7 +186,7 @@
 						{#if difference !== null}
 							<span class="diff">{difference}</span>
 						{/if}
-						<span class="num value">
+						<span class="num value" data-slot="figure">
 							{#if result.ranking === null}
 								—
 							{:else if result.result_type === 'TIM'}
@@ -197,7 +201,7 @@
 		{/if}
 
 		{#if rounds.length > 0}
-			<section class="schedule">
+			<section class="schedule" data-slot="push">
 				<h2>{t('discipline.schedule')}</h2>
 				{#each rounds as round}
 					{@const count = roundCount(round)}

@@ -11,7 +11,7 @@
      which scrolls over it. Decoration only: hidden, inert, nothing to focus. -->
 <div class="scene" data-variant={variant} aria-hidden="true">
 	<div class="sky" />
-	<div class="grid" />
+	<div class="grid" data-slot="grid" />
 	<div class="fade" />
 	<svg class="sun" viewBox="0 0 100 100">
 		<defs>

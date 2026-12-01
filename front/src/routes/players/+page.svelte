@@ -29,7 +29,7 @@
 
 	{#if ranked.length > 0}
 		<ol class="list" role="list">
-			{#each ranked as player}
+			{#each ranked as player, i}
 				{@const { shown, more } = shownPlaces(player.places)}
 				<li>
 					<a
@@ -40,6 +40,8 @@
 						class:bronze={player.position === 3}
 						href="/players/{player.id}"
 						data-testid="player-row"
+						data-slot="list-enter row{player.position === 1 ? ' winner' : ''}"
+						style="--i: {i}"
 					>
 						<span class="position"><MedalRank rank={player.position} /></span>
 						<span class="avatar-cell"><Avatar photo={player.photo ?? null} name={player} size="2rem" lazy /></span>
@@ -62,7 +64,7 @@
 						</span>
 						<span class="visually-hidden">{spoken(player)}</span>
 						<span class="average" data-testid="average" aria-hidden="true">
-							<span class="num value">{formatAverage(player.average_rank, locale)}</span>
+							<span class="num value" data-slot="figure">{formatAverage(player.average_rank, locale)}</span>
 							<span class="label long">{t('players.averageRank')}</span>
 							<span class="label short">{t('players.averageRankShort')}</span>
 						</span>
@@ -78,7 +80,7 @@
 			{#each waiting as player}
 				{@const showcase = showcaseLabel(player.showcase, locale)}
 				<li>
-					<a class="row waiting" href="/players/{player.id}" data-testid="unranked-row">
+					<a class="row waiting" href="/players/{player.id}" data-testid="unranked-row" data-slot="row">
 						<Avatar photo={player.photo ?? null} name={player} size="2rem" lazy />
 						<span class="head">
 							<span class="name">{fullName(player)}</span>

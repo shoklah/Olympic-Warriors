@@ -18,7 +18,7 @@
 	$: text = unranked ? '—' : ordinal ? toOrdinal(rank, locale) : `${rank}`;
 </script>
 
-<span class="rank num {medal}">{text}</span>
+<span class="rank num {medal}" data-slot="rank">{text}</span>
 
 <style>
 	/* `--medal-size` lets a page scale the glyph without reaching into this component. */

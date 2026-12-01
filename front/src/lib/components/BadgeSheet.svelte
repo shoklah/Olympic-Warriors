@@ -99,6 +99,7 @@
 							style:--share={view.share}
 							data-metal={view.fill}
 							data-testid="badge-progress-fill"
+							data-slot="grow"
 						></span>
 						{#each view.ticks as mark}
 							<span
@@ -295,7 +296,7 @@
 		background: var(--line);
 	}
 
-	/* Grows from 0 as the sheet opens (the global prefers-reduced-motion block stills it). */
+	/* Grows from 0 as the sheet opens: the theme's grow slot, behind the motion gate. */
 	.fill {
 		position: absolute;
 		top: 0;
@@ -304,13 +305,6 @@
 		width: calc(var(--share) * 100%);
 		border-radius: inherit;
 		background: var(--tint);
-		animation: grow 0.4s ease-out;
-	}
-
-	@keyframes grow {
-		from {
-			width: 0;
-		}
 	}
 
 	/* Ringed in the sheet's own surface, so a tick reads over the fill as over the track. */

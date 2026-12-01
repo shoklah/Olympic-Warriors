@@ -19,7 +19,7 @@
 	export let unrevealed = false;
 </script>
 
-<div class="card" class:unrevealed>
+<div class="card" class:unrevealed data-slot="tile">
 	<span class="icon">
 		<img src={iconFor(discipline)} alt="" />
 	</span>

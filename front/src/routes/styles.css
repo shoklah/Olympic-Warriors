@@ -106,6 +106,9 @@ a.dimmed {
 	}
 }
 
+/* The theme's motion is already gated off here (themes/synthwave.css); this is the net for the
+   components' own short scoped transitions (a focus ring, a sheet opening), which the motion
+   setting alone leaves running. */
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,

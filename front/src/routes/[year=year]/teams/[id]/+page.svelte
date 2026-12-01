@@ -27,7 +27,7 @@
 
 	<h1>{data.team.name}</h1>
 
-	<p class="standing" data-testid="standing">
+	<p class="standing" data-testid="standing" data-slot="push">
 		<MedalRank rank={data.team.ranking} ordinal />
 		<span class="label">{t('team.overall')}</span>
 		{#if data.team.total_points !== null}
@@ -36,16 +36,16 @@
 		{/if}
 	</p>
 
-	<div class="roster">
+	<div class="roster" data-slot="push">
 		{#each data.team.players as player}
-			<a class="chip" href="/players/{player.user}"
+			<a class="chip" href="/players/{player.user}" data-slot="row"
 				><Avatar photo={player.photo ?? null} name={player} size="1.5rem" /><span class="player">{fullName(player)}</span></a
 			>
 		{/each}
 	</div>
 
-	<h2>{t('team.results')}</h2>
-	<div class="tiles">
+	<h2 data-slot="push">{t('team.results')}</h2>
+	<div class="tiles" data-slot="push">
 		{#each data.results as row}
 			<div
 				class="tile"
@@ -79,7 +79,7 @@
 	</div>
 
 	{#if data.games.length > 0}
-		<section class="games">
+		<section class="games" data-slot="push">
 			<h2>{t('team.games')}</h2>
 			{#each data.games as discipline}
 				<h3 class="label">{disciplineName(locale, discipline.disciplineName)}</h3>

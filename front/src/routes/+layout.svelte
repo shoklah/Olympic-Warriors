@@ -7,6 +7,7 @@
 	import { page } from '$app/stores';
 	import { setContext } from 'svelte';
 	import { I18N } from '$lib/i18n';
+	import { pageChange } from '$lib/navigation';
 	import { ORGANISER } from '$lib/session';
 
 	export let data;
@@ -30,13 +31,31 @@
 	$: photosUrl =
 		($page.data.editions ?? []).find((e) => e.year === Number(year))?.photos_url ?? null;
 
+	// The page change of DESIGN.md: none at all (not even the browser's cross-fade) with motion
+	// off or reduced; else `data-nav` (and `data-dir` inside a section) tell the theme which one.
 	onNavigate((navigation) => {
-		if (!document.startViewTransition) return;
+		const root = document.documentElement;
+		if (
+			!document.startViewTransition ||
+			root.dataset.motion === 'off' ||
+			window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+		)
+			return;
+
+		const rail = [...document.querySelectorAll('.rail a')].map((a) => new URL(a.href).pathname);
+		const { nav, dir } = pageChange(navigation.from, navigation.to, rail);
+		root.dataset.nav = nav;
+		if (dir) root.dataset.dir = dir;
+		else delete root.dataset.dir;
 
 		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
+			const transition = document.startViewTransition(async () => {
 				resolve();
 				await navigation.complete;
+			});
+			transition.finished.finally(() => {
+				delete root.dataset.nav;
+				delete root.dataset.dir;
 			});
 		});
 	});

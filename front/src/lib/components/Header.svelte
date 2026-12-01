@@ -171,10 +171,11 @@
 				{#each tabs as tab}
 					<li>
 						{#if tab.external}
-							<a href={tab.url} target="_blank" rel="noopener">{tab.name}</a>
+							<a href={tab.url} target="_blank" rel="noopener" data-slot="tab">{tab.name}</a>
 						{:else}
 							<a
 								href={tab.url}
+								data-slot="tab"
 								aria-current={[tab.url, tab.also].some((u) => u && $page.url.pathname.startsWith(u))
 									? 'page'
 									: undefined}

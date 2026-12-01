@@ -127,3 +127,218 @@ h2 {
 		font-size: 1.8rem;
 	}
 }
+
+/*
+ * The motion slots of DESIGN.md, the theme's only motion. Gated twice: the device's reduced
+ * motion (the media query) and the motion setting (`<html data-motion="off">`), so with either
+ * every rule below is skipped and the page shows its final, static state. Components expose
+ * the slots as `data-slot` attributes, matched with `~=`; `data-nav`/`data-dir` come from the
+ * root layout's `onNavigate`. Only transform and opacity move on anything large.
+ */
+@media (prefers-reduced-motion: no-preference) {
+	/* scene: the grid rolls one 70px cell towards the reader, the fade above it stays still */
+	@keyframes sw-grid {
+		from {
+			transform: perspective(300px) rotateX(60deg) translateY(0);
+		}
+		to {
+			transform: perspective(300px) rotateX(60deg) translateY(70px);
+		}
+	}
+
+	/* scene: each band gap drifts to where the next one starts, widening as it goes
+	   (its own rect is the start: SVG user units, so px) */
+	@keyframes sw-bands {
+		to {
+			transform: translateY(calc((var(--y1) - var(--y0)) * 1px)) scaleY(calc(var(--h1) / var(--h0)));
+		}
+	}
+
+	@keyframes sw-flicker {
+		0%, 90%, 92%, 94.5%, 100% { opacity: 1; }
+		91% { opacity: 0.35; }
+		93% { opacity: 0.55; }
+	}
+
+	@keyframes sw-ignite {
+		0% { opacity: 0; }
+		12% { opacity: 0.85; }
+		18% { opacity: 0.1; }
+		32% { opacity: 0.95; }
+		38% { opacity: 0.3; }
+		52%, 100% { opacity: 1; }
+	}
+
+	@keyframes sw-row {
+		from {
+			opacity: 0;
+			transform: translateX(-28px);
+		}
+	}
+
+	@keyframes sw-pulse {
+		from { text-shadow: 0 0 8px rgba(255, 210, 100, 0.55); }
+		to { text-shadow: 0 0 22px rgba(255, 210, 100, 1), 0 0 40px rgba(255, 150, 50, 0.6); }
+	}
+
+	@keyframes sw-sweep {
+		0% { transform: translateX(-100%); }
+		18%, 100% { transform: translateX(100%); }
+	}
+
+	@keyframes sw-crt-off {
+		0% { transform: none; opacity: 1; }
+		65% { transform: scale(1, 0.006); opacity: 1; }
+		100% { transform: scale(0, 0.006); opacity: 0; }
+	}
+
+	@keyframes sw-crt-on {
+		0% { transform: scale(0, 0.006); opacity: 0; }
+		30% { transform: scale(1, 0.006); opacity: 1; }
+		100% { transform: none; opacity: 1; }
+	}
+
+	@keyframes sw-push-out {
+		to { transform: translateX(calc(var(--d) * -100vw)); }
+	}
+
+	@keyframes sw-push-in {
+		from { transform: translateX(calc(var(--d) * 100vw)); }
+	}
+
+	@keyframes sw-grow {
+		from { width: 0; }
+	}
+
+	/* scene: the grid's own mask would move with it and jump at each loop; the fade layer covers it */
+	:root:not([data-motion='off']) [data-slot~='grid'] {
+		mask-image: none;
+		will-change: transform;
+		animation: sw-grid 1.4s linear infinite;
+	}
+
+	:root:not([data-motion='off']) [data-band] {
+		transform-box: fill-box;
+		transform-origin: top;
+		animation: sw-bands 2.8s linear infinite;
+	}
+
+	/* heading: the page name lights up like a neon tube once, the section headings stutter */
+	:root:not([data-motion='off']) h1 {
+		animation: sw-ignite 0.9s step-end backwards;
+	}
+
+	:root:not([data-motion='off']) h2 {
+		animation: sw-flicker 7s step-end infinite;
+	}
+
+	/* list-enter and figure-ignite: rows slide in one after the other, their figures ignite after
+	   them; past the ninth they come together. */
+	:root:not([data-motion='off']) [data-slot~='list-enter'] {
+		animation: sw-row var(--dur-enter) var(--ease-out) backwards;
+		animation-delay: calc(min(var(--i, 0), 9) * var(--stagger) + 0.15s);
+	}
+
+	:root:not([data-motion='off']) [data-slot~='figure'] {
+		animation: sw-ignite var(--dur-ignite) step-end backwards;
+		animation-delay: calc(min(var(--i, 0), 9) * var(--stagger) + 0.5s);
+	}
+
+	/* winner: its rank breathes, a light sweeps across its row (clipped sideways only, so a
+	   tooltip hanging under the row still shows) */
+	:root:not([data-motion='off']) [data-slot~='winner'] [data-slot~='rank'] {
+		animation: sw-pulse 1.6s ease-in-out infinite alternate;
+	}
+
+	:root:not([data-motion='off']) [data-slot~='winner'] {
+		position: relative;
+		overflow-x: clip;
+	}
+
+	:root:not([data-motion='off']) [data-slot~='winner']::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		transform: translateX(-100%);
+		background: linear-gradient(100deg, transparent 30%, rgba(255, 210, 110, 0.22) 50%, transparent 70%);
+		animation: sw-sweep 6s ease-in-out 1.4s infinite;
+	}
+
+	/* hover and press: the glow fades in, a tile sinks, a row nudges */
+	:root:not([data-motion='off']) [data-slot~='tile'],
+	:root:not([data-motion='off']) [data-slot~='tab'],
+	:root:not([data-motion='off']) [data-slot~='row'] {
+		transition:
+			box-shadow 250ms var(--ease-out),
+			background-color 250ms var(--ease-out),
+			border-color 250ms var(--ease-out),
+			color 250ms var(--ease-out),
+			transform var(--dur-press) var(--ease-out);
+	}
+
+	:root:not([data-motion='off']) [data-slot~='tile']:active {
+		transform: scale(0.93);
+	}
+
+	:root:not([data-motion='off']) [data-slot~='row']:active {
+		transform: translateX(5px);
+	}
+
+	/* a badge's progress bar grows as its sheet opens */
+	:root:not([data-motion='off']) [data-slot~='grow'] {
+		animation: sw-grow 0.4s ease-out;
+	}
+
+	/* page-change, another section: the old screen switches off like a tube, the new one opens */
+	:root:not([data-motion='off'])[data-nav='section']::view-transition-old(root) {
+		animation: sw-crt-off 0.22s var(--ease-switch-off) both;
+	}
+
+	:root:not([data-motion='off'])[data-nav='section']::view-transition-new(root) {
+		animation: sw-crt-on 0.4s var(--ease-out) 0.18s both;
+	}
+
+	/* page-change, inside a section: the title and the content are pushed sideways in the
+	   direction moved; the header, rail, tabs and scene stay still. */
+	:root:not([data-motion='off'])[data-nav='inner'] {
+		--d: 1;
+	}
+
+	:root:not([data-motion='off'])[data-nav='inner'][data-dir='back'] {
+		--d: -1;
+	}
+
+	:root:not([data-motion='off'])[data-nav='inner'] h1,
+	:root:not([data-motion='off'])[data-nav='inner'] [data-slot~='push'] {
+		view-transition-name: match-element;
+		view-transition-class: push;
+	}
+
+	:root:not([data-motion='off'])[data-nav='inner']::view-transition-old(root),
+	:root:not([data-motion='off'])[data-nav='inner']::view-transition-new(root) {
+		animation: none;
+	}
+
+	:root:not([data-motion='off'])[data-nav='inner']::view-transition-group(*.push) {
+		animation-duration: 0.32s;
+		animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+	}
+
+	:root:not([data-motion='off'])[data-nav='inner']::view-transition-old(*.push) {
+		animation: sw-push-out 0.32s cubic-bezier(0.65, 0, 0.35, 1) both;
+	}
+
+	:root:not([data-motion='off'])[data-nav='inner']::view-transition-new(*.push) {
+		animation: sw-push-in 0.32s cubic-bezier(0.65, 0, 0.35, 1) both;
+	}
+
+	/* scroll-enter: schedule games slide in as they scroll into view; without support they are there */
+	@supports (animation-timeline: view()) {
+		:root:not([data-motion='off']) [data-slot~='scroll-enter'] {
+			animation: sw-row linear both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 90%;
+		}
+	}
+}

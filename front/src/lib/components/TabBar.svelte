@@ -31,13 +31,14 @@
 	<nav class="tabbar" aria-label={t('nav.sections')}>
 		{#each items as item}
 			{#if item.external}
-				<a href={item.url} target="_blank" rel="noopener">
+				<a href={item.url} target="_blank" rel="noopener" data-slot="tab">
 					<span class="icon" aria-hidden="true"></span>
 					<span class="name">{item.name}</span>
 				</a>
 			{:else}
 				<a
 					href={item.url}
+					data-slot="tab"
 					aria-current={[item.url, item.also].some((u) => u && pathname.startsWith(u))
 						? 'page'
 						: undefined}

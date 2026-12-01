@@ -18,10 +18,10 @@
 <h2 class="visually-hidden">{t('discipline.tab.allTime')}</h2>
 
 {#if players.length === 0}
-	<p class="empty">{t('discipline.allTime.empty')}</p>
+	<p class="empty" data-slot="push">{t('discipline.allTime.empty')}</p>
 {:else}
-	<p class="years">{t('discipline.allTime.years', { n: years.length, years: listYears(years, locale) })}</p>
-	<ol class="list" role="list">
+	<p class="years" data-slot="push">{t('discipline.allTime.years', { n: years.length, years: listYears(years, locale) })}</p>
+	<ol class="list" role="list" data-slot="push">
 		{#each players as player}
 			<li>
 				<a
@@ -31,6 +31,7 @@
 					class:bronze={player.position === 3}
 					href="/players/{player.id}"
 					data-testid="all-time-row"
+					data-slot="row"
 				>
 					<MedalRank rank={player.position} />
 					<span class="name">{fullName(player)}</span>

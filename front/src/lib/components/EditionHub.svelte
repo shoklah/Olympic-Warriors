@@ -109,6 +109,7 @@
 		{#each editions as other}
 			<a
 				href="/{other.year}"
+				data-slot="tile"
 				class:current={other.year === edition.year}
 				aria-current={other.year === edition.year ? 'page' : undefined}
 			>
