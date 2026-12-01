@@ -269,6 +269,15 @@ describe('component style blocks', () => {
 		.map((path) => [path, readFileSync(`src/${path}`, 'utf8').match(/<style>([\s\S]*?)<\/style>/)?.[1]])
 		.filter(([, css]) => css);
 
+	// The announce page's downloads are locked by `aria-disabled` while one runs (focus stays on
+	// them): a hover rule of theirs skips that state as well as `:disabled`.
+	it('lights no busy download of the announce page on hover', () => {
+		const [, css] = files.find(([path]) => path === 'routes/[year=year]/announce/+page.svelte');
+		const hovers = (css.match(/[^{}]*:hover[^{}]*\{/g) ?? []).filter((s) => /\.(submit|pill)/.test(s));
+		expect(hovers.length).toBeGreaterThan(0);
+		expect(hovers.filter((s) => !s.includes(":not([aria-disabled='true'])"))).toEqual([]);
+	});
+
 	it.each(files)('%s declares each top-level selector once', (_path, css) => {
 		const selectors = topLevelSelectors(css);
 		expect(selectors.filter((s, i) => selectors.indexOf(s) !== i)).toEqual([]);

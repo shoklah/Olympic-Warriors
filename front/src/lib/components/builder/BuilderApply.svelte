@@ -143,28 +143,25 @@
 	.notice {
 		color: var(--text);
 	}
-	/* The warning and its tick: an inset block with a --todo rule, like the requests' kinds. */
-	.notice.warning {
+	/* The warning and its tick, the errors and the confirmation: parts of the panel marked by a
+	   coloured rule on their leading edge, like the requests' kinds, never boxes inside it. */
+	.notice.warning,
+	.error,
+	.saved {
 		justify-self: stretch;
-		padding: 0.75rem 1rem;
-		background: var(--bg-sunken);
+		padding: 0.25rem 0 0.25rem 0.75rem;
 		border-left: 3px solid var(--todo);
 	}
 	.notice.warning p {
 		margin: 0;
 	}
-	.error,
-	.saved {
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius);
-	}
 	.error {
 		color: var(--loss);
-		border: 1px solid var(--loss);
+		border-left-color: var(--loss);
 	}
 	.saved {
 		color: var(--win);
-		border: 1px solid var(--win);
+		border-left-color: var(--win);
 	}
 	/* The filled amber control, in DESIGN.md's label type, dimmed on hover. */
 	.submit {

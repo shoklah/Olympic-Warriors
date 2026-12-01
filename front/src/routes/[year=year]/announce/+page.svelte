@@ -318,10 +318,10 @@
 		background: var(--primary);
 		color: var(--on-primary);
 	}
-	.submit:hover:not(:disabled) {
+	.submit:hover:not(:disabled):not([aria-disabled='true']) {
 		opacity: 0.8;
 	}
-	:is(.pill, .pill-link):hover:not(:disabled) {
+	:is(.pill, .pill-link):hover:not(:disabled):not([aria-disabled='true']) {
 		color: var(--primary);
 		border-color: var(--primary);
 		text-decoration: none;
