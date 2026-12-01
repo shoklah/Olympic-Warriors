@@ -42,7 +42,7 @@ describe('fontsReady', () => {
 		await fontsReady();
 
 		expect(load.mock.calls.map(([f]) => f)).toEqual(
-			expect.arrayContaining([expect.stringContaining('Bebas Neue'), expect.stringContaining('Inter')])
+			expect.arrayContaining([expect.stringContaining('Orbitron'), expect.stringContaining('Jost')])
 		);
 		vi.stubGlobal('document', {});
 		await expect(fontsReady()).resolves.toBeUndefined();

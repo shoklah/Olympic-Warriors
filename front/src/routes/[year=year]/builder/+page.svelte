@@ -295,7 +295,7 @@
 
 <svelte:window on:keydown={onKeydown} />
 
-<div class="page">
+<div class="page" data-no-ambient>
 	<Breadcrumb items={[{ label: String(year), href: `/${year}` }, { label: t('builder.title') }]} />
 	<h1>{t('builder.title')}</h1>
 
@@ -426,24 +426,23 @@
 		margin: 0.2rem 0 1rem;
 		overflow-wrap: anywhere;
 	}
+	/* The step's section heading in the theme's neon face (h2), still in a working area. */
 	h2 {
-		font-size: 1rem;
-		font-family: var(--font-body);
-		text-transform: none;
-		letter-spacing: 0;
-		margin: 0 0 0.75rem;
+		margin: 1.5rem 0 0.75rem;
 	}
+	/* Notices and errors are panels over the scene. */
 	.notice {
 		margin: 1rem 0;
 		padding: 0.75rem 1rem;
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
-		background: var(--bg-raised);
+		background: var(--panel);
 	}
 	.error {
 		margin: 0 0 1rem;
 		padding: 0.5rem 0.75rem;
 		border-radius: var(--radius);
+		background: var(--panel);
 		color: var(--loss);
 		border: 1px solid var(--loss);
 		display: flex;
@@ -464,32 +463,48 @@
 	.save-status :global(.hint) {
 		margin: 0;
 	}
+	/* Over the scene, outside any panel: the scene's dark halo keeps it readable. */
 	.hint {
 		margin: 0 0 1rem;
 		color: var(--muted);
 		font-size: 0.875rem;
 		line-height: 1.25rem;
 		min-height: 1.25rem;
+		text-shadow: var(--shadow-on-scene);
 	}
-	.pill {
-		padding: 0.375rem 1rem;
-		border-radius: 999px;
-		border: 1px solid var(--accent);
-		background: transparent;
-		color: var(--accent);
-		font: inherit;
-		font-weight: 600;
+	/* Controls in DESIGN.md's label type: the outlined pill (on a panel's fill, over the scene)
+	   turns amber on hover, the filled amber button dims. */
+	.pill,
+	.submit {
+		min-height: 44px;
+		padding: 0 1.25rem;
+		border-radius: var(--radius-pill);
+		border: 1px solid var(--line-strong);
+		background: var(--panel);
+		color: var(--text);
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 0.8rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
 		cursor: pointer;
+	}
+	.pill:hover {
+		color: var(--primary);
+		border-color: var(--primary);
 	}
 	.submit {
-		padding: 0.375rem 1rem;
-		border-radius: 999px;
-		border: 1px solid var(--accent);
-		background: var(--accent);
-		color: var(--bg);
-		font: inherit;
-		font-weight: 600;
-		cursor: pointer;
+		border-color: var(--primary);
+		background: var(--primary);
+		color: var(--on-primary);
+	}
+	.submit:hover {
+		opacity: 0.8;
+	}
+	.pill:focus-visible,
+	.submit:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 	.nav-buttons {
 		display: flex;

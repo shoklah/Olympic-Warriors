@@ -99,6 +99,7 @@
 							style:--share={view.share}
 							data-metal={view.fill}
 							data-testid="badge-progress-fill"
+							data-slot="grow"
 						></span>
 						{#each view.ticks as mark}
 							<span
@@ -222,8 +223,10 @@
 		right: 0;
 		bottom: 0;
 		z-index: 31;
-		background: var(--bg-raised);
-		border: 1px solid var(--line);
+		/* A panel over the page's own text: layered on the page colour, so nothing shows through. */
+		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
+		border: 1px solid var(--line-strong);
+		box-shadow: var(--glow-panel);
 		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 		padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
 		max-height: 90vh;
@@ -238,8 +241,10 @@
 		margin-bottom: 0.6rem;
 	}
 
+	/* The neon face at its 1.8rem floor: a badge name is longer than a page's section. */
 	h2 {
 		margin: 0 0 0.2rem;
+		font-size: 1.8rem;
 		text-align: center;
 	}
 
@@ -276,12 +281,9 @@
 		--tint: var(--bronze);
 	}
 
-	.accent {
-		--tint: var(--accent);
-	}
-
-	.muted {
-		--tint: var(--muted);
+	/* DESIGN.md's chart colours: series A amber below a medal threshold. */
+	.primary {
+		--tint: var(--primary);
 	}
 
 	/* The ticks, taller than the track and ringed, overhang it: its margins keep them clear
@@ -291,11 +293,12 @@
 		position: relative;
 		height: 0.375rem;
 		margin: 0.25rem calc(0.3125rem + 2px) 0.6rem;
+		border: 1px solid var(--line);
 		border-radius: var(--radius);
-		background: var(--line);
+		background: var(--bg-sunken);
 	}
 
-	/* Grows from 0 as the sheet opens (the global prefers-reduced-motion block stills it). */
+	/* Grows from 0 as the sheet opens: the theme's grow slot, behind the motion gate. */
 	.fill {
 		position: absolute;
 		top: 0;
@@ -304,13 +307,6 @@
 		width: calc(var(--share) * 100%);
 		border-radius: inherit;
 		background: var(--tint);
-		animation: grow 0.4s ease-out;
-	}
-
-	@keyframes grow {
-		from {
-			width: 0;
-		}
 	}
 
 	/* Ringed in the sheet's own surface, so a tick reads over the fill as over the track. */
@@ -321,8 +317,8 @@
 		width: 0.625rem;
 		height: 0.625rem;
 		border-radius: 50%;
-		background: var(--line);
-		box-shadow: 0 0 0 2px var(--bg-raised);
+		background: var(--line-strong);
+		box-shadow: 0 0 0 2px var(--bg);
 		transform: translate(-50%, -50%);
 	}
 
@@ -418,17 +414,24 @@
 		justify-content: center;
 	}
 
+	/* A control in the label type, filled amber and dimmed on hover. */
 	.actions button {
 		min-height: 44px;
-		padding: 0 1.2rem;
-		border-radius: var(--radius);
+		padding: 0 1.25rem;
+		border-radius: var(--radius-pill);
 		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.1em;
-		background: var(--accent);
-		color: var(--bg);
-		border: 1px solid var(--accent);
+		font-weight: 500;
+		font-size: 0.8rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		background: var(--primary);
+		color: var(--on-primary);
+		border: 1px solid var(--primary);
 		cursor: pointer;
+	}
+
+	.actions button:hover {
+		opacity: 0.8;
 	}
 
 	.actions button:focus-visible {

@@ -72,6 +72,7 @@
 				<li class="item">
 					<button
 						type="button"
+						data-slot="tile"
 						aria-label={slotLabel(slots.get(badge.code), t)}
 						aria-describedby="showcase-rule-{badge.code}"
 						on:click={(event) => openSheet(badge.code, event)}
@@ -164,7 +165,8 @@
 		width: max-content;
 		max-width: 16rem;
 		padding: 8px 10px;
-		background: var(--bg-raised);
+		/* A panel over the page's own text: layered on the page colour, so nothing shows through. */
+		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
 		text-align: center;
@@ -172,13 +174,15 @@
 		display: none;
 	}
 
+	/* The name in DESIGN.md's label type. */
 	.tooltip::before {
 		content: attr(data-name);
 		display: block;
 		margin-bottom: 2px;
+		font-family: var(--font-display);
 		font-size: 0.75rem;
-		font-weight: 600;
-		letter-spacing: 0.08em;
+		font-weight: 500;
+		letter-spacing: 0.12em;
 		text-transform: uppercase;
 		color: var(--muted);
 	}
@@ -240,11 +244,11 @@
 		color: inherit;
 		font: inherit;
 		cursor: pointer;
-		transition: transform 0.2s ease;
 	}
 
+	/* The theme's tile slot fades the hover in and sinks a pressed medallion. */
 	.interactive button:hover {
-		transform: translateY(-2px);
+		background: var(--row-hover);
 	}
 
 	.interactive button:focus-visible {

@@ -25,11 +25,16 @@
 		width: 2.25rem;
 		height: 2.25rem;
 		padding: 0;
-		border-radius: 999px;
-		border: 1px solid var(--accent);
+		border-radius: var(--radius-pill);
+		border: 1px solid var(--line-strong);
 		background: transparent;
-		color: var(--accent);
+		color: var(--text);
 		cursor: pointer;
+	}
+	/* Outlined: amber under the pointer. */
+	button:hover:not(:disabled) {
+		color: var(--primary);
+		border-color: var(--primary);
 	}
 	button:disabled {
 		opacity: 0.4;

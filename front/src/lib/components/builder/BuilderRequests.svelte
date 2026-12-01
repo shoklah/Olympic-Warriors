@@ -93,7 +93,7 @@
 
 <p class="hint">{t('builder.requests.intro')}</p>
 {#if rows.length === 0}
-	<p>{t('builder.requests.none')}</p>
+	<p class="hint">{t('builder.requests.none')}</p>
 {/if}
 {#if cards.length > 0}
 	<div class="toolbar" bind:this={toolbarEl}>
@@ -201,21 +201,29 @@
 {/if}
 
 <style>
+	/* Over the scene, outside any panel: the scene's dark halo keeps it readable. */
 	.hint {
 		color: var(--muted);
 		font-size: 0.875rem;
 		margin: 0 0 1rem;
+		text-shadow: var(--shadow-on-scene);
+	}
+	/* The toolbar, the tally and each player's card are panels over the scene (DESIGN.md). */
+	.toolbar,
+	.tally,
+	.card {
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
 	}
 	.toolbar {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.75rem 1.25rem;
-		margin-bottom: 0.5rem;
+		margin-bottom: 0.75rem;
 		padding: 0.75rem 1rem;
-		background: var(--bg-raised);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
 	}
 	.sep {
 		align-self: stretch;
@@ -235,9 +243,6 @@
 		gap: 0.5rem 0.75rem;
 		margin: 0 0 1rem;
 		padding: 0.5rem 1rem;
-		background: var(--bg-raised);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
 		font-size: 0.875rem;
 	}
 	.tally-total {
@@ -263,15 +268,28 @@
 	.tag.zero {
 		font-weight: 400;
 	}
+	/* The filled amber control, in DESIGN.md's label type, dimmed on hover. */
 	.submit {
-		padding: 0.5rem 1.125rem;
-		border-radius: 999px;
-		border: 1px solid var(--accent);
-		background: var(--accent);
-		color: var(--bg);
-		font: inherit;
-		font-weight: 600;
+		min-height: 2.25rem;
+		padding: 0.375rem 1.125rem;
+		border-radius: var(--radius-pill);
+		border: 1px solid var(--primary);
+		background: var(--primary);
+		color: var(--on-primary);
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 0.75rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
 		cursor: pointer;
+	}
+	.submit:hover {
+		opacity: 0.8;
+	}
+	.submit:focus-visible,
+	.chip:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 	.grid {
 		display: grid;
@@ -287,20 +305,23 @@
 		align-content: start;
 		gap: 1rem;
 		padding: 0.75rem 1rem;
-		background: var(--bg-raised);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
 	}
+	/* A name, not a heading's type: Jost in its own case (DESIGN.md's typography). */
 	.who {
 		margin: 0;
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: 1.125rem;
+		letter-spacing: 0;
+		text-transform: none;
+		color: var(--ink);
 	}
-	/* Each kind is an inset block with a coloured rule, so « avec » and « à éviter » never read as one list. */
+	/* Each kind is an inset block with a coloured rule, so « avec » and « à éviter » never read as one
+	   list; no fill of its own, so the card stays one level of panel. */
 	.kind {
 		display: grid;
 		gap: 0.5rem;
 		padding: 0.625rem 0.75rem;
-		background: var(--bg-sunken);
 		border-left: 3px solid var(--muted);
 		border-radius: 0;
 	}
@@ -310,13 +331,9 @@
 	.kind.avoid {
 		border-left-color: var(--loss);
 	}
+	/* The theme's label type (.label), in the kind's colour. */
 	.label {
 		margin: 0;
-		font-size: 0.75rem;
-		font-weight: 600;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--muted);
 	}
 	.label.with {
 		color: var(--win);
@@ -404,7 +421,7 @@
 		border-radius: var(--radius);
 	}
 	.ignore:hover {
-		color: var(--ink);
+		color: var(--primary);
 	}
 	.ignore:focus-visible {
 		outline: 2px solid var(--accent);
@@ -420,15 +437,16 @@
 		gap: 0.5rem;
 		align-items: center;
 	}
-	/* A suggestion is dashed: a question. A clear one is solid in the accent, and a confirmed one
-	   solid and tinted in the accent too (with its check): never in the win colour, which
-	   means « veut être avec » here and would contradict the « à éviter » block. */
+	/* A suggestion is a dashed --line-strong pill: a question. A clear one is solid, and a
+	   confirmed one is active, so amber (--primary) and tinted, with its check: never in the win
+	   colour, which means « veut être avec » here and would contradict the « à éviter » block.
+	   The name inside stays Jost in its own case. */
 	.chip {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.375rem;
 		padding: 0.375rem 0.875rem;
-		border-radius: 999px;
+		border-radius: var(--radius-pill);
 		border: 1.5px dashed var(--line-strong);
 		background: transparent;
 		color: var(--ink);
@@ -438,15 +456,17 @@
 	}
 	.chip.clear {
 		border-style: solid;
-		border-color: var(--accent);
-		color: var(--accent);
+	}
+	.chip:hover,
+	.chip[aria-pressed='true'] {
+		border-color: var(--primary);
+		color: var(--primary);
 	}
 	.chip[aria-pressed='true'] {
 		border-style: solid;
-		border-color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 16%, transparent);
-		color: var(--accent);
+		background: color-mix(in srgb, var(--primary) 14%, transparent);
 	}
+	/* A field on its panel: a --line-strong edge, amber once focused, inside the cream ring. */
 	select {
 		width: 100%;
 		max-width: 20rem;
@@ -456,6 +476,14 @@
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
 		font: inherit;
+	}
+	select:hover {
+		border-color: var(--primary);
+	}
+	select:focus-visible {
+		border-color: var(--primary);
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
 	}
 	/* Cards side by side share their row's height (the grid stretches them); rows are never
 	   forced to the tallest card of the whole list, which left most cards mostly blank. */

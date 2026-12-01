@@ -12,8 +12,8 @@ const json = (status, body) =>
 
 const me = { id: 34, first_name: 'Xavier', username: 'xavierbaby', email: 'x@mail.example', is_staff: false, is_person: true };
 
-const cookiesWith = (token = 't') => ({
-	get: (name) => (name === 'token' ? token : undefined),
+const cookiesWith = (token = 't', motion = undefined) => ({
+	get: (name) => (name === 'token' ? token : name === 'motion' ? motion : undefined),
 	set: vi.fn(),
 	delete: vi.fn()
 });
@@ -45,8 +45,16 @@ describe('account load', () => {
 		expect(fetch.mock.calls[0][1].headers).toEqual({ authorization: 'Token t' });
 		expect(fetch.mock.calls[1][0]).toBe('http://api/profile/34/');
 		expect(data).toEqual({
-			account: { id: 34, username: 'xavierbaby', email: 'x@mail.example', is_staff: false, is_person: true },
-			profile
+			account: {
+				id: 34,
+				username: 'xavierbaby',
+				email: 'x@mail.example',
+				is_staff: false,
+				is_person: true,
+				can_register: true
+			},
+			profile,
+			motion: 'on'
 		});
 		expect(setHeaders).toHaveBeenCalledWith({ 'cache-control': 'private, no-store' });
 	});
@@ -76,12 +84,11 @@ describe('account load', () => {
 		expect(fetch.mock.calls.some(([url]) => url.includes('/profile/'))).toBe(false);
 	});
 
-	it('still sends someone who cannot register home', async () => {
-		const fetch = vi.fn(async () => json(200, { ...me, is_person: false, can_register: false }));
+	it('reads the motion setting from its cookie, on without one', async () => {
+		const fetch = vi.fn(async (url) => (url === 'http://api/me/' ? json(200, me) : json(200, profile)));
 
-		await expect(load({ fetch, cookies: cookiesWith(), setHeaders: vi.fn() })).rejects.toMatchObject({
-			status: 303, location: '/'
-		});
+		expect((await load({ fetch, cookies: cookiesWith('t', 'off'), setHeaders: vi.fn() })).motion).toBe('off');
+		expect((await load({ fetch, cookies: cookiesWith(), setHeaders: vi.fn() })).motion).toBe('on');
 	});
 
 	it('sends a dead token to /login too', async () => {
@@ -102,27 +109,63 @@ describe('account load', () => {
 			username: 'xavierbaby',
 			email: 'x@mail.example',
 			is_staff: true,
-			is_person: true
+			is_person: true,
+			can_register: true
 		});
 		expect(data.profile).toEqual(profile);
 	});
 
-	it('sends an organiser who never played home with a 303: they have nothing to edit here', async () => {
-		const fetch = vi.fn(async () => json(200, { ...me, is_staff: true, is_person: false }));
-		await expect(load({ fetch, cookies: cookiesWith(), setHeaders: vi.fn() })).rejects.toMatchObject({
-			status: 303,
-			location: '/'
-		});
+	it('serves an organiser who never played, for the motion setting alone, with no profile call', async () => {
+		const fetch = vi.fn(async () =>
+			json(200, { ...me, is_staff: true, is_person: false, can_register: false })
+		);
+
+		const data = await load({ fetch, cookies: cookiesWith(), setHeaders: vi.fn() });
+
+		expect(data.profile).toBeNull();
+		expect(data.account).toMatchObject({ is_staff: true, is_person: false, can_register: false });
+		expect(data.motion).toBe('on');
 		expect(fetch).toHaveBeenCalledTimes(1);
+		expect(fetch.mock.calls.some(([url]) => url.includes('/profile/'))).toBe(false);
 	});
 
-	it('sends someone who is not a person home with a 303 too', async () => {
+	it('serves someone who can neither play nor register the same way', async () => {
 		const fetch = vi.fn(async () => json(200, { ...me, is_person: false }));
-		await expect(load({ fetch, cookies: cookiesWith(), setHeaders: vi.fn() })).rejects.toMatchObject({
-			status: 303,
-			location: '/'
-		});
+
+		const data = await load({ fetch, cookies: cookiesWith(), setHeaders: vi.fn() });
+
+		expect(data.profile).toBeNull();
+		expect(data.account.can_register).toBe(false);
 		expect(fetch).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe('motion action', () => {
+	const run = async (fields) => {
+		const cookies = cookiesWith();
+		const result = actions.motion({ request: post('motion', fields), cookies });
+		return { cookies, result };
+	};
+
+	it('stores motion=off for a year when the switch is off', async () => {
+		const { cookies, result } = await run({});
+
+		await expect(result).rejects.toMatchObject({ status: 303, location: '/account?saved=motion#motion' });
+		expect(cookies.set).toHaveBeenCalledWith('motion', 'off', {
+			path: '/',
+			maxAge: 60 * 60 * 24 * 365,
+			sameSite: 'lax',
+			httpOnly: false
+		});
+		expect(cookies.delete).not.toHaveBeenCalled();
+	});
+
+	it('deletes the cookie when the switch is on', async () => {
+		const { cookies, result } = await run({ motion: 'on' });
+
+		await expect(result).rejects.toMatchObject({ status: 303, location: '/account?saved=motion#motion' });
+		expect(cookies.delete).toHaveBeenCalledWith('motion', { path: '/' });
+		expect(cookies.set).not.toHaveBeenCalled();
 	});
 });
 
@@ -333,7 +376,7 @@ describe('deactivate action', () => {
 
 describe('owner actions', () => {
 	it('are the shared photo, removePhoto and showcase actions', () => {
-		expect(Object.keys(actions).sort()).toEqual(['deactivate', 'email', 'password', 'photo', 'removePhoto', 'showcase']);
+		expect(Object.keys(actions).sort()).toEqual(['deactivate', 'email', 'motion', 'password', 'photo', 'removePhoto', 'showcase']);
 	});
 
 	it("skip the page id check: /me/ answering is enough", async () => {

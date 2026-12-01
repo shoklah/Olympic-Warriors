@@ -20,55 +20,57 @@
 	<h1>{t('ranking.title')}</h1>
 
 	{#if data.editable && teams.length === 0}
-		<a class="builder-link quiet-link" href="/{year}/builder">{t('builder.link')}</a>
+		<a class="builder-link" href="/{year}/builder" data-slot="push">{t('builder.link')}</a>
 	{/if}
 	{#if data.editable && teams.length > 0}
-		<a class="builder-link quiet-link" href="/{year}/announce">{t('announce.link')}</a>
+		<a class="builder-link" href="/{year}/announce" data-slot="push">{t('announce.link')}</a>
 	{/if}
 
-	<div class="rail">
+	<div class="rail" data-rail>
 		<DisciplineRail {year} {disciplines} />
 	</div>
 
 	{#if teams.length === 0}
-		<p class="empty">{t('ranking.empty')}</p>
-	{/if}
-
-	<!-- The only list of teams: the podium and the rosters in one card each. -->
-	<div class="list">
-		{#each teams as team}
-			<a
-				class="team-card"
-				class:gold={team.ranking === 1}
-				class:silver={team.ranking === 2}
-				class:bronze={team.ranking === 3}
-				data-testid="team-card"
-				href="/{year}/teams/{team.id}"
-			>
-				<MedalRank rank={team.ranking} />
-				<span class="text">
-					<span class="name">{team.name}</span>
-					<!-- One span per player so each name stays a single text node, with real
-					     separator spans so copied text keeps the dots. -->
-					<!-- A separator leads its name and sits in the list's negative left margin,
-					     which the roster clips: one that would start a line is never seen, and none
-					     ends a line. -->
-					<span class="roster">
-						<span class="members">
-							{#each team.players as player, i}<span class="member"
-									>{#if i > 0}<span class="sep" aria-hidden="true">{' · '}</span>{/if}<span
-										>{fullName(player)}</span
-									></span
-								>{/each}
+		<p class="empty" data-slot="push">{t('ranking.empty')}</p>
+	{:else}
+		<!-- The only list of teams: the podium and the rosters in one card each. -->
+		<div class="list" data-slot="push">
+			{#each teams as team, i}
+				<a
+					class="team-card"
+					class:gold={team.ranking === 1}
+					class:silver={team.ranking === 2}
+					class:bronze={team.ranking === 3}
+					data-testid="team-card"
+					data-slot="list-enter row{team.ranking === 1 ? ' winner' : ''}"
+					style="--i: {i}"
+					href="/{year}/teams/{team.id}"
+				>
+					<MedalRank rank={team.ranking} />
+					<span class="text">
+						<span class="name">{team.name}</span>
+						<!-- One span per player so each name stays a single text node, with real
+						     separator spans so copied text keeps the dots. -->
+						<!-- A separator leads its name and sits in the list's negative left margin,
+						     which the roster clips: one that would start a line is never seen, and none
+						     ends a line. -->
+						<span class="roster">
+							<span class="members">
+								{#each team.players as player, i}<span class="member"
+										>{#if i > 0}<span class="sep" aria-hidden="true">{' · '}</span>{/if}<span
+											>{fullName(player)}</span
+										></span
+									>{/each}
+							</span>
 						</span>
 					</span>
-				</span>
-				{#if team.total_points !== null}
-					<span class="num pts">{team.total_points} {t('team.pts')}</span>
-				{/if}
-			</a>
-		{/each}
-	</div>
+					{#if team.total_points !== null}
+						<span class="num pts" class:zero={team.total_points === 0} data-slot="figure">{team.total_points} {t('team.pts')}</span>
+					{/if}
+				</a>
+			{/each}
+		</div>
+	{/if}
 </div>
 
 <style>
@@ -76,48 +78,74 @@
 		margin: 0 0 0.8rem;
 	}
 
+	/* An organiser's way on, a pill in the controls' label type like the header's login. */
 	.builder-link {
-		display: inline-block;
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
 		margin: 0 0 0.8rem;
-		padding: 0.5rem 1.25rem;
-		border: 1px solid var(--accent);
-		border-radius: 999px;
-		color: var(--accent);
-		font-weight: 600;
+		padding: 0 1.25rem;
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius-pill);
+		color: var(--muted);
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 0.8rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		text-decoration: none;
+	}
+
+	.builder-link:hover {
+		color: var(--primary);
+		border-color: var(--primary);
+		text-decoration: none;
+	}
+
+	.builder-link:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 
 	.rail {
 		margin-bottom: 14px;
 	}
 
+	/* DESIGN.md's panel: near-opaque over the grid, so the rows read like flat text. */
+	.list,
+	.empty {
+		margin: 0 0 2rem;
+		padding: 6px 18px;
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
+	}
+
 	.list {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
-		margin-bottom: 2rem;
 	}
 
+	/* Rows inside the panel are split by hairlines, never boxed; the medal is the rank's colour. */
 	.team-card {
 		display: grid;
-		grid-template-columns: 44px minmax(0, 1fr) auto;
+		grid-template-columns: 52px minmax(0, 1fr) auto;
 		align-items: center;
-		gap: 12px;
-		--medal-size: 1.9rem;
-		padding: 10px 12px;
-		background: var(--bg-raised);
-		border: 1px solid var(--line);
-		border-left: 4px solid var(--line-strong);
-		border-radius: var(--radius);
+		gap: 14px;
+		padding: 14px 0;
+		border-bottom: 1px solid var(--line);
 		color: var(--text);
 		text-decoration: none;
-		transition:
-			transform 0.2s ease,
-			background 0.2s ease;
+	}
+
+	.team-card:last-child {
+		border-bottom: 0;
 	}
 
 	.team-card:hover {
-		background: var(--line);
-		transform: translateY(-2px);
+		background: var(--row-hover);
 		text-decoration: none;
 	}
 
@@ -126,25 +154,15 @@
 		outline-offset: -2px;
 	}
 
-	.team-card.gold {
-		border-left-color: var(--gold);
-	}
-
-	.team-card.silver {
-		border-left-color: var(--silver);
-	}
-
-	.team-card.bronze {
-		border-left-color: var(--bronze);
-	}
-
 	.text {
 		min-width: 0;
 	}
 
 	.name {
 		display: block;
-		font-weight: 600;
+		font-weight: 500;
+		font-size: 1.15rem;
+		color: var(--ink);
 		overflow-wrap: anywhere;
 	}
 
@@ -175,13 +193,49 @@
 	}
 
 	.empty {
-		margin: 0 0 2rem;
+		padding: 14px 18px;
 		color: var(--muted);
 	}
 
 	.pts {
-		font-size: 1.6rem;
+		font-size: 1.2rem;
 		line-height: 1;
-		letter-spacing: 0.06em;
+		text-align: right;
+		white-space: nowrap;
+		color: var(--ink);
+	}
+
+	/* The winner's value is gold and glows; a zero is muted and never does. */
+	.team-card.gold .pts {
+		color: var(--gold);
+		text-shadow: var(--glow-value);
+	}
+
+	.team-card .pts.zero {
+		color: var(--muted);
+		text-shadow: none;
+	}
+
+	@media (max-width: 599.98px) {
+		.list {
+			padding: 4px 12px;
+		}
+
+		.empty {
+			padding: 14px 12px;
+		}
+
+		.team-card {
+			grid-template-columns: 34px minmax(0, 1fr) auto;
+			gap: 10px;
+		}
+
+		.name {
+			font-size: 1rem;
+		}
+
+		.pts {
+			font-size: 0.95rem;
+		}
 	}
 </style>

@@ -76,15 +76,19 @@
 </li>
 
 <style>
+	/* A row of its team's panel (or the tray's): no box of its own, a --line hairline above it. */
 	.card {
 		display: grid;
+		/* The row never outgrows its column: the move menu shrinks first. */
+		grid-template-columns: minmax(0, 1fr);
 		gap: 0.375rem;
-		padding: 0.625rem 0.75rem;
+		padding: 0.625rem 0.5rem;
 		list-style: none;
-		background: var(--bg-raised);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
+		border-top: 1px solid var(--line);
 		cursor: grab;
+	}
+	.card:hover {
+		background: var(--row-hover);
 	}
 	.card:active {
 		cursor: grabbing;
@@ -92,8 +96,9 @@
 	.card.dragging {
 		opacity: 0.45;
 	}
+	/* A lock is an active state: an amber rule on the row's leading edge. */
 	.card.locked {
-		border-color: var(--accent);
+		box-shadow: inset 2px 0 0 var(--primary);
 	}
 	.top {
 		display: flex;
@@ -125,6 +130,7 @@
 		gap: 0.5rem;
 		align-items: center;
 	}
+	/* A field on its panel: a --line-strong edge, amber once focused, inside the cream ring. */
 	select {
 		flex: 1;
 		min-width: 0;
@@ -135,21 +141,32 @@
 		border-radius: var(--radius);
 		font: inherit;
 	}
+	select:focus-visible {
+		border-color: var(--primary);
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
+	}
+	/* Outlined: amber under the pointer and while pressed (the lock). */
 	.icon-button {
 		display: inline-grid;
 		place-items: center;
 		width: 2.25rem;
 		height: 2.25rem;
 		padding: 0;
-		border-radius: 999px;
+		border-radius: var(--radius-pill);
 		border: 1px solid var(--line-strong);
 		background: transparent;
 		color: var(--muted);
 		cursor: pointer;
 	}
+	.icon-button:hover,
 	.icon-button[aria-pressed='true'] {
-		color: var(--accent);
-		border-color: var(--accent);
+		color: var(--primary);
+		border-color: var(--primary);
+	}
+	.icon-button:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 	.icon-button svg {
 		width: 1.125rem;
@@ -201,13 +218,13 @@
 		select:focus {
 			position: absolute;
 			top: 0.5rem;
-			left: 0.75rem;
-			right: 3rem;
+			left: 0.5rem;
+			right: 2.75rem;
 			width: auto;
 			z-index: 1;
 		}
 		.card.placed select:focus {
-			right: 5.125rem;
+			right: 4.875rem;
 		}
 		select:not(:focus) {
 			position: absolute;

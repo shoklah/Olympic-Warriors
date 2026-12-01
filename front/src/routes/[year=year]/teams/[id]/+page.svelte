@@ -27,25 +27,25 @@
 
 	<h1>{data.team.name}</h1>
 
-	<p class="standing" data-testid="standing">
+	<p class="standing" data-testid="standing" data-slot="push">
 		<MedalRank rank={data.team.ranking} ordinal />
 		<span class="label">{t('team.overall')}</span>
 		{#if data.team.total_points !== null}
-			<span class="num points">{data.team.total_points}</span>
+			<span class="num points" class:zero={data.team.total_points === 0}>{data.team.total_points}</span>
 			<span class="label">{t('team.pts')}</span>
 		{/if}
 	</p>
 
-	<div class="roster">
+	<div class="roster" data-slot="push">
 		{#each data.team.players as player}
-			<a class="chip" href="/players/{player.user}"
+			<a class="chip" href="/players/{player.user}" data-slot="row"
 				><Avatar photo={player.photo ?? null} name={player} size="1.5rem" /><span class="player">{fullName(player)}</span></a
 			>
 		{/each}
 	</div>
 
-	<h2>{t('team.results')}</h2>
-	<div class="tiles">
+	<h2 data-slot="push">{t('team.results')}</h2>
+	<div class="tiles" data-slot="push">
 		{#each data.results as row}
 			<div
 				class="tile"
@@ -56,7 +56,7 @@
 			>
 				<span class="discipline">
 					<img src={iconFor(row.disciplineName)} alt="" />
-					<span class="label name">{disciplineName(locale, row.disciplineName)}</span>
+					<span class="name">{disciplineName(locale, row.disciplineName)}</span>
 				</span>
 				<MedalRank rank={row.ranking} ordinal />
 				<!-- `.num` on the revealed value only: the status is words, not a number. -->
@@ -79,7 +79,7 @@
 	</div>
 
 	{#if data.games.length > 0}
-		<section class="games">
+		<section class="games" data-slot="push">
 			<h2>{t('team.games')}</h2>
 			{#each data.games as discipline}
 				<h3 class="label">{disciplineName(locale, discipline.disciplineName)}</h3>
@@ -126,8 +126,12 @@
 	.points {
 		font-size: 2.1rem;
 		line-height: 1;
-		letter-spacing: 0.04em;
 		color: var(--ink);
+	}
+
+	/* A zero is a value, muted. */
+	.points.zero {
+		color: var(--muted);
 	}
 
 	.roster {
@@ -136,7 +140,8 @@
 		gap: 8px;
 	}
 
-	/* The avatar tucked into the pill's rounded end, like the header's account pill. */
+	/* The avatar tucked into the pill's rounded end, like the header's account pill; the name
+	   stays Jost in its own case. */
 	.chip {
 		display: inline-flex;
 		align-items: center;
@@ -150,7 +155,6 @@
 		overflow-wrap: anywhere;
 		color: var(--text);
 		text-decoration: none;
-		transition: border-color 0.2s ease;
 	}
 
 	.player {
@@ -158,7 +162,8 @@
 	}
 
 	.chip:hover {
-		border-color: var(--accent);
+		color: var(--primary);
+		border-color: var(--primary);
 		text-decoration: none;
 	}
 
@@ -173,12 +178,14 @@
 		gap: 8px;
 	}
 
+	/* Each result on a near-opaque panel over the grid, its medal on the top edge. Not the
+	   clickable tile of the rail: no tile fill, no glow. */
 	.tile {
 		min-width: 0;
 		--medal-size: 1.9rem;
 		padding: 10px 12px;
-		background: var(--bg-raised);
-		border: 1px solid var(--line);
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
 		border-top: 3px solid var(--line-strong);
 		border-radius: var(--radius);
 	}
@@ -204,33 +211,41 @@
 
 	.discipline img {
 		flex: none;
-		height: 16px;
-		width: 16px;
-		filter: var(--icon-filter);
+		height: 20px;
+		width: 20px;
 	}
 
+	/* A name, so Jost (DESIGN.md): Orbitron cut « orientation » mid-word in a phone tile. */
 	.name {
 		min-width: 0;
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
+		font-weight: 500;
+		font-size: 0.9rem;
 	}
 
 	.value {
 		display: block;
 		margin-top: 2px;
 		font-size: 0.85rem;
-	}
-
-	/* The display face wants the tracking; the "not revealed" words do not. */
-	.value.num {
-		letter-spacing: 0.04em;
+		color: var(--ink);
 	}
 
 	.value.muted {
 		color: var(--muted);
 	}
 
+	/* The schedule's panel, as on a discipline page. */
 	.games {
-		margin-bottom: 2rem;
+		margin: 1.6rem 0 2rem;
+		padding: 18px 22px;
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
+	}
+
+	.games h2 {
+		margin: 0 0 0.6rem;
 	}
 
 	.games h3 {
@@ -240,6 +255,12 @@
 	@media (max-width: 580px) {
 		.tiles {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 599.98px) {
+		.games {
+			padding: 14px 12px;
 		}
 	}
 </style>

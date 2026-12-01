@@ -412,12 +412,24 @@
 <BadgeSheet slot={activeSlot} open={activeSlot !== null} {badgeStats} {progress} on:close={closeSheet} />
 
 <style>
+	/* DESIGN.md's panel under the count, the intro and each family: over a phone's sun bands
+	   and the grid, bare text and medallions are unreadable. */
+	.progress,
+	.picker-intro,
+	.family {
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
+	}
+
 	.progress {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.6rem;
 		margin-bottom: 1.4rem;
+		padding: 12px 18px;
 	}
 
 	.progress p {
@@ -426,22 +438,24 @@
 		min-width: 12rem;
 	}
 
+	/* DESIGN.md's chart colours: an amber fill on a sunken track with a hairline edge. */
 	.bar {
 		flex: 1 1 10rem;
 		height: 6px;
+		border: 1px solid var(--line);
 		border-radius: var(--radius-pill);
-		background: var(--line);
+		background: var(--bg-sunken);
 		overflow: hidden;
 	}
 
 	.fill {
 		height: 100%;
-		background: var(--accent);
+		background: var(--primary);
 	}
-
 
 	.family {
 		margin-bottom: 1.6rem;
+		padding: 12px 18px 14px;
 	}
 
 	.family h3 {
@@ -473,7 +487,7 @@
 	}
 
 	.slot:hover .name {
-		color: var(--accent);
+		color: var(--primary);
 	}
 
 	.slot:focus-visible {
@@ -499,10 +513,11 @@
 		display: none;
 	}
 
+	/* A panel over the page's own text: layered on the page colour, so nothing shows through. */
 	.tooltip-box {
 		display: block;
 		padding: 8px 10px;
-		background: var(--bg-raised);
+		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
 		text-align: center;
@@ -550,8 +565,8 @@
 		bottom: -2px;
 		padding: 1px 5px;
 		border-radius: var(--radius-pill);
-		background: var(--accent);
-		color: var(--bg);
+		background: var(--primary);
+		color: var(--on-primary);
 		font-size: 0.7rem;
 		line-height: 1.4;
 	}
@@ -582,25 +597,39 @@
 
 	/* --- Showcase selection. */
 
+	/* Controls in the label type: outlined on a line-strong edge and amber on hover, Save
+	   filled amber and dimmed on hover. */
 	.action {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		min-height: 44px;
-		padding: 0 1rem;
-		border: 1px solid var(--accent);
-		border-radius: var(--radius);
-		background: transparent;
-		color: var(--accent);
+		padding: 0 1.25rem;
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius-pill);
+		background: var(--panel);
+		color: var(--text);
 		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.1em;
+		font-weight: 500;
+		font-size: 0.8rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
 		cursor: pointer;
 	}
 
+	.action:not(.primary):not(:disabled):not([aria-disabled='true']):hover {
+		color: var(--primary);
+		border-color: var(--primary);
+	}
+
 	.action.primary {
-		background: var(--accent);
-		color: var(--bg);
+		background: var(--primary);
+		border-color: var(--primary);
+		color: var(--on-primary);
+	}
+
+	.action.primary:not([aria-disabled='true']):hover {
+		opacity: 0.8;
 	}
 
 	.action:focus-visible {
@@ -625,6 +654,7 @@
 		justify-content: space-between;
 		gap: 8px 16px;
 		margin: 0 0 1.4rem;
+		padding: 12px 18px;
 	}
 
 	.picker-intro p {
@@ -637,11 +667,11 @@
 		outline: none;
 	}
 
-	/* A picked slot: ringed in the accent, its place on the medallion's upper left (the ×N
-	   chip keeps the lower right). */
+	/* A picked slot: ringed in amber, the active colour, its place on the medallion's upper
+	   left (the ×N chip keeps the lower right). */
 	.slot[aria-pressed='true'] {
 		background: var(--bg-raised);
-		box-shadow: inset 0 0 0 1px var(--accent);
+		box-shadow: inset 0 0 0 1px var(--primary);
 	}
 
 	.place {
@@ -654,8 +684,8 @@
 		height: 1.4rem;
 		padding: 0 4px;
 		border-radius: var(--radius-pill);
-		background: var(--accent);
-		color: var(--bg);
+		background: var(--primary);
+		color: var(--on-primary);
 		font-size: 0.95rem;
 		line-height: 1;
 	}
@@ -690,7 +720,7 @@
 		gap: 8px;
 		margin: 0 0 1.6rem;
 		padding: 10px 12px;
-		background: var(--bg-raised);
+		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius-lg);
 		box-shadow: 0 8px 0 8px var(--bg);
@@ -751,7 +781,20 @@
 	}
 
 	.limit {
-		color: var(--accent);
+		color: var(--primary);
 		font-weight: 600;
+	}
+
+	/* DESIGN.md's phone panel padding; the slots' columns close up so four still fit a row. */
+	@media (max-width: 599.98px) {
+		.progress,
+		.picker-intro,
+		.family {
+			padding-inline: 12px;
+		}
+
+		.slots {
+			column-gap: 4px;
+		}
 	}
 </style>

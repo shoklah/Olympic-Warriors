@@ -1,7 +1,7 @@
-import { iconFor } from './icons.js';
+import { iconSlug } from './icons.js';
 import { disciplineName } from './i18n';
 import { BADGES, SHOWCASE_SIZE, isKnownBadge, isTiered } from './badge-codes.js';
-import fallback from './img/icons/default.svg?url';
+import fallback from './img/icons-plain/default.svg?url';
 
 // The catalogue lives in the glyph-free badge-codes.js; importing it from here still works.
 export { BADGES, SHOWCASE_SIZE, isKnownBadge, isTiered };
@@ -14,7 +14,16 @@ const glyphs = Object.fromEntries(
 	Object.entries(files).map(([path, url]) => [path.slice('./img/badges/'.length, -'.svg'.length), url])
 );
 
+/** The discipline icons' plain variants (white line drawings), for the specialist badge. */
+const plainFiles = import.meta.glob('./img/icons-plain/*.svg', { eager: true, query: '?url', import: 'default' });
+const plainIcons = Object.fromEntries(
+	Object.entries(plainFiles).map(([path, url]) => [path.slice('./img/icons-plain/'.length, -'.svg'.length), url])
+);
+
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+
+/** A discipline's plain icon: the neon one carries its own colours, a medallion needs white. */
+export const plainIconFor = (name) => plainIcons[iconSlug(name)] ?? fallback;
 
 export const hasGlyph = (code) => hasOwn(glyphs, code);
 
@@ -30,9 +39,9 @@ export function badgeMetal(badge) {
 	return metal === 'tiers' ? TIER_METALS[badgeTier(badge) - 1] : metal;
 }
 
-/** The glyph URL: the discipline's own icon for specialist. */
+/** The glyph URL: the discipline's own icon, in its plain variant, for specialist. */
 export function badgeGlyph(badge) {
-	if (badge.code === 'specialist') return iconFor(badge.discipline ?? '');
+	if (badge.code === 'specialist') return plainIconFor(badge.discipline ?? '');
 	return glyphs[badge.code] ?? fallback;
 }
 
@@ -176,10 +185,11 @@ export function progressFor(progress, code) {
 }
 
 /**
- * The colour token a badge's metal fills a bar with: the metal itself, or the accent for a
- * plain badge, as Badge.svelte rings it. No code with a progress target is plain today.
+ * The colour token a badge's metal fills a complete bar with (DESIGN.md's chart colours): the
+ * metal itself, or amber for a plain badge, which has no medal. No code with a progress
+ * target is plain today.
  */
-export const fillFor = (metal) => (metal === 'plain' ? 'accent' : metal);
+export const fillFor = (metal) => (metal === 'plain' ? 'primary' : metal);
 
 /** A count from the payload: a whole number from 0, a missing one read as 0. */
 const whole = (n) => Math.max(0, Math.floor(Number(n) || 0));
@@ -198,8 +208,9 @@ const whole = (n) => Math.max(0, Math.floor(Number(n) || 0));
  *   them, so a tick never contradicts its bar; none without tiers;
  * - `topTier`: past the top threshold (ever-present: by its best run) the track is full,
  *   every tick lit, the count is the one reached and `target` null;
- * - `fill`, a colour token: the metal of the highest tick lit (`muted` before the first,
- *   gold at the top tier), or the badge's own metal without tiers (`accent` for a plain one);
+ * - `fill`, a colour token (DESIGN.md's chart colours): amber (`primary`) until the count
+ *   reaches a medal threshold, then the metal of the highest tick lit (gold at the top tier),
+ *   or without tiers the badge's own metal once the count reaches its target (`fillFor`);
  * - `best`, the best run for the « Meilleure série » note, when above the current one and
  *   below the top tier, else null;
  * - `discipline`, `partner` and `year`, which name the candidate the bar follows.
@@ -234,7 +245,7 @@ export function progressView(entry) {
 			share: topTier ? 1 : Math.min(value, top) / top,
 			topTier,
 			ticks,
-			fill: topTier ? 'gold' : (highest?.metal ?? 'muted'),
+			fill: topTier ? 'gold' : (highest?.metal ?? 'primary'),
 			best: note(topTier),
 			...named
 		};
@@ -250,7 +261,7 @@ export function progressView(entry) {
 		share: Math.min(value, target) / target,
 		topTier: false,
 		ticks: [],
-		fill: fillFor(BADGES[code]),
+		fill: value >= target ? fillFor(BADGES[code]) : 'primary',
 		best: note(false),
 		...named
 	};

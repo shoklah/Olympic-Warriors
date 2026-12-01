@@ -52,29 +52,15 @@ describe('Header', () => {
 		expect(screen.getByRole('combobox', { name: 'Edition' })).toBeInTheDocument();
 	});
 
-	// The stylesheet shows one of the four: the direction away from the theme on screen, and
-	// `system` when that direction is the device's own theme.
-	it('offers each theme as a stored choice and as a way back to the device', () => {
-		renderWith(Header, {}, 'en');
+	// Synthwave is dark only: a visitor's one form is the language switch.
+	it('offers no theme switch', () => {
+		const { container } = renderWith(Header, {}, 'en');
 
-		const form = screen.getByRole('form', { name: 'Theme' });
-		expect(form).toHaveAttribute('action', '/theme');
-		expect(form).toHaveAttribute('method', 'POST');
-		expect(form.querySelector('input[name="redirectTo"]')).toHaveValue('/2026/ranking?tab=all');
-		const values = (name) => within(form).getAllByRole('button', { name }).map((b) => b.value);
-		expect(values('Switch to light theme')).toEqual(['light', 'system']);
-		expect(values('Switch to dark theme')).toEqual(['dark', 'system']);
+		expect(screen.queryByRole('form', { name: 'Theme' })).toBeNull();
+		expect([...container.querySelectorAll('form')].map((f) => f.getAttribute('action'))).toEqual(['/lang']);
 	});
 
-	it('words the theme switch in French', () => {
-		renderWith(Header, {}, 'fr');
-
-		const form = screen.getByRole('form', { name: 'Thème' });
-		expect(within(form).getAllByRole('button', { name: 'Passer au thème clair' })).toHaveLength(2);
-		expect(within(form).getAllByRole('button', { name: 'Passer au thème sombre' })).toHaveLength(2);
-	});
-
-	it('folds the account, language and theme controls behind the menu button', async () => {
+	it('folds the account and language controls behind the menu button', async () => {
 		renderWith(Header, {}, 'en');
 
 		const toggle = screen.getByRole('button', { name: 'Menu' });
@@ -82,7 +68,6 @@ describe('Header', () => {
 		const panel = document.getElementById(toggle.getAttribute('aria-controls'));
 		expect(within(panel).getByRole('link', { name: 'Log in' })).toBeInTheDocument();
 		expect(within(panel).getByRole('form', { name: 'Language' })).toBeInTheDocument();
-		expect(within(panel).getByRole('form', { name: 'Theme' })).toBeInTheDocument();
 		// The year stays in the bar.
 		expect(within(panel).queryByRole('combobox')).toBeNull();
 
@@ -108,17 +93,11 @@ describe('Header', () => {
 		expect(toggle).toHaveAttribute('aria-expanded', 'false');
 	});
 
-	it('labels the menu rows and names the theme each switch leads to, in French', () => {
+	it('labels the menu rows in French', () => {
 		renderWith(Header, {}, 'fr');
 
 		expect(screen.getByRole('button', { name: 'Menu' })).toBeInTheDocument();
 		expect(screen.getByRole('form', { name: 'Langue' })).toHaveTextContent(/^Langue\s*FR\s*EN$/);
-		for (const button of screen.getAllByRole('button', { name: 'Passer au thème clair' })) {
-			expect(button).toHaveTextContent('Clair');
-		}
-		for (const button of screen.getAllByRole('button', { name: 'Passer au thème sombre' })) {
-			expect(button).toHaveTextContent('Sombre');
-		}
 	});
 
 	it('shows the ORGA pill with a logout form to an organiser', () => {
@@ -216,11 +195,10 @@ describe('Header', () => {
 			expect(screen.queryByRole('link', { name: 'Connexion' })).toBeNull();
 		});
 
-		it('names without linking someone who has no profile page', () => {
-			renderWith(Header, { me: { ...lea, is_person: false } }, 'en');
+		it('links the account of someone who can neither play nor register, for the motion setting', () => {
+			renderWith(Header, { me: { ...lea, is_staff: false, is_person: false, can_register: false } }, 'en');
 
-			expect(screen.queryByRole('link', { name: /Léa/ })).toBeNull();
-			expect(document.getElementById('header-settings')).toHaveTextContent(/Léa/);
+			expect(screen.getByRole('link', { name: 'Léa · My account' })).toHaveAttribute('href', '/account');
 			expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
 			expect(screen.queryByRole('link', { name: 'Log in' })).toBeNull();
 		});
@@ -298,7 +276,7 @@ describe('Header', () => {
 			);
 		});
 
-		it('keeps the ORGA pill bare for an organiser who never played', () => {
+		it('links the account beside a bare ORGA pill for an organiser who never played', () => {
 			renderWith(
 				Header,
 				{ me: { id: 3, first_name: 'Hugo', last_name: 'M', photo: null, is_person: false } },
@@ -306,11 +284,13 @@ describe('Header', () => {
 				true
 			);
 
-			// No initials either: the text is the pill and its action, nothing else.
+			// No initials in the pill: the text is the pill and its action, nothing else.
 			const button = screen.getByRole('button', { name: 'Orga · Se déconnecter' });
 			expect(button).toHaveTextContent(/^Orga\s*Se déconnecter$/);
-			// Nothing to edit at /account for someone who never played.
-			expect(screen.queryByRole('link', { name: /Mon compte/ })).toBeNull();
+			// /account holds their motion setting.
+			const link = screen.getByRole('link', { name: 'Hugo · Mon compte' });
+			expect(link).toHaveAttribute('href', '/account');
+			expect(link.closest('form')).toBeNull();
 		});
 
 		it('shows the register link beside the ORGA pill only to an organiser who can register', () => {

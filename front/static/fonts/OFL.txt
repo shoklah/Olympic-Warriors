@@ -1,18 +1,19 @@
 Fonts in this directory are licensed under the SIL Open Font License, Version 1.1.
 
-- Bebas Neue (bebas-neue-400.woff2)
-  Copyright (c) 2010 by Ryoichi Tsunekawa, Dharma Type.
-  https://github.com/dharmatype/Bebas-Neue
-- Inter (inter-400.woff2, inter-500.woff2, inter-600.woff2, inter-700.woff2)
-  Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+- Orbitron (orbitron-500.woff2, orbitron-900.woff2)
+  Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron),
+  with Reserved Font Name: "Orbitron".
+- Jost (jost-variable.woff2)
+  Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type)
+- Monoton (monoton-400.woff2)
+  Copyright (c) 2011 by vernon adams (vern@newtypography.co.uk),
+  with Reserved Font Names "Monoton"
 
-The files are the latin subsets (unicode-range U+0000-00FF ...) served by
-Google Fonts, downloaded and self-hosted so the site makes no third-party
-request. Licence text below, as published in the Inter repository.
+The files are the latin subsets of the Google Fonts builds, as packaged by
+Fontsource, self-hosted so the site makes no third-party request. Licence
+text below, as published with each family in the Google Fonts repository.
 
 -------------------------------------------------------------------------
-
-Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

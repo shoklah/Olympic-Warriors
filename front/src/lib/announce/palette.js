@@ -1,16 +1,18 @@
 /**
- * The colours of the announcement images: always the dark brand look, whatever theme the
- * organiser browses in, so they are fixed here instead of read from the page. `palette.test.js`
- * pins each to its dark token in routes/styles.css.
+ * The colours of the announcement images, fixed here because a canvas cannot read the page's
+ * tokens. `palette.test.js` pins each to its token in routes/themes/synthwave.css.
  */
 export const PALETTE = {
-	bg: '#000000',
-	raised: '#141414',
-	sunken: '#121212',
-	line: '#262626',
-	ink: '#ffffff',
-	text: '#f2ecc8',
-	muted: '#8a8674',
-	accent: '#F9F3C1',
-	gold: '#e6b800'
+	bg: '#07040a',
+	raised: '#110a12',
+	sunken: '#05030a',
+	panel: 'rgba(7, 4, 10, 0.86)',
+	line: 'rgba(255, 150, 60, 0.22)',
+	lineStrong: 'rgba(255, 150, 60, 0.5)',
+	ink: '#fff7dc',
+	text: '#f9f3c1',
+	muted: '#cfac7e',
+	primary: '#ffb347',
+	gold: '#ffd166',
+	hot: '#ff7b1c'
 };

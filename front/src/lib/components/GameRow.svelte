@@ -37,7 +37,7 @@
 	$: name2 = team2Name ?? t('team.unknown');
 </script>
 
-<div class="game-row" data-testid="game-row">
+<div class="game-row" data-testid="game-row" data-slot="scroll-enter">
 	{#if onEdit}
 		<!-- The organiser taps the pairing to open the score sheet: no links inside a button. -->
 		<button type="button" class="teams edit" on:click={onEdit} title={t('orga.edit')}>
@@ -88,12 +88,14 @@
 </div>
 
 <style>
+	/* A row of its page's panel (DESIGN.md: rows inside a panel are split by hairlines, never boxed). */
 	.game-row {
-		background: var(--bg-sunken);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		padding: 0.55rem 0.8rem;
-		margin-bottom: 6px;
+		padding: 0.8rem 0;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.game-row:last-child {
+		border-bottom: 0;
 	}
 
 	.teams {
@@ -107,7 +109,7 @@
 	.team {
 		flex: 1;
 		min-width: 0;
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
 		color: var(--text);
 	}
 
@@ -121,18 +123,14 @@
 		color: var(--muted);
 	}
 
-	/* The own team is in accent: bold when it won, muted and thin when it lost (the muted
-	   token, not an opacity, which dropped the name under 4.5:1 in light), so the outcome
-	   reads from its name alone, not only from the opponent's contrast. */
-	.team.own {
-		color: var(--accent);
-	}
-
-	/* The accent alone is too close to the body text to tell the own team from a draw's
-	   opponent, so a dot marks it on its outer side, in its colour and fading. */
+	/* The own team is in accent, and since the accent alone is too close to the body text to
+	   tell it from a draw's opponent, a dot marks it on its outer side, in its colour. When it
+	   lost it is muted and thin (the muted token, not an opacity), so the outcome reads from
+	   its name alone, not only from the opponent's contrast. */
 	.team.own {
 		position: relative;
 		padding-left: 0.9em;
+		color: var(--accent);
 	}
 
 	.team.own.right {
@@ -179,23 +177,28 @@
 		color: var(--muted);
 	}
 
+	/* DESIGN.md's score: Jost 600 tabular (.num), gold with a glow once played. */
 	.score {
-		font-size: 1.2rem;
+		font-size: 1.1rem;
 		white-space: nowrap;
-		font-variant-numeric: tabular-nums;
-		color: var(--ink);
+		color: var(--gold);
+		text-shadow: var(--glow-score);
 	}
 
 	.score.unplayed {
 		color: var(--muted);
+		text-shadow: none;
 	}
 
+	/* A status in words: the label type. */
 	.score.pending {
-		font-family: var(--font-body);
-		font-size: 0.8rem;
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 0.75rem;
 		text-transform: uppercase;
-		letter-spacing: 0.1em;
+		letter-spacing: 0.12em;
 		color: var(--muted);
+		text-shadow: none;
 	}
 
 	.referee {
@@ -214,6 +217,10 @@
 		color: inherit;
 		text-align: inherit;
 		cursor: pointer;
+	}
+
+	.teams.edit:hover {
+		background: var(--row-hover);
 	}
 
 	.teams.edit .team {

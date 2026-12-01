@@ -66,3 +66,15 @@ describe('every discipline model has a French name', () => {
 		for (const name of Object.keys(FRENCH_NAMES)) expect(SAME_IN_FRENCH).not.toContain(name);
 	});
 });
+
+// generate.mjs writes each icon twice: the neon one, and the plain one the specialist badge draws.
+describe('every neon icon has its plain twin', () => {
+	const stems = (files, dir) => Object.keys(files).map((path) => path.slice(dir.length, -'.svg'.length)).sort();
+	const neon = stems(import.meta.glob('./img/icons/*.svg'), './img/icons/');
+	const plain = stems(import.meta.glob('./img/icons-plain/*.svg'), './img/icons-plain/');
+
+	it('has the same stems in icons/ and icons-plain/', () => {
+		expect(neon.length).toBeGreaterThan(0);
+		expect(plain).toEqual(neon);
+	});
+});

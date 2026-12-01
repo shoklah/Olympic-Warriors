@@ -31,13 +31,14 @@
 	<nav class="tabbar" aria-label={t('nav.sections')}>
 		{#each items as item}
 			{#if item.external}
-				<a href={item.url} target="_blank" rel="noopener">
+				<a href={item.url} target="_blank" rel="noopener" data-slot="tab">
 					<span class="icon" aria-hidden="true"></span>
 					<span class="name">{item.name}</span>
 				</a>
 			{:else}
 				<a
 					href={item.url}
+					data-slot="tab"
 					aria-current={[item.url, item.also].some((u) => u && pathname.startsWith(u))
 						? 'page'
 						: undefined}
@@ -60,12 +61,16 @@
 		height: var(--tabbar);
 		display: flex;
 		align-items: center;
-		background: var(--bg-raised);
-		border-top: 1px solid var(--line);
+		/* DESIGN.md's tab bar: a touch more opaque than a panel, an amber hairline and an upward glow. */
+		background: var(--tabbar-fill);
+		border-top: 1px solid var(--line-strong);
+		box-shadow: var(--glow-tabbar);
 	}
 
 	a {
 		flex: 1;
+		/* Four Orbitron names share 375px: no item may push the bar wider than the screen. */
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -77,6 +82,7 @@
 	}
 
 	a:hover {
+		color: var(--primary);
 		text-decoration: none;
 	}
 
@@ -85,8 +91,14 @@
 		outline-offset: -2px;
 	}
 
+	/* The current item gold, glowing like the header's current tab. */
 	a[aria-current='page'] {
-		color: var(--accent);
+		color: var(--gold);
+		text-shadow: var(--glow-current);
+	}
+
+	a[aria-current='page'] .icon {
+		box-shadow: var(--glow-current);
 	}
 
 	.icon {
@@ -98,8 +110,9 @@
 
 	.name {
 		font-family: var(--font-display);
-		font-size: 0.95rem;
-		letter-spacing: 0.1em;
+		font-weight: 500;
+		font-size: 0.55rem;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		line-height: 1;
 	}

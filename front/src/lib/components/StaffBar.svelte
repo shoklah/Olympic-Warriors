@@ -30,6 +30,7 @@
 </div>
 
 <style>
+	/* On a panel over the scene; the edge tells hidden (dashed, to do) from public. */
 	.bar {
 		display: flex;
 		flex-wrap: wrap;
@@ -38,6 +39,7 @@
 		gap: 0.6rem 1rem;
 		margin: 0 0 14px;
 		padding: 0.7rem 0.9rem;
+		background: var(--panel);
 		border: 1px dashed var(--todo);
 		border-radius: var(--radius);
 	}
@@ -56,6 +58,7 @@
 
 	.status {
 		font-weight: 600;
+		color: var(--ink);
 	}
 
 	.missing {
@@ -67,17 +70,25 @@
 		margin: 0;
 	}
 
+	/* A control in the label type, on a line-strong edge, amber on hover. */
 	button {
 		min-height: 44px;
-		padding: 0 1.2rem;
-		border-radius: var(--radius);
-		background: var(--accent);
-		color: var(--bg);
-		border: 1px solid var(--accent);
+		padding: 0 1.25rem;
+		border-radius: var(--radius-pill);
+		background: transparent;
+		color: var(--text);
+		border: 1px solid var(--line-strong);
 		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.1em;
+		font-weight: 500;
+		font-size: 0.8rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
 		cursor: pointer;
+	}
+
+	button:hover {
+		color: var(--primary);
+		border-color: var(--primary);
 	}
 
 	button:focus-visible {
