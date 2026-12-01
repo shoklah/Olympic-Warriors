@@ -109,7 +109,10 @@ describe('the Synthwave theme', () => {
 			'--glow-tabbar': '0 -6px 20px rgba(255, 123, 28, 0.15)',
 			'--tabbar-fill': 'rgba(7, 4, 10, 0.92)',
 			'--tile-fill': 'rgba(7, 4, 10, 0.8)',
-			'--glow-tile': '0 0 18px rgba(255, 170, 60, 0.9)'
+			'--glow-tile': '0 0 18px rgba(255, 170, 60, 0.9)',
+			'--glow-tile-hover': '0 0 12px rgba(255, 150, 60, 0.5)',
+			'--glow-ring': '0 0 14px rgba(255, 150, 60, 0.7), inset 0 0 10px rgba(255, 150, 60, 0.5)',
+			'--glow-score': '0 0 10px rgba(255, 180, 60, 0.8)'
 		});
 	});
 
@@ -121,7 +124,16 @@ describe('the Synthwave theme', () => {
 		'lib/components/EditionHub.svelte',
 		'lib/components/MedalRank.svelte',
 		'routes/[year=year]/ranking/+page.svelte',
-		'routes/[year=year]/teams/[id]/+page.svelte'
+		'routes/[year=year]/teams/[id]/+page.svelte',
+		'routes/[year=year]/disciplines/+page.svelte',
+		'routes/[year=year]/disciplines/[id]/+page.svelte',
+		'lib/components/DisciplineCard.svelte',
+		'lib/components/DisciplineRail.svelte',
+		'lib/components/GameRow.svelte',
+		'lib/components/AllTimeTable.svelte',
+		'lib/components/PlaceList.svelte',
+		'lib/components/StaffBar.svelte',
+		'lib/components/ScoreSheet.svelte'
 	])(
 		'%s writes no colour of its own',
 		(path) => {
@@ -220,11 +232,8 @@ describe('component style blocks', () => {
 		.map((path) => [path, readFileSync(`src/${path}`, 'utf8').match(/<style>([\s\S]*?)<\/style>/)?.[1]])
 		.filter(([, css]) => css);
 
-	// GameRow splits `.team.own` in two on purpose (colour, then the dot); its restyle may merge them.
-	const KNOWN = { 'lib/components/GameRow.svelte': ['.team.own'] };
-
-	it.each(files)('%s declares each top-level selector once', (path, css) => {
+	it.each(files)('%s declares each top-level selector once', (_path, css) => {
 		const selectors = topLevelSelectors(css);
-		expect(selectors.filter((s, i) => selectors.indexOf(s) !== i)).toEqual(KNOWN[path] ?? []);
+		expect(selectors.filter((s, i) => selectors.indexOf(s) !== i)).toEqual([]);
 	});
 });

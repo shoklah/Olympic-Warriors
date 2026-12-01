@@ -49,6 +49,14 @@ describe('DisciplineRail', () => {
 		);
 	});
 
+	// The tiles show icons alone: the name is the tooltip under a pointer, as it is the link's name.
+	it('gives each tile its discipline name as a tooltip', () => {
+		renderWith(DisciplineRail, { year: 2026, disciplines: summary.disciplines, currentId: null }, 'fr');
+
+		expect(screen.getByRole('link', { name: 'Relais' })).toHaveAttribute('title', 'Relais');
+		expect(screen.getByRole('link', { name: "Course d'orientation" })).toHaveAttribute('title', "Course d'orientation");
+	});
+
 	it('names the tiles in French under fr', () => {
 		renderWith(DisciplineRail, { year: 2026, disciplines: summary.disciplines, currentId: null }, 'fr');
 

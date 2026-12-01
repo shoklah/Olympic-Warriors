@@ -30,26 +30,22 @@
 </div>
 
 <style>
+	/* DESIGN.md's tile: a dark tile on an amber hairline, its glow fading in under the pointer. */
 	.card {
 		position: relative;
 		display: flex;
 		align-items: center;
 		gap: 12px;
 		padding: 12px;
-		background: var(--bg-raised);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
+		background: var(--tile-fill);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius-lg);
 		color: var(--text);
-		text-decoration: none;
-		transition:
-			transform 0.2s ease,
-			background 0.2s ease;
 	}
 
 	.card:hover {
-		background: var(--line);
-		transform: translateY(-2px);
-		text-decoration: none;
+		border-color: var(--primary);
+		box-shadow: var(--glow-tile-hover);
 	}
 
 	/* The link covers the card, so a click anywhere on it follows the link. */
@@ -57,7 +53,7 @@
 		content: '';
 		position: absolute;
 		inset: 0;
-		border-radius: var(--radius);
+		border-radius: var(--radius-lg);
 	}
 
 	.name:focus-visible {
@@ -66,7 +62,7 @@
 
 	.name:focus-visible::after {
 		outline: 2px solid var(--accent);
-		outline-offset: -2px;
+		outline-offset: 2px;
 	}
 
 	.icon {
@@ -76,9 +72,9 @@
 		justify-content: center;
 		height: 44px;
 		width: 44px;
-		border-radius: var(--radius);
+		border-radius: 50%;
 		background: var(--bg-sunken);
-		border: 1px solid var(--line);
+		border: 1px solid var(--line-strong);
 	}
 
 	/* The icon's box pads the drawing for its glow: 95% draws it at the old 76%. */
@@ -96,15 +92,15 @@
 		min-width: 0;
 	}
 
+	/* A name, so Jost (DESIGN.md), breaking between words only. */
 	.name {
 		display: block;
-		font-family: var(--font-display);
-		font-size: 1.4rem;
-		letter-spacing: 0.06em;
-		line-height: 1;
+		font-weight: 500;
+		font-size: 1.15rem;
+		line-height: 1.2;
 		color: var(--ink);
 		text-decoration: none;
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
 	}
 
 	.subtitle {

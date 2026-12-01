@@ -63,6 +63,7 @@
 
 	.place-year {
 		font-size: 0.75rem;
+		font-variant-numeric: tabular-nums;
 		color: var(--muted);
 	}
 </style>

@@ -168,6 +168,12 @@ Tests sit next to what they cover (`src/lib/*.test.js` for the helpers, `page.te
 - A motion slot animates on top of a state's static look, never instead of it: the gold rank glows at rest (`--glow-rank` in `MedalRank`) and the winner slot only makes it breathe, so motion off shows the same glow, still.
 - Headings over the scene stay readable on a phone through the theme, not the page: below 600px `h1` and `h2` carry a dark `--bg` rim in `synthwave.css` where the fixed sun's crescent can sit behind them.
 - A list of result rows is one panel (`--panel`, `--line-strong` edge, `--radius`, `--glow-panel`, padding 6px 18px, 4px 12px below 600px) with rows split by `--line` hairlines, `--row-hover` under the pointer, the winner's value gold with `--glow-value`, a zero muted.
+- `GameRow` is a hairline row with no box of its own: whatever lists games (a discipline's schedule, a team's games) puts them in a panel.
+- Tab rows sit on a panel (the discipline page's « Palmarès » tabs): over a phone's sun bands bare tab labels are unreadable.
+- Gold stays for medals, the current tab and tile, and played scores (`--glow-score`); round headers and other headings are amber (`--primary`).
+- A filled amber control (the score sheet's save) turns `--ink` on hover, never gold; every other control is outlined (`--line-strong`, amber on hover).
+- Names break between words only: a title whose longest word may outgrow the column (the discipline page's `h1`) gets that word's length as `--chars` from the script and shrinks to `min(1em, 100cqi / var(--chars) / 0.85)` inside its `container-type: inline-size` heading.
+- `DisciplineRail` tiles show the icon alone and carry the shown name as their `title` (the tooltip under a pointer) beside the same `aria-label`.
 
 ## Knowledge graph
 

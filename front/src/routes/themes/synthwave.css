@@ -69,6 +69,11 @@
 	/* The tile (DESIGN.md's components): its fill, and the current one's glow. */
 	--tile-fill: rgba(7, 4, 10, 0.8);
 	--glow-tile: 0 0 18px rgba(255, 170, 60, 0.9);
+	--glow-tile-hover: 0 0 12px rgba(255, 150, 60, 0.5);
+	/* The discipline icon in the page title: a circle with an amber ring, lit inside and out. */
+	--glow-ring: 0 0 14px rgba(255, 150, 60, 0.7), inset 0 0 10px rgba(255, 150, 60, 0.5);
+	/* A played game's score (DESIGN.md's score component). */
+	--glow-score: 0 0 10px rgba(255, 180, 60, 0.8);
 	/* The hub: its filled and outlined buttons, the countdown's figures, the title over the disc,
 	   and the dark halo keeping text readable over the scene. */
 	--glow-button: 0 0 18px rgba(255, 170, 60, 0.7);

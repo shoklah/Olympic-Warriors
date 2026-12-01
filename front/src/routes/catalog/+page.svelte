@@ -170,7 +170,8 @@
 
 	<section>
 		<h2>GameRow</h2>
-		<div class="variants column">
+		<!-- On a panel, as on the pages: the rows are its hairline-split lines. -->
+		<div class="variants column panel">
 			<div class="variant"><p class="label">played</p><GameRow team1Name="Bisons" team2Name="Aigles" score1={12} score2={9} isPlayed refereeName="Cerfs" team1Href="/2026/teams/2" team2Href="/2026/teams/1" /></div>
 			<div class="variant"><p class="label">draw</p><GameRow team1Name="Aigles" team2Name="Cerfs" score1={7} score2={7} isPlayed refereeName="Bisons" /></div>
 			<div class="variant"><p class="label">to play</p><GameRow team1Name="Cerfs" team2Name="Bisons" score1={0} score2={0} refereeName="Aigles" /></div>
@@ -430,6 +431,14 @@
 
 	.card {
 		width: min(100%, 17rem);
+	}
+
+	.panel {
+		padding: 18px 22px;
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
 	}
 
 	.card ul {
