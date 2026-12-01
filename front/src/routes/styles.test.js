@@ -170,3 +170,45 @@ describe('links among text (.quiet-link)', () => {
 		expect(shown).toMatch(/text-decoration-color:\s*var\(--accent\);/);
 	});
 });
+
+// A selector declared twice at the top level of one style block: the later copy silently wins.
+describe('component style blocks', () => {
+	/** The selectors of the rules outside any at-rule in `css`, in order. */
+	const topLevelSelectors = (source) => {
+		const css = source.replace(/\/\*[\s\S]*?\*\//g, '');
+		const selectors = [];
+		let depth = 0;
+		let start = 0;
+		let atRule = 0; // depth + 1 while inside an at-rule block
+		for (let i = 0; i < css.length; i++) {
+			if (css[i] === '{') {
+				const head = css.slice(start, i).trim();
+				if (depth === 0 && head.startsWith('@')) atRule = 1;
+				else if (depth === 0) selectors.push(head.replace(/\s+/g, ' '));
+				depth++;
+				start = i + 1;
+			} else if (css[i] === '}') {
+				depth--;
+				if (depth === 0) atRule = 0;
+				start = i + 1;
+			} else if (css[i] === ';' && depth === atRule) {
+				start = i + 1;
+			}
+		}
+		return selectors;
+	};
+
+	const files = readdirSync('src', { recursive: true })
+		.map((path) => path.replaceAll('\\', '/'))
+		.filter((path) => path.endsWith('.svelte'))
+		.map((path) => [path, readFileSync(`src/${path}`, 'utf8').match(/<style>([\s\S]*?)<\/style>/)?.[1]])
+		.filter(([, css]) => css);
+
+	// GameRow splits `.team.own` in two on purpose (colour, then the dot); its restyle may merge them.
+	const KNOWN = { 'lib/components/GameRow.svelte': ['.team.own'] };
+
+	it.each(files)('%s declares each top-level selector once', (path, css) => {
+		const selectors = topLevelSelectors(css);
+		expect(selectors.filter((s, i) => selectors.indexOf(s) !== i)).toEqual(KNOWN[path] ?? []);
+	});
+});
