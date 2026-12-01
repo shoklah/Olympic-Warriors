@@ -99,33 +99,35 @@
 	<span class="sep last" aria-hidden="true"></span>
 	<ToolSwitch checked={showRequests} on:change={(e) => dispatch('showRequests', e.detail)}>{t('builder.showRequests')}</ToolSwitch>
 </div>
-{#if tooFew}<p class="error" role="alert">{t('builder.tooFew')}</p>{/if}
+{#if tooFew}<div class="status"><p class="notice error" role="alert">{t('builder.tooFew')}</p></div>{/if}
 
 {#if proposed}
 	<section class="status" class:met={unmet.length === 0} aria-labelledby="unmet-title">
 		<h3 id="unmet-title" class="visually-hidden">{t('builder.unmet')}</h3>
 		{#if unmet.length === 0}
-			<p class="chip good">
+			<p class="notice good"><span class="chip good">
 				<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg>
 				{t('builder.unmetNone')}
-			</p>
+			</span></p>
 		{:else}
-			<button type="button" class="head" aria-expanded={unmetOpen} aria-controls="unmet-list" on:click={() => (unmetOpen = !unmetOpen)}>
-				<span class="chip warn">
-					<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
-					{t('builder.unmetCount', { n: unmet.length })}
-				</span>
-				<span class="toggle">{unmetOpen ? t('builder.unmetHide') : t('builder.unmetShow')}
-					<svg class="chev" class:open={unmetOpen} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-				</span>
-			</button>
-			<ul id="unmet-list" hidden={!unmetOpen}>
-				{#each unmet as u}
-					<li>
-						{t(`builder.unmet.${u.kind}`, { player: nameOf(u.player), target: nameOf(u.target) })}{u.mutual ? t('builder.unmet.mutual') : ''}
-					</li>
-				{/each}
-			</ul>
+			<div class="notice warn">
+				<button type="button" class="head" aria-expanded={unmetOpen} aria-controls="unmet-list" on:click={() => (unmetOpen = !unmetOpen)}>
+					<span class="chip warn">
+						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
+						{t('builder.unmetCount', { n: unmet.length })}
+					</span>
+					<span class="toggle">{unmetOpen ? t('builder.unmetHide') : t('builder.unmetShow')}
+						<svg class="chev" class:open={unmetOpen} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+					</span>
+				</button>
+				<ul id="unmet-list" hidden={!unmetOpen}>
+					{#each unmet as u}
+						<li>
+							{t(`builder.unmet.${u.kind}`, { player: nameOf(u.player), target: nameOf(u.target) })}{u.mutual ? t('builder.unmet.mutual') : ''}
+						</li>
+					{/each}
+				</ul>
+			</div>
 		{/if}
 	</section>
 {/if}
@@ -381,13 +383,19 @@
 	.status ul[hidden] {
 		display: none;
 	}
+	/* A status notice, as in BuilderApply: a coloured rule on its leading edge inside the panel,
+	   never a box of its own. */
+	.notice {
+		margin: 0;
+		padding: 0.25rem 0 0.25rem 0.75rem;
+		border-left: 3px solid var(--todo);
+	}
+	.notice.good {
+		border-left-color: var(--win);
+	}
 	.error {
-		margin: 0 0 0.75rem;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius);
-		background: var(--panel);
 		color: var(--loss);
-		border: 1px solid var(--loss);
+		border-left-color: var(--loss);
 	}
 	.trayrow {
 		margin-bottom: 1rem;

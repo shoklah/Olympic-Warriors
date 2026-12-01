@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import { renderWith } from '$lib/test-utils';
@@ -117,6 +118,19 @@ describe('BuilderTeams', () => {
 
 			expect(screen.getByText('Every confirmed request is met.')).toBeInTheDocument();
 			expect(screen.queryByRole('button', { name: /unmet request/ })).toBeNull();
+		});
+
+		// The builder's steps show a status notice one way, BuilderApply's: a coloured rule on its
+		// leading edge inside a panel, never a box of its own.
+		it('draws its notices as coloured rules inside a panel, as BuilderApply does', () => {
+			const source = readFileSync('src/lib/components/builder/BuilderTeams.svelte', 'utf8');
+			const style = source.slice(source.indexOf('<style>'));
+
+			expect(source).toMatch(/<div class="status"><p class="notice error" role="alert">/);
+			expect(source).toMatch(/<p class="notice good">/);
+			expect(source).toMatch(/<div class="notice warn">/);
+			expect(style).toMatch(/\.notice \{[^}]*border-left: 3px solid var\(--todo\);/);
+			expect(style).not.toMatch(/\.error \{[^}]*border: 1px/);
 		});
 
 		it('counts the unmet requests and shows them on demand', async () => {

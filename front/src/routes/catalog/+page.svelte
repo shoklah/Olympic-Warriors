@@ -348,6 +348,10 @@
 				<BuilderTeams {players} {teams} unplaced={[6]} {result} {skills} perTeam={3} locked={[1]} {incomplete} notesFor={() => []} canUndo />
 			</div>
 			<div class="variant">
+				<p class="label">unmet requests</p>
+				<BuilderTeams {players} {teams} unplaced={[6]} result={{ ...result, unmet: [{ kind: 'with', player: 1, target: 2, mutual: true }] }} {skills} perTeam={3} locked={[]} {incomplete} notesFor={() => []} />
+			</div>
+			<div class="variant">
 				<p class="label">too few teams</p>
 				<BuilderTeams {players} teams={[]} unplaced={players.map((p) => p.id)} result={null} {skills} perTeam={20} locked={[]} {incomplete} notesFor={() => []} tooFew />
 			</div>
