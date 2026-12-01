@@ -41,6 +41,12 @@ describe('ranking page', () => {
 		expect(screen.getByText(/The teams have not been formed yet/)).toHaveAttribute('data-slot', 'push');
 	});
 
+	// The empty state is the only panel: no empty list panel glows under it.
+	it('draws no list without teams', () => {
+		const { container } = renderWith(Page, { data: { summary: { ...summary, teams: [] }, editable: true } }, 'en', true);
+		expect([...container.querySelectorAll('[data-slot="push"]')].map((e) => e.tagName)).toEqual(['A', 'P']);
+	});
+
 	it('links every discipline and dims the hidden ones', () => {
 		renderWith(Page, { data: { summary } });
 

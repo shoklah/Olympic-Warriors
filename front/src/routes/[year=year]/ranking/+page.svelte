@@ -32,45 +32,45 @@
 
 	{#if teams.length === 0}
 		<p class="empty" data-slot="push">{t('ranking.empty')}</p>
-	{/if}
-
-	<!-- The only list of teams: the podium and the rosters in one card each. -->
-	<div class="list" data-slot="push">
-		{#each teams as team, i}
-			<a
-				class="team-card"
-				class:gold={team.ranking === 1}
-				class:silver={team.ranking === 2}
-				class:bronze={team.ranking === 3}
-				data-testid="team-card"
-				data-slot="list-enter row{team.ranking === 1 ? ' winner' : ''}"
-				style="--i: {i}"
-				href="/{year}/teams/{team.id}"
-			>
-				<MedalRank rank={team.ranking} />
-				<span class="text">
-					<span class="name">{team.name}</span>
-					<!-- One span per player so each name stays a single text node, with real
-					     separator spans so copied text keeps the dots. -->
-					<!-- A separator leads its name and sits in the list's negative left margin,
-					     which the roster clips: one that would start a line is never seen, and none
-					     ends a line. -->
-					<span class="roster">
-						<span class="members">
-							{#each team.players as player, i}<span class="member"
-									>{#if i > 0}<span class="sep" aria-hidden="true">{' · '}</span>{/if}<span
-										>{fullName(player)}</span
-									></span
-								>{/each}
+	{:else}
+		<!-- The only list of teams: the podium and the rosters in one card each. -->
+		<div class="list" data-slot="push">
+			{#each teams as team, i}
+				<a
+					class="team-card"
+					class:gold={team.ranking === 1}
+					class:silver={team.ranking === 2}
+					class:bronze={team.ranking === 3}
+					data-testid="team-card"
+					data-slot="list-enter row{team.ranking === 1 ? ' winner' : ''}"
+					style="--i: {i}"
+					href="/{year}/teams/{team.id}"
+				>
+					<MedalRank rank={team.ranking} />
+					<span class="text">
+						<span class="name">{team.name}</span>
+						<!-- One span per player so each name stays a single text node, with real
+						     separator spans so copied text keeps the dots. -->
+						<!-- A separator leads its name and sits in the list's negative left margin,
+						     which the roster clips: one that would start a line is never seen, and none
+						     ends a line. -->
+						<span class="roster">
+							<span class="members">
+								{#each team.players as player, i}<span class="member"
+										>{#if i > 0}<span class="sep" aria-hidden="true">{' · '}</span>{/if}<span
+											>{fullName(player)}</span
+										></span
+									>{/each}
+							</span>
 						</span>
 					</span>
-				</span>
-				{#if team.total_points !== null}
-					<span class="num pts" class:zero={team.total_points === 0} data-slot="figure">{team.total_points} {t('team.pts')}</span>
-				{/if}
-			</a>
-		{/each}
-	</div>
+					{#if team.total_points !== null}
+						<span class="num pts" class:zero={team.total_points === 0} data-slot="figure">{team.total_points} {t('team.pts')}</span>
+					{/if}
+				</a>
+			{/each}
+		</div>
+	{/if}
 </div>
 
 <style>
