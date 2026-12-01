@@ -86,6 +86,7 @@
 	<div class="backdrop" data-testid="backdrop" on:click={close} aria-hidden="true"></div>
 	<div
 		class="sheet"
+		data-no-ambient
 		role="dialog"
 		aria-modal="true"
 		aria-labelledby="player-sheet-title"

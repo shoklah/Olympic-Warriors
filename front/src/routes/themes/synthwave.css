@@ -223,12 +223,13 @@ h2 {
 		animation: sw-bands 2.8s linear infinite;
 	}
 
-	/* heading: the page name lights up like a neon tube once, the section headings stutter */
+	/* heading: the page name lights up like a neon tube once, the section headings stutter, except
+	   in a working area ([data-no-ambient]: the builder, the announce page, the player sheet) */
 	:root:not([data-motion='off']) h1 {
 		animation: sw-ignite 0.9s step-end backwards;
 	}
 
-	:root:not([data-motion='off']) h2 {
+	:root:not([data-motion='off']) h2:not([data-no-ambient] h2) {
 		animation: sw-flicker 7s step-end infinite;
 	}
 
@@ -240,7 +241,7 @@ h2 {
 	}
 
 	:root:not([data-motion='off']) [data-slot~='figure'] {
-		animation: sw-ignite var(--dur-ignite) step-end backwards;
+		animation: sw-ignite 0.7s step-end backwards;
 		animation-delay: calc(min(var(--i, 0), 9) * var(--stagger) + 0.5s);
 	}
 

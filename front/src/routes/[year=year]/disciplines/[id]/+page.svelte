@@ -84,7 +84,7 @@
 		{name}
 	</h1>
 
-	<div class="rail">
+	<div class="rail" data-rail>
 		<DisciplineRail
 			{year}
 			disciplines={data.summary.disciplines}

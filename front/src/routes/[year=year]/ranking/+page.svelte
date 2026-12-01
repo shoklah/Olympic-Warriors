@@ -26,7 +26,7 @@
 		<a class="builder-link quiet-link" href="/{year}/announce">{t('announce.link')}</a>
 	{/if}
 
-	<div class="rail">
+	<div class="rail" data-rail>
 		<DisciplineRail {year} {disciplines} />
 	</div>
 

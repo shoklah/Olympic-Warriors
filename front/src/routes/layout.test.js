@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/svelte';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { onNavigate } from '$app/navigation';
 import Layout from './+layout.svelte';
 
@@ -86,52 +86,112 @@ describe('root layout', () => {
 });
 
 describe('root layout page change', () => {
-	const navigation = {
-		from: { route: { id: '/[year=year]/ranking' }, url: new URL('http://localhost/2026/ranking') },
-		to: { route: { id: '/[year=year]/disciplines/[id]' }, url: new URL('http://localhost/2026/disciplines/10') },
-		complete: Promise.resolve()
-	};
+	const at = (id, path) => ({ route: { id }, url: new URL(`http://localhost${path}`) });
+	const DISCIPLINE = '/[year=year]/disciplines/[id]';
+	const toSection = { from: at('/[year=year]/ranking', '/2026/ranking'), to: at(DISCIPLINE, '/2026/disciplines/10') };
+	const root = document.documentElement;
 
-	// The callback the layout gave onNavigate, run as SvelteKit would on a navigation.
-	const navigate = () => {
+	// The callback the layout gave onNavigate, run as SvelteKit would on each navigation.
+	let callback;
+	const navigate = (navigation) => callback({ ...navigation, complete: Promise.resolve() });
+
+	// Each started transition's `finished`, settled by the test.
+	let settles;
+	const start = vi.fn(() => {
+		let settle;
+		const finished = new Promise((resolve) => (settle = resolve));
+		settles.push(settle);
+		return { finished };
+	});
+	const flush = () => new Promise((resolve) => setTimeout(resolve));
+
+	beforeEach(() => {
+		settles = [];
 		onNavigate.mockClear();
-		const { unmount } = renderAt('/players', '/players');
-		onNavigate.mock.calls[0][0](navigation);
-		unmount();
-	};
-
-	const start = vi.fn(() => ({ finished: Promise.resolve() }));
+		renderAt('/players', '/players');
+		callback = onNavigate.mock.calls[0][0];
+		document.startViewTransition = start;
+	});
 
 	afterEach(() => {
 		delete document.startViewTransition;
-		delete document.documentElement.dataset.motion;
+		delete root.dataset.motion;
+		delete root.dataset.nav;
+		delete root.dataset.dir;
+		document.querySelector('[data-rail]')?.remove();
 		vi.unstubAllGlobals();
 		start.mockClear();
 	});
 
 	it('runs a view transition when motion is on', () => {
-		document.startViewTransition = start;
-
-		navigate();
+		navigate(toSection);
 
 		expect(start).toHaveBeenCalledOnce();
 	});
 
-	it('runs none when the motion setting is off', () => {
-		document.startViewTransition = start;
-		document.documentElement.dataset.motion = 'off';
+	it('runs none when the browser has no view transitions', () => {
+		delete document.startViewTransition;
 
-		navigate();
+		expect(navigate(toSection)).toBeUndefined();
+		expect(root.dataset.nav).toBeUndefined();
+	});
+
+	it('runs none when the motion setting is off', () => {
+		root.dataset.motion = 'off';
+
+		navigate(toSection);
 
 		expect(start).not.toHaveBeenCalled();
 	});
 
 	it('runs none when the device asks for reduced motion', () => {
-		document.startViewTransition = start;
 		vi.stubGlobal('matchMedia', (query) => ({ matches: query === '(prefers-reduced-motion: reduce)' }));
 
-		navigate();
+		navigate(toSection);
 
 		expect(start).not.toHaveBeenCalled();
+	});
+
+	it('runs none towards the page already shown', () => {
+		const here = at(DISCIPLINE, '/2026/disciplines/10?tab=all-time');
+
+		navigate({ from: here, to: at(DISCIPLINE, '/2026/disciplines/10?tab=all-time') });
+
+		expect(start).not.toHaveBeenCalled();
+		expect(root.dataset.nav).toBeUndefined();
+	});
+
+	it('marks the change from the rail and clears it once the transition settles', async () => {
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			'<div data-rail><a href="/2026/disciplines/10"></a><a href="/2026/disciplines/11"></a></div>'
+		);
+
+		navigate({ from: at(DISCIPLINE, '/2026/disciplines/11'), to: at(DISCIPLINE, '/2026/disciplines/10') });
+
+		expect(root.dataset.nav).toBe('inner');
+		expect(root.dataset.dir).toBe('back');
+
+		settles[0]();
+		await flush();
+
+		expect(root.dataset.nav).toBeUndefined();
+		expect(root.dataset.dir).toBeUndefined();
+	});
+
+	it('keeps a newer change marked when an older transition settles', async () => {
+		navigate({ from: at(DISCIPLINE, '/2026/disciplines/10'), to: at(DISCIPLINE, '/2026/disciplines/11') });
+		navigate({ from: at(DISCIPLINE, '/2026/disciplines/11'), to: at(DISCIPLINE, '/2026/disciplines/11?tab=all-time') });
+
+		settles[0]();
+		await flush();
+
+		expect(root.dataset.nav).toBe('inner');
+		expect(root.dataset.dir).toBe('fwd');
+
+		settles[1]();
+		await flush();
+
+		expect(root.dataset.nav).toBeUndefined();
 	});
 });

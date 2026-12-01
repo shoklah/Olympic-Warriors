@@ -32,17 +32,21 @@
 		($page.data.editions ?? []).find((e) => e.year === Number(year))?.photos_url ?? null;
 
 	// The page change of DESIGN.md: none at all (not even the browser's cross-fade) with motion
-	// off or reduced; else `data-nav` (and `data-dir` inside a section) tell the theme which one.
+	// off or reduced, or towards the page already shown; else `data-nav` (and `data-dir` inside a
+	// section) tell the theme which one. `latest` keeps an older transition, skipped by a newer
+	// one, from clearing the newer one's marks.
+	let latest = null;
 	onNavigate((navigation) => {
 		const root = document.documentElement;
 		if (
 			!document.startViewTransition ||
 			root.dataset.motion === 'off' ||
-			window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+			window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
+			navigation.from?.url.href === navigation.to?.url.href
 		)
 			return;
 
-		const rail = [...document.querySelectorAll('.rail a')].map((a) => new URL(a.href).pathname);
+		const rail = [...document.querySelectorAll('[data-rail] a')].map((a) => new URL(a.href).pathname);
 		const { nav, dir } = pageChange(navigation.from, navigation.to, rail);
 		root.dataset.nav = nav;
 		if (dir) root.dataset.dir = dir;
@@ -53,7 +57,9 @@
 				resolve();
 				await navigation.complete;
 			});
+			latest = transition;
 			transition.finished.finally(() => {
+				if (latest !== transition) return;
 				delete root.dataset.nav;
 				delete root.dataset.dir;
 			});

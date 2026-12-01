@@ -143,7 +143,7 @@
 		});
 </script>
 
-<div class="page" class:wide={teams.length > 0}>
+<div class="page" class:wide={teams.length > 0} data-no-ambient>
 	<Breadcrumb items={[{ label: String(year), href: `/${year}` }, { label: t('announce.title') }]} />
 	<h1>{t('announce.title')}</h1>
 

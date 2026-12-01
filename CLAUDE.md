@@ -159,7 +159,7 @@ Tests sit next to what they cover (`src/lib/*.test.js` for the helpers, `page.te
 - The theme lives in `front/src/routes/themes/synthwave.css`; components read its tokens and never test which theme is on.
 - An action that must reload the page with a redirect (as `/account`'s `motion`) confirms through the URL: it redirects to `?saved=<action>#<section id>`, and the page shows `account.saved` in that section and focuses it on mount as for a `form` result.
 - Scene layers are `position: fixed` and never scroll; the sun's bands come from `sunBands()` in `$lib/scene.js`, for the site and the images alike.
-- Every `@keyframes` and `animation` lives in the gated block at the end of `themes/synthwave.css`; components expose `data-slot` attributes and `--i`, never their own animations.
+- Every `@keyframes` and `animation` lives in the gated block at the end of `themes/synthwave.css`; components expose `data-slot` attributes and `--i`, never their own animations; restyles keep `data-slot` and `data-rail` (the root layout reads the rail's links for the page-change direction).
 
 ## Knowledge graph
 

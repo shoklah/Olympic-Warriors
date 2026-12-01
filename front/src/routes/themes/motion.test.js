@@ -103,3 +103,42 @@ describe('every other stylesheet', () => {
 		}
 	});
 });
+
+/** The gated style rules (an `@supports` looked into, a `@keyframes` skipped) running `name`. */
+function animating(body, name) {
+	return rules(body).flatMap(({ prelude, body: inner }) => {
+		if (prelude.startsWith('@keyframes')) return [];
+		if (prelude.startsWith('@supports')) return animating(inner, name);
+		return new RegExp(`animation\\s*:\\s*${name}\\b`).test(inner)
+			? [{ selectors: prelude.split(',').map((s) => s.trim()), body: inner }]
+			: [];
+	});
+}
+
+describe('the slots of the gated block', () => {
+	it('ignites a figure in 0.7s (DESIGN.md)', () => {
+		const [figure] = animating(gated, 'sw-ignite').filter((r) => r.selectors.some((s) => s.includes("'figure'")));
+
+		expect(figure.body).toMatch(/animation\s*:\s*sw-ignite 0\.7s/);
+	});
+
+	it('leaves the headings of a working page still ([data-no-ambient])', () => {
+		document.body.innerHTML = '<h2 id="free"></h2><div data-no-ambient><section><h2 id="work"></h2></section></div>';
+		const selectors = animating(gated, 'sw-flicker').flatMap((r) => r.selectors);
+		const stutters = (id) => selectors.some((s) => document.getElementById(id).matches(s));
+
+		expect(stutters('free')).toBe(true);
+		expect(stutters('work')).toBe(false);
+		document.body.innerHTML = '';
+	});
+
+	it('marks the builder, the announce page and the player sheet as working pages', () => {
+		for (const path of [
+			'src/routes/[year=year]/builder/+page.svelte',
+			'src/routes/[year=year]/announce/+page.svelte',
+			'src/lib/components/builder/PlayerSheet.svelte'
+		]) {
+			expect(readFileSync(path, 'utf8'), path).toMatch('data-no-ambient');
+		}
+	});
+});

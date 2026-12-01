@@ -295,7 +295,7 @@
 
 <svelte:window on:keydown={onKeydown} />
 
-<div class="page">
+<div class="page" data-no-ambient>
 	<Breadcrumb items={[{ label: String(year), href: `/${year}` }, { label: t('builder.title') }]} />
 	<h1>{t('builder.title')}</h1>
 
