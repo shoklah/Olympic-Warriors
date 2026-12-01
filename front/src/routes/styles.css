@@ -96,12 +96,15 @@ button:focus:not(:focus-visible) {
 
 /* DESIGN.md's panel padding; its look is the theme's. */
 .panel {
-	padding: 6px 18px;
+	/* the side padding, which the theme's winner sweep reads to reach the panel's edges */
+	--row-bleed: 18px;
+	padding: 6px var(--row-bleed);
 }
 
 @media (max-width: 599.98px) {
 	.panel {
-		padding: 4px 12px;
+		--row-bleed: 12px;
+		padding-block: 4px;
 	}
 }
 

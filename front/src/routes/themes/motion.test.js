@@ -141,4 +141,21 @@ describe('the slots of the gated block', () => {
 			expect(readFileSync(path, 'utf8'), path).toMatch('data-no-ambient');
 		}
 	});
+
+	// Without it the theme's sweep falls back to the row's width and stops at the panel's padding.
+	it('has the shared panel declare its side padding as --row-bleed, and every winner row sit on one', () => {
+		const styles = readFileSync('src/routes/styles.css', 'utf8');
+		expect(styles).toMatch('padding: 6px var(--row-bleed)');
+		expect(styles.match(/--row-bleed: \d+px/g)).toHaveLength(2);
+		for (const path of [
+			'src/routes/[year=year]/ranking/+page.svelte',
+			'src/routes/[year=year]/disciplines/[id]/+page.svelte',
+			'src/routes/players/+page.svelte'
+		]) {
+			const source = readFileSync(path, 'utf8');
+			expect(source, path).toMatch(' winner');
+			expect(source, path).toMatch(/class="[^"]*\bpanel\b/);
+			expect(source, path).not.toMatch('--row-bleed');
+		}
+	});
 });
