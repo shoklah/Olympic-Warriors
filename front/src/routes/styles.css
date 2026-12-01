@@ -84,6 +84,14 @@ button:focus:not(:focus-visible) {
 	padding: 0 1.25rem;
 }
 
+/* A text field's box; its look is the theme's. */
+.field {
+	width: 100%;
+	padding: 0.5rem 1rem;
+	font-family: inherit;
+	font-size: 1.25rem;
+}
+
 /* DESIGN.md's panel padding; its look is the theme's. */
 .panel {
 	padding: 6px 18px;

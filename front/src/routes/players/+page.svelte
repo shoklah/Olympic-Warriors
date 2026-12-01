@@ -34,6 +34,7 @@
 		<ol class="list panel" role="list">
 			{#each ranked as player, i}
 				{@const { shown, more } = shownPlaces(player.places)}
+				{@const enters = i < ENTER_ROWS}
 				<li>
 					<a
 						class="row ranked ranked-row"
@@ -43,8 +44,8 @@
 						class:bronze={player.position === 3}
 						href="/players/{player.id}"
 						data-testid="player-row"
-						data-slot="{i < ENTER_ROWS ? 'list-enter ' : ''}row{player.position === 1 ? ' winner' : ''}"
-						style={i < ENTER_ROWS ? `--i: ${i}` : undefined}
+						data-slot="{enters ? 'list-enter ' : ''}row{player.position === 1 ? ' winner' : ''}"
+						style={enters ? `--i: ${i}` : undefined}
 					>
 						<span class="position"><MedalRank rank={player.position} /></span>
 						<span class="avatar-cell"><Avatar photo={player.photo ?? null} name={player} size="2rem" lazy /></span>
@@ -67,7 +68,7 @@
 						</span>
 						<span class="visually-hidden">{spoken(player)}</span>
 						<span class="average" data-testid="average" aria-hidden="true">
-							<span class="num value ranked-value" data-slot={i < ENTER_ROWS ? 'figure' : undefined}>{formatAverage(player.average_rank, locale)}</span>
+							<span class="num value ranked-value" data-slot={enters ? 'figure' : undefined}>{formatAverage(player.average_rank, locale)}</span>
 							<span class="label long">{t('players.averageRank')}</span>
 							<span class="label short">{t('players.averageRankShort')}</span>
 						</span>

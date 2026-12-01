@@ -159,7 +159,6 @@
 					autocomplete="email"
 					value={emailResult?.email ?? account.email}
 					class="field"
-					class:invalid={blamed.emailAddress}
 					{...fieldState(blamed.emailAddress, 'email')}
 				/>
 			</div>
@@ -171,7 +170,6 @@
 					name="password"
 					autocomplete="current-password"
 					class="field"
-					class:invalid={blamed.emailPassword}
 					{...fieldState(blamed.emailPassword, 'email')}
 				/>
 			</div>
@@ -197,7 +195,6 @@
 					name="current"
 					autocomplete="current-password"
 					class="field"
-					class:invalid={blamed.currentPassword}
 					{...fieldState(blamed.currentPassword, 'password')}
 				/>
 			</div>
@@ -209,7 +206,6 @@
 					name="new"
 					autocomplete="new-password"
 					class="field"
-					class:invalid={blamed.newPassword}
 					{...fieldState(blamed.newPassword, 'password')}
 				/>
 			</div>
@@ -221,7 +217,6 @@
 					name="confirmation"
 					autocomplete="new-password"
 					class="field"
-					class:invalid={blamed.confirmation}
 					{...fieldState(blamed.confirmation, 'password')}
 				/>
 			</div>
@@ -282,7 +277,6 @@
 						spellcheck="false"
 						placeholder={t('account.confirmWordValue')}
 						class="field"
-						class:invalid={blamed.word}
 						{...fieldState(blamed.word, 'deactivate')}
 					/>
 				</div>
@@ -294,7 +288,6 @@
 						name="password"
 						autocomplete="current-password"
 						class="field"
-						class:invalid={blamed.deletePassword}
 						{...fieldState(blamed.deletePassword, 'deactivate')}
 					/>
 				</div>
@@ -359,31 +352,10 @@
 		font-weight: 600;
 	}
 
-	/* The claim page's underlined fields. */
-	input {
-		background: transparent;
-		color: var(--text);
-		border: 0;
-		border-bottom: 2px solid var(--line-strong);
-		width: 100%;
+	/* The theme's text field (.field), lower and smaller here. */
+	.field {
 		padding: 0.5rem 0.25rem;
-		font-family: inherit;
 		font-size: 1.1rem;
-		font-weight: 600;
-		transition: border-color 0.2s;
-	}
-
-	input::placeholder {
-		color: var(--muted);
-	}
-
-	input:focus-visible {
-		border-bottom-color: var(--primary);
-	}
-
-	input.invalid,
-	input.invalid:focus-visible {
-		border-bottom-color: var(--loss);
 	}
 
 	.error,

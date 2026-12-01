@@ -618,12 +618,11 @@
 
 	/* The label follows its input: disabled with it, and then never lit by the theme's hover. */
 	.file:disabled + label {
-		opacity: 0.35;
-		cursor: default;
 		color: var(--text);
 		border-color: var(--line-strong);
 	}
 
+	.file:disabled + label,
 	.choose button[aria-disabled='true'],
 	.actions button:disabled,
 	.actions button[aria-disabled='true'] {

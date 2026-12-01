@@ -25,7 +25,6 @@
     </p>{/if}
     <input name="username" placeholder={t('login.username')} value={form?.username ?? ''}
            class="field"
-           class:missing={form?.missing?.username}
            aria-invalid={form?.missing?.username ? 'true' : undefined}
            aria-describedby={form?.missing?.username ? 'username-error' : undefined} autofocus>
 
@@ -34,7 +33,6 @@
     </p>{/if}
     <input type="password" name="password" placeholder={t('login.password')}
            class="field"
-           class:missing={form?.missing?.password}
            aria-invalid={form?.missing?.password ? 'true' : undefined}
            aria-describedby={form?.missing?.password ? 'password-error' : undefined}>
 
@@ -83,31 +81,6 @@
         padding: 2rem 1.5rem;
     }
 
-    input {
-        background: transparent;
-        color: var(--text);
-        border: 0;
-        border-bottom: 2px solid var(--line-strong);
-        width: 100%;
-        padding: .5rem 1rem;
-        font-family: inherit;
-        font-size: 1.25rem;
-        font-weight: 600;
-        transition: border-color 0.2s;
-    }
-
-    input::placeholder {
-        color: var(--muted);
-    }
-
-    input:focus-visible {
-        border-bottom-color: var(--primary);
-    }
-
-    input.missing,
-    input.missing:focus-visible {
-        border-bottom-color: var(--loss);
-    }
 
     /* The theme's .button.primary, squarer and wider, with no edge. */
     button {

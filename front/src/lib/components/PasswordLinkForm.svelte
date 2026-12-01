@@ -121,7 +121,6 @@
 				autocomplete="new-password"
 				placeholder={t('claim.password')}
 				class="field"
-				class:invalid={passwordErrors.length > 0}
 				aria-invalid={passwordErrors.length > 0 ? 'true' : undefined}
 				aria-describedby={passwordDescription}
 			/>
@@ -142,7 +141,6 @@
 				autocomplete="new-password"
 				placeholder={t('claim.confirmation')}
 				class="field"
-				class:invalid={confirmationErrors.length > 0}
 				aria-invalid={confirmationErrors.length > 0 ? 'true' : undefined}
 				aria-describedby={confirmationErrors.length > 0 ? `${prefix}-confirmation-errors` : undefined}
 			/>
@@ -248,31 +246,6 @@
 		gap: 0.5rem;
 	}
 
-	input {
-		background: transparent;
-		color: var(--text);
-		border: 0;
-		border-bottom: 2px solid var(--line-strong);
-		width: 100%;
-		padding: 0.5rem 1rem;
-		font-family: inherit;
-		font-size: 1.25rem;
-		font-weight: 600;
-		transition: border-color 0.2s;
-	}
-
-	input::placeholder {
-		color: var(--muted);
-	}
-
-	input:focus-visible {
-		border-bottom-color: var(--primary);
-	}
-
-	input.invalid,
-	input.invalid:focus-visible {
-		border-bottom-color: var(--loss);
-	}
 
 	/* The theme's .button.primary, squarer and wider, with no edge. */
 	.submit {

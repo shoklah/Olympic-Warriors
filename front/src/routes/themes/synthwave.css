@@ -165,9 +165,28 @@ h2 {
 	outline-offset: 2px;
 }
 
+/* A text field (`.field`, its box in styles.css): an underline, amber on focus with no ring,
+   `--loss` when refused (`aria-invalid`), focused or not. */
+.field {
+	background: transparent;
+	color: var(--text);
+	border: 0;
+	border-bottom: 2px solid var(--line-strong);
+	font-weight: 600;
+	transition: border-color 0.2s;
+}
+
+:where(.field)::placeholder {
+	color: var(--muted);
+}
+
 .field:where(:focus-visible) {
 	outline: none;
 	border-bottom-color: var(--primary);
+}
+
+.field:where([aria-invalid='true']) {
+	border-bottom-color: var(--loss);
 }
 
 /* The controls' look (DESIGN.md's label type, its box in styles.css): `.button` is the outlined
@@ -236,24 +255,23 @@ h2 {
 
 /* A list of result rows (`.ranked-row`, its figure `.ranked-value`): the hover, the value in
    ink, the winner's (`.gold`) gold and glowing, a zero (`.zero`) muted and never glowing, in
-   the winner's row too. */
+   the winner's row too: all at 0,1,0, so the zero, last, wins over the gold. */
 .ranked-row:where(:hover) {
 	background: var(--row-hover);
-	text-decoration: none;
 }
 
 .ranked-value {
 	color: var(--ink);
 }
 
+:where(.ranked-row.gold) .ranked-value {
+	color: var(--gold);
+	text-shadow: var(--glow-value);
+}
+
 .ranked-value:where(.zero) {
 	color: var(--muted);
 	text-shadow: none;
-}
-
-.ranked-row:where(.gold) .ranked-value:where(:not(.zero)) {
-	color: var(--gold);
-	text-shadow: var(--glow-value);
 }
 
 @media (max-width: 599.98px) {

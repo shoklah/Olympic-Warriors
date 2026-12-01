@@ -15,6 +15,15 @@ const tokens = (source, selector) => {
 
 const synthwave = tokens(theme, ':root');
 
+/** Every `.svelte` file under src as [path, source], read once. */
+const svelteSources = readdirSync('src', { recursive: true })
+	.map((path) => path.replaceAll('\\', '/'))
+	.filter((path) => path.endsWith('.svelte'))
+	.map((path) => [path, readFileSync(`src/${path}`, 'utf8')]);
+
+/** The paths of the `.svelte` files whose source `test` accepts. */
+const svelteWhere = (test) => svelteSources.filter(([, source]) => test(source)).map(([path]) => path);
+
 /** WCAG 2 contrast ratio of two `#rrggbb` colours. */
 const contrast = (a, b) => {
 	const luminance = (hex) => {
@@ -193,9 +202,6 @@ const rule = (selector, source = css) => {
 	return source.slice(source.indexOf('{', at) + 1, source.indexOf('}', at));
 };
 
-/** The winner's value: the one shared selector at 0,2,0. */
-const GOLD_VALUE = '.ranked-row:where(.gold) .ranked-value:where(:not(.zero))';
-
 /** Every selector of `source`, at-rules' inner rules included, one per comma-separated part. */
 const ruleSelectors = (source) =>
 	[...source.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]+)\{/g)]
@@ -294,18 +300,26 @@ describe('component style blocks', () => {
 			.flatMap(ruleSelectors)
 			.filter((s) => /^\.(button|panel|meter|sheet|field|ranked-value)\b/.test(s) || s.includes('.ranked-value'));
 		expect(shared.some((s) => s.startsWith('.button'))).toBe(true);
-		for (const selector of shared) {
-			const expected = selector === GOLD_VALUE ? [0, 2, 0] : [0, 1, 0];
-			expect(specificity(selector), selector).toEqual(expected);
-		}
+		for (const selector of shared) expect(specificity(selector), selector).toEqual([0, 1, 0]);
 	});
 
-	// A zero stays muted in the winner's row too: the gold rule never reaches a `.zero` value,
-	// so the shared zero rule needs no scoped copy.
-	it('the gold value skips a zero', () => {
-		expect(ruleSelectors(theme)).toContain(GOLD_VALUE);
-		expect(GOLD_VALUE).toMatch(/:where\(:not\(\.zero\)\)$/);
+	// A zero stays muted in the winner's row too: the zero rule, at the gold rule's 0,1,0, comes
+	// after it, so the shared zero rule needs no scoped copy.
+	it('the gold value yields to a zero', () => {
+		const gold = theme.indexOf(':where(.ranked-row.gold) .ranked-value {');
+		const zero = theme.indexOf('.ranked-value:where(.zero) {');
+		expect(gold).toBeGreaterThan(-1);
+		expect(zero).toBeGreaterThan(gold);
 		expect(rule('.ranked-value:where(.zero)', theme)).toMatch(/text-shadow:\s*none;/);
+	});
+
+	// A refused field keeps its loss edge when focused: the refusal comes after the focus.
+	it('the field refusal wins over its focus', () => {
+		expect(rule('.field', theme)).toMatch(/border-bottom:\s*2px solid var\(--line-strong\)/);
+		const focus = theme.indexOf('.field:where(:focus-visible) {');
+		const refused = theme.indexOf(".field:where([aria-invalid='true']) {");
+		expect(focus).toBeGreaterThan(-1);
+		expect(refused).toBeGreaterThan(focus);
 	});
 
 	// The theme draws the focus ring and a text field's focus once; a component keeps only
@@ -335,56 +349,42 @@ describe('component style blocks', () => {
 	it('the panel recipe lives in the theme', () => {
 		expect(rule('.panel', theme)).toMatch(/box-shadow:\s*var\(--glow-panel\);/);
 		expect(synthwave['--panel-over-text']).toBe('linear-gradient(var(--panel), var(--panel)), var(--bg)');
-		const copies = readdirSync('src', { recursive: true })
-			.map((path) => path.replaceAll('\\', '/'))
-			.filter((path) => path.endsWith('.svelte'))
-			.filter((path) => /var\(--glow-panel\)|linear-gradient\(var\(--panel\), var\(--panel\)\)/.test(readFileSync(`src/${path}`, 'utf8')));
-		expect(copies).toEqual([]);
+		expect(svelteWhere((source) => /var\(--glow-panel\)|linear-gradient\(var\(--panel\), var\(--panel\)\)/.test(source))).toEqual([]);
 	});
 
 	// A list of result rows takes the theme's ranked-row rules: the hover, the value's colour,
 	// the winner's gold glow and the muted zero are written once, in the theme.
 	it('the ranked-row recipe lives in the theme', () => {
 		expect(rule('.ranked-row:where(:hover)', theme)).toMatch(/background:\s*var\(--row-hover\);/);
-		expect(rule(GOLD_VALUE, theme)).toMatch(/text-shadow:\s*var\(--glow-value\);/);
-		const svelte = readdirSync('src', { recursive: true })
-			.map((path) => path.replaceAll('\\', '/'))
-			.filter((path) => path.endsWith('.svelte'));
+		expect(rule(':where(.ranked-row.gold) .ranked-value', theme)).toMatch(/text-shadow:\s*var\(--glow-value\);/);
 		const ranked = [
 			'routes/[year=year]/ranking/+page.svelte',
 			'routes/[year=year]/disciplines/[id]/+page.svelte',
 			'routes/players/+page.svelte',
 			'lib/components/AllTimeTable.svelte'
 		];
-		expect(svelte).toEqual(expect.arrayContaining(ranked));
-		expect(svelte.filter((path) => readFileSync(`src/${path}`, 'utf8').includes('var(--glow-value)'))).toEqual([]);
-		expect(ranked.filter((path) => readFileSync(`src/${path}`, 'utf8').includes('var(--row-hover)'))).toEqual([]);
-		expect(ranked.filter((path) => /\.zero\s*\{/.test(readFileSync(`src/${path}`, 'utf8')))).toEqual([]);
+		const sources = new Map(svelteSources);
+		expect([...sources.keys()]).toEqual(expect.arrayContaining(ranked));
+		expect(svelteWhere((source) => source.includes('var(--glow-value)'))).toEqual([]);
+		expect(ranked.filter((path) => sources.get(path).includes('var(--row-hover)'))).toEqual([]);
+		expect(ranked.filter((path) => /\.zero\s*\{/.test(sources.get(path)))).toEqual([]);
 	});
 
 	// A title shrinking to its longest word (`--chars`) takes `.fit-title`: the formula is written
 	// once, in styles.css.
 	it('the fitted title lives in styles.css', () => {
 		expect(rule('.fit-title')).toMatch(/font-size:\s*min\(1em, 100cqi \/ var\(--chars\) \/ 0\.85\);/);
-		const copies = readdirSync('src', { recursive: true })
-			.map((path) => path.replaceAll('\\', '/'))
-			.filter((path) => path.endsWith('.svelte'))
-			.filter((path) => readFileSync(`src/${path}`, 'utf8').includes('var(--chars)'));
-		expect(copies).toEqual([]);
+		expect(svelteWhere((source) => source.includes('var(--chars)'))).toEqual([]);
 	});
 
 	// `.field` is the theme's text-field class only; a label-and-input wrapper is `.entry`.
 	it('puts the theme field class on inputs only', () => {
-		const others = readdirSync('src', { recursive: true })
-			.map((path) => path.replaceAll('\\', '/'))
-			.filter((path) => path.endsWith('.svelte'))
-			.flatMap((path) => {
-				const source = readFileSync(`src/${path}`, 'utf8');
-				return [...source.matchAll(/class="[^"]*\bfield\b[^"]*"/g)]
-					.map((m) => source.slice(0, m.index).match(/<([\w-]+)[^<]*$/)[1])
-					.filter((tag) => tag !== 'input')
-					.map((tag) => `${path}: <${tag}>`);
-			});
+		const others = svelteSources.flatMap(([path, source]) =>
+			[...source.matchAll(/class="[^"]*\bfield\b[^"]*"/g)]
+				.map((m) => source.slice(0, m.index).match(/<([\w-]+)[^<]*$/)[1])
+				.filter((tag) => tag !== 'input')
+				.map((tag) => `${path}: <${tag}>`)
+		);
 		expect(others).toEqual([]);
 	});
 

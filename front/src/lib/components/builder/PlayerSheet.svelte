@@ -545,10 +545,6 @@
 		gap: 0.375rem;
 		margin-top: 1rem;
 	}
-	/* The theme's .button.primary at the builder's smaller label, like the toolbars behind the sheet. */
-	.swap button.primary {
-		font-size: 0.75rem;
-	}
 	.reason {
 		margin: 0;
 		font-size: 0.8125rem;
@@ -569,9 +565,11 @@
 	.effect li.bad {
 		color: var(--loss);
 	}
-	/* The theme's .button and .button.primary at the builder's smaller label: « Fermer » filled
-	   amber, the compare buttons outlined with no fill of their own. */
-	.actions button {
+	/* The theme's .button and .button.primary at the builder's smaller label, like the toolbars
+	   behind the sheet: « Fermer » and « Échanger » filled amber, the compare buttons outlined with
+	   no fill of their own. */
+	.actions button,
+	.swap button.primary {
 		font-size: 0.75rem;
 	}
 	.actions button.ghost {
