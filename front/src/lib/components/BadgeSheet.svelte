@@ -204,7 +204,7 @@
 		{/if}
 
 		<div class="actions">
-			<button type="button" on:click={close}>{t('badge.close')}</button>
+			<button type="button" class="button primary" on:click={close}>{t('badge.close')}</button>
 		</div>
 	</div>
 {/if}
@@ -215,24 +215,6 @@
 		inset: 0;
 		background: var(--scrim);
 		z-index: 30;
-	}
-
-	.sheet {
-		position: fixed;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		z-index: 31;
-		/* A panel over the page's own text: layered on the page colour, so nothing shows through. */
-		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
-		border: 1px solid var(--line-strong);
-		box-shadow: var(--glow-panel);
-		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-		padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
-		max-height: 90vh;
-		max-height: 90dvh;
-		overflow-y: auto;
-		overscroll-behavior: contain;
 	}
 
 	.medallion {
@@ -386,8 +368,6 @@
 
 	.detail a:focus-visible,
 	.count a:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 		border-radius: 2px;
 	}
 
@@ -412,42 +392,5 @@
 	.actions {
 		display: flex;
 		justify-content: center;
-	}
-
-	/* A control in the label type, filled amber and dimmed on hover. */
-	.actions button {
-		min-height: 44px;
-		padding: 0 1.25rem;
-		border-radius: var(--radius-pill);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		background: var(--primary);
-		color: var(--on-primary);
-		border: 1px solid var(--primary);
-		cursor: pointer;
-	}
-
-	.actions button:hover {
-		opacity: 0.8;
-	}
-
-	.actions button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
-	@media (min-width: 1000px) {
-		.sheet {
-			left: 50%;
-			right: auto;
-			bottom: auto;
-			top: 50%;
-			width: 420px;
-			transform: translate(-50%, -50%);
-			border-radius: var(--radius-lg);
-		}
 	}
 </style>

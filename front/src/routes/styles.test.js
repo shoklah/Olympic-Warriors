@@ -15,6 +15,15 @@ const tokens = (source, selector) => {
 
 const synthwave = tokens(theme, ':root');
 
+/** Every `.svelte` file under src as [path, source], read once. */
+const svelteSources = readdirSync('src', { recursive: true })
+	.map((path) => path.replaceAll('\\', '/'))
+	.filter((path) => path.endsWith('.svelte'))
+	.map((path) => [path, readFileSync(`src/${path}`, 'utf8')]);
+
+/** The paths of the `.svelte` files whose source `test` accepts. */
+const svelteWhere = (test) => svelteSources.filter(([, source]) => test(source)).map(([path]) => path);
+
 /** WCAG 2 contrast ratio of two `#rrggbb` colours. */
 const contrast = (a, b) => {
 	const luminance = (hex) => {
@@ -193,6 +202,30 @@ const rule = (selector, source = css) => {
 	return source.slice(source.indexOf('{', at) + 1, source.indexOf('}', at));
 };
 
+/** Every selector of `source`, at-rules' inner rules included, one per comma-separated part. */
+const ruleSelectors = (source) =>
+	[...source.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]+)\{/g)]
+		.map((m) => m[1].trim())
+		.filter((head) => !head.startsWith('@'))
+		.flatMap((head) => head.split(/,(?![^(]*\))/).map((part) => part.trim().replace(/\s+/g, ' ')));
+
+/** [ids, classes, types] of a selector; `:where(...)` counts nothing, `:not`/`:is` count their arguments. */
+const specificity = (selector) => {
+	let rest = selector;
+	for (let at = rest.indexOf(':where('); at !== -1; at = rest.indexOf(':where(')) {
+		let depth = 0;
+		let end = at + ':where'.length;
+		for (; end < rest.length; end++) {
+			if (rest[end] === '(') depth++;
+			else if (rest[end] === ')' && --depth === 0) break;
+		}
+		rest = rest.slice(0, at) + rest.slice(end + 1);
+	}
+	rest = rest.replace(/::[\w-]+/g, '');
+	const count = (pattern) => rest.match(pattern)?.length ?? 0;
+	return [count(/#[\w-]+/g), count(/\.[\w-]+|\[[^\]]*\]|:(?!not\(|is\()[\w-]+/g), count(/(^|[\s>+~(,])[a-z][\w-]*/gi)];
+};
+
 // Hugo, 2026-09-24: no underline at rest on links among text; the underline shows on hover
 // and keyboard focus only. A known WCAG 1.4.1 gap on touch screens, documented in the
 // accent cues spec.
@@ -241,13 +274,118 @@ describe('component style blocks', () => {
 		.map((path) => [path, readFileSync(`src/${path}`, 'utf8').match(/<style>([\s\S]*?)<\/style>/)?.[1]])
 		.filter(([, css]) => css);
 
-	// The announce page's downloads are locked by `aria-disabled` while one runs (focus stays on
-	// them): a hover rule of theirs skips that state as well as `:disabled`.
-	it('lights no busy download of the announce page on hover', () => {
-		const [, css] = files.find(([path]) => path === 'routes/[year=year]/announce/+page.svelte');
-		const hovers = (css.match(/[^{}]*:hover[^{}]*\{/g) ?? []).filter((s) => /\.(submit|pill)/.test(s));
-		expect(hovers.length).toBeGreaterThan(0);
-		expect(hovers.filter((s) => !s.includes(":not([aria-disabled='true'])"))).toEqual([]);
+	// A button locked by `aria-disabled` while a request runs (focus stays on it), like the announce
+	// page's downloads, never lights up under the pointer, nor does a `:disabled` one.
+	it('the theme button never lights up when disabled', () => {
+		const hovers = ruleSelectors(theme).filter((s) => s.startsWith('.button') && s.includes(':hover'));
+		expect(hovers).toHaveLength(2);
+		expect(hovers.filter((s) => !s.includes(":not(:disabled, [aria-disabled='true'])"))).toEqual([]);
+		const [outlined] = hovers.filter((s) => !s.includes('.button:where(.primary)'));
+		expect(outlined).toContain(':not(.primary)');
+		const filled = rule(hovers.find((s) => s.includes('.button:where(.primary)')), theme);
+		expect(filled).toMatch(/opacity:/);
+		expect(filled).not.toMatch(/(^|[\s;])color:/);
+	});
+
+	// A link drawn as a button never takes the global link underline on hover.
+	it('underlines no link drawn as a button', () => {
+		expect(rule('a:where(:not(.button)):hover')).toMatch(/text-decoration:\s*underline;/);
+		expect(() => rule('a:hover')).toThrow();
+	});
+
+	// The shared rules wrap their states in :where(), so any component's scoped rule (0,2,0 at
+	// least) beats them whatever the order the stylesheets load in.
+	it('shared rules stay at 0,1,0', () => {
+		const shared = [theme, css]
+			.flatMap(ruleSelectors)
+			.filter((s) => /^\.(button|panel|meter|sheet|field|ranked-value)\b/.test(s) || s.includes('.ranked-value'));
+		expect(shared.some((s) => s.startsWith('.button'))).toBe(true);
+		for (const selector of shared) expect(specificity(selector), selector).toEqual([0, 1, 0]);
+	});
+
+	// A zero stays muted in the winner's row too: the zero rule, at the gold rule's 0,1,0, comes
+	// after it, so the shared zero rule needs no scoped copy.
+	it('the gold value yields to a zero', () => {
+		const gold = theme.indexOf(':where(.ranked-row.gold) .ranked-value {');
+		const zero = theme.indexOf('.ranked-value:where(.zero) {');
+		expect(gold).toBeGreaterThan(-1);
+		expect(zero).toBeGreaterThan(gold);
+		expect(rule('.ranked-value:where(.zero)', theme)).toMatch(/text-shadow:\s*none;/);
+	});
+
+	// A refused field keeps its loss edge when focused: the refusal comes after the focus.
+	it('the field refusal wins over its focus', () => {
+		expect(rule('.field', theme)).toMatch(/border-bottom:\s*2px solid var\(--line-strong\)/);
+		const focus = theme.indexOf('.field:where(:focus-visible) {');
+		const refused = theme.indexOf(".field:where([aria-invalid='true']) {");
+		expect(focus).toBeGreaterThan(-1);
+		expect(refused).toBeGreaterThan(focus);
+	});
+
+	// The theme draws the focus ring and a text field's focus once; a component keeps only
+	// what differs. A selector whose focused element is not its subject (`:focus-visible + label`,
+	// `:focus-visible::after`) is not a copy: the theme's rule never reaches that element.
+	it('no component repeats the theme focus ring', () => {
+		const declarations = (body) =>
+			body
+				.replace(/\/\*[\s\S]*?\*\//g, '')
+				.split(';')
+				.map((d) => d.trim().replace(/\s+/g, ' '))
+				.filter(Boolean)
+				.sort()
+				.join('; ');
+		const shared = [rule(':focus-visible', theme), rule('.field:where(:focus-visible)', theme)].map(declarations);
+		const copies = files.flatMap(([path, css]) =>
+			[...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]*:focus-visible[^{};]*)\{([^{}]*)\}/g)]
+				.filter(([, selector]) => selector.split(/,(?![^(]*\))/).some((part) => part.trim().endsWith(':focus-visible')))
+				.filter(([, , body]) => shared.includes(declarations(body)))
+				.map(([, selector]) => `${path}: ${selector.trim().replace(/\s+/g, ' ')}`)
+		);
+		expect(copies).toEqual([]);
+	});
+
+	// The panel's glow and the panel-over-text fill are written once, in the theme: a component
+	// takes `.panel` (or `var(--panel-over-text)`) and keeps only what differs.
+	it('the panel recipe lives in the theme', () => {
+		expect(rule('.panel', theme)).toMatch(/box-shadow:\s*var\(--glow-panel\);/);
+		expect(synthwave['--panel-over-text']).toBe('linear-gradient(var(--panel), var(--panel)), var(--bg)');
+		expect(svelteWhere((source) => /var\(--glow-panel\)|linear-gradient\(var\(--panel\), var\(--panel\)\)/.test(source))).toEqual([]);
+	});
+
+	// A list of result rows takes the theme's ranked-row rules: the hover, the value's colour,
+	// the winner's gold glow and the muted zero are written once, in the theme.
+	it('the ranked-row recipe lives in the theme', () => {
+		expect(rule('.ranked-row:where(:hover)', theme)).toMatch(/background:\s*var\(--row-hover\);/);
+		expect(rule(':where(.ranked-row.gold) .ranked-value', theme)).toMatch(/text-shadow:\s*var\(--glow-value\);/);
+		const ranked = [
+			'routes/[year=year]/ranking/+page.svelte',
+			'routes/[year=year]/disciplines/[id]/+page.svelte',
+			'routes/players/+page.svelte',
+			'lib/components/AllTimeTable.svelte'
+		];
+		const sources = new Map(svelteSources);
+		expect([...sources.keys()]).toEqual(expect.arrayContaining(ranked));
+		expect(svelteWhere((source) => source.includes('var(--glow-value)'))).toEqual([]);
+		expect(ranked.filter((path) => sources.get(path).includes('var(--row-hover)'))).toEqual([]);
+		expect(ranked.filter((path) => /\.zero\s*\{/.test(sources.get(path)))).toEqual([]);
+	});
+
+	// A title shrinking to its longest word (`--chars`) takes `.fit-title`: the formula is written
+	// once, in styles.css.
+	it('the fitted title lives in styles.css', () => {
+		expect(rule('.fit-title')).toMatch(/font-size:\s*min\(1em, 100cqi \/ var\(--chars\) \/ 0\.85\);/);
+		expect(svelteWhere((source) => source.includes('var(--chars)'))).toEqual([]);
+	});
+
+	// `.field` is the theme's text-field class only; a label-and-input wrapper is `.entry`.
+	it('puts the theme field class on inputs only', () => {
+		const others = svelteSources.flatMap(([path, source]) =>
+			[...source.matchAll(/class="[^"]*\bfield\b[^"]*"/g)]
+				.map((m) => source.slice(0, m.index).match(/<([\w-]+)[^<]*$/)[1])
+				.filter((tag) => tag !== 'input')
+				.map((tag) => `${path}: <${tag}>`)
+		);
+		expect(others).toEqual([]);
 	});
 
 	it.each(files)('%s declares each top-level selector once', (_path, css) => {

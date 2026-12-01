@@ -6,6 +6,7 @@
 	import MedalRank from '$lib/components/MedalRank.svelte';
 	import PhotoEditor from '$lib/components/PhotoEditor.svelte';
 	import PlaceList from '$lib/components/PlaceList.svelte';
+	import SectionTabs from '$lib/components/SectionTabs.svelte';
 	import Showcase from '$lib/components/Showcase.svelte';
 	import { badgeCollection } from '$lib/badges';
 	import { disciplinePath } from '$lib/edition';
@@ -99,24 +100,14 @@
 		{/if}
 	</div>
 
-	<nav class="tabs" aria-label={t('profile.tabs')}>
-		<a
-			class="tab"
-			data-slot="tab"
-			href="?"
-			data-sveltekit-noscroll
-			data-sveltekit-keepfocus
-			aria-current={tab === 'profile' ? 'page' : undefined}>{t('profile.tab.profile')}</a
-		>
-		<a
-			class="tab"
-			data-slot="tab"
-			href="?tab=badges"
-			data-sveltekit-noscroll
-			data-sveltekit-keepfocus
-			aria-current={tab === 'badges' ? 'page' : undefined}>{t('profile.tab.badges')}</a
-		>
-	</nav>
+	<SectionTabs
+		label={t('profile.tabs')}
+		tabs={[
+			{ href: '?', label: t('profile.tab.profile'), current: tab === 'profile' },
+			{ href: '?tab=badges', label: t('profile.tab.badges'), current: tab === 'badges' }
+		]}
+		--tabs-gap="1.4rem"
+	/>
 
 	{#if owner}
 		<PhotoEditor
@@ -143,11 +134,11 @@
 	{:else}
 		<div data-slot="push">
 			<div class="figures">
-				<div class="figure" data-testid="average-rank">
+				<div class="figure panel" data-testid="average-rank">
 					<span class="label">{t('profile.averageRank')}</span>
 					<span class="num value">{formatAverage(profile.average_rank, locale)}</span>
 				</div>
-				<div class="figure" data-testid="best-discipline">
+				<div class="figure panel" data-testid="best-discipline">
 					<span class="label">{t('profile.bestDiscipline', { n: Math.max(best.count, 1) })}</span>
 					{#if best.count > 0}
 						<ul class="best-list" role="list">
@@ -163,13 +154,13 @@
 						<span class="num value">—</span>
 					{/if}
 				</div>
-				<a class="figure count-card" href="?tab=badges" data-sveltekit-noscroll data-testid="badge-count">
+				<a class="figure count-card panel" href="?tab=badges" data-sveltekit-noscroll data-testid="badge-count">
 					<span class="label">{t('profile.badges')}</span>
 					<span class="value"
 						><span class="num">{collection.earned}</span> <span class="num total">/ {collection.total}</span></span
 					>
-					<span class="bar" aria-hidden="true"
-						><span style="width: {(100 * collection.earned) / collection.total}%"></span></span
+					<span class="bar meter" aria-hidden="true"
+						><span class="meter-fill" style="width: {(100 * collection.earned) / collection.total}%"></span></span
 					>
 					<span class="visually-hidden">{t('profile.seeCollection')}</span>
 				</a>
@@ -185,7 +176,7 @@
 			{/if}
 
 			<h2>{t('profile.editions')}</h2>
-			<ul class="editions" role="list">
+			<ul class="editions panel" role="list">
 				{#each profile.editions as edition}
 					{@const status = editionStatus(edition, startOf(edition.year), today)}
 					<li class="edition" data-testid="edition-row">
@@ -211,7 +202,7 @@
 
 			{#if disciplines.length > 0}
 				<h2>{t('profile.byDiscipline')}</h2>
-				<ul class="disciplines" role="list">
+				<ul class="disciplines panel" role="list">
 					{#each disciplines as d}
 						<!-- The row links to the discipline's all-time table, on the page of the edition
 						     where this person last placed in it (a plain row from a server without `latest`). -->
@@ -297,11 +288,6 @@
 		stroke-linejoin: round;
 	}
 
-	.camera:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
 	.who {
 		display: flex;
 		flex-direction: column;
@@ -372,50 +358,6 @@
 	}
 
 	.position:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-		border-radius: 2px;
-	}
-
-	/* The tabs sit on a panel: on a phone their row crosses the sun's lit bands. */
-	.tabs {
-		display: flex;
-		gap: 2rem;
-		margin: 0 0 1.4rem;
-		padding: 0 18px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
-	}
-
-	/* DESIGN.md's tabs: Orbitron labels; the current one gold, underlined and glowing. */
-	.tab {
-		padding: 0.9em 0.1em 0.75em;
-		border-bottom: 2px solid transparent;
-		color: var(--muted);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.85rem;
-		text-transform: uppercase;
-		letter-spacing: 0.15em;
-		text-decoration: none;
-	}
-
-	.tab:hover {
-		color: var(--primary);
-		text-decoration: none;
-	}
-
-	.tab[aria-current='page'] {
-		color: var(--gold);
-		border-bottom-color: var(--gold);
-		text-shadow: var(--glow-current);
-	}
-
-	.tab:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 		border-radius: 2px;
 	}
 
@@ -450,17 +392,13 @@
 		}
 	}
 
-	/* Each figure on DESIGN.md's panel; the badge count is a link, amber on hover. */
+	/* Each figure on the theme's panel; the badge count is a link, amber on hover. */
 	.figure {
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
 		min-width: 0;
 		padding: 10px 12px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 
 	.count-card {
@@ -477,11 +415,6 @@
 		color: var(--primary);
 	}
 
-	.count-card:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
 	.value {
 		margin-top: auto;
 		font-size: 2.1rem;
@@ -494,19 +427,9 @@
 		color: var(--muted);
 	}
 
-	/* DESIGN.md's chart colours: an amber fill on a sunken track with a hairline edge. */
+	/* The theme's meter, at its own height. */
 	.count-card .bar {
 		height: 6px;
-		border: 1px solid var(--line);
-		border-radius: var(--radius-pill);
-		background: var(--bg-sunken);
-		overflow: hidden;
-	}
-
-	.count-card .bar span {
-		display: block;
-		height: 100%;
-		background: var(--primary);
 	}
 
 	.best-list {
@@ -553,15 +476,10 @@
 		color: var(--ink);
 	}
 
-	/* DESIGN.md's panel: each list is one, its rows split by hairlines. */
+	/* The theme's panel: each list is one, its rows split by hairlines. */
 	.editions,
 	.disciplines {
 		margin: 0 0 2rem;
-		padding: 6px 18px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 		list-style: none;
 	}
 
@@ -587,8 +505,6 @@
 
 	.year:focus-visible,
 	.team:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 		border-radius: 2px;
 	}
 
@@ -644,8 +560,6 @@
 	}
 
 	a.discipline:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 		border-radius: 2px;
 	}
 
@@ -657,18 +571,6 @@
 	.discipline .name {
 		min-width: 0;
 		overflow-wrap: anywhere;
-	}
-
-	@media (max-width: 599.98px) {
-		.tabs {
-			gap: 1.4rem;
-			padding: 0 12px;
-		}
-
-		.editions,
-		.disciplines {
-			padding: 4px 12px;
-		}
 	}
 
 </style>

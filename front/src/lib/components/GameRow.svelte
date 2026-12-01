@@ -51,7 +51,7 @@
 			{:else if !isPlayed}
 				<span class="score num unplayed">— : —</span>
 			{:else}
-				<span class="score pending">{t('game.played')}</span>
+				<span class="score pending label">{t('game.played')}</span>
 			{/if}
 			<span class="team right {team2Class}">{name2}</span>
 		</button>
@@ -72,7 +72,7 @@
 			{:else if !isPlayed}
 				<span class="score num unplayed">— : —</span>
 			{:else}
-				<span class="score pending">{t('game.played')}</span>
+				<span class="score pending label">{t('game.played')}</span>
 			{/if}
 
 			{#if team2Href && !own2}
@@ -163,8 +163,6 @@
 	}
 
 	.team:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 		border-radius: 2px;
 	}
 
@@ -190,13 +188,9 @@
 		text-shadow: none;
 	}
 
-	/* A status in words: the label type. */
+	/* A status in words: the label type (.label), over what .score sets. */
 	.score.pending {
-		font-family: var(--font-display);
-		font-weight: 500;
 		font-size: 0.75rem;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
 		color: var(--muted);
 		text-shadow: none;
 	}
@@ -244,7 +238,6 @@
 	}
 
 	.teams.edit:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: 4px;
 		border-radius: 2px;
 	}

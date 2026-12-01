@@ -97,7 +97,7 @@
 	>
 		<h2 id="player-sheet-title">{name}</h2>
 {#if picking}
-		<h3>{t('builder.compare.pick', { name })}</h3>
+		<h3 class="label">{t('builder.compare.pick', { name })}</h3>
 		<input
 			class="search"
 			type="search"
@@ -159,14 +159,14 @@
 							<div class="cell">
 								{#if row.lead === 'a'}<span class="lead">{t('builder.compare.lead', { n: row.delta })}</span>{/if}
 								<span class="value num">{shown(row.a)}</span>
-								<span class="track" aria-hidden="true"><span class="fill" style="width: {row.a * 10}%"></span></span>
+								<span class="track meter" aria-hidden="true"><span class="fill meter-fill" style="width: {row.a * 10}%"></span></span>
 							</div>
 							{#if row.aEstimated}<span class="note">{t('builder.preview.estimated')}</span>{/if}
 						</td>
 						<th scope="row">{row.name}</th>
 						<td class="b" class:estimated={row.bEstimated}>
 							<div class="cell">
-								<span class="track" aria-hidden="true"><span class="fill" style="width: {row.b * 10}%"></span></span>
+								<span class="track meter" aria-hidden="true"><span class="fill meter-fill" style="width: {row.b * 10}%"></span></span>
 								<span class="value num">{shown(row.b)}</span>
 								{#if row.lead === 'b'}<span class="lead">{t('builder.compare.lead', { n: row.delta })}</span>{/if}
 							</div>
@@ -189,7 +189,7 @@
 		<div class="swap">
 			<button
 				type="button"
-				class="primary"
+				class="button primary"
 				disabled={swapReason !== null}
 				aria-describedby={swapReason ? 'swap-reason' : undefined}
 				on:click={() => dispatch('swap', { a: player.id, b: other.id })}
@@ -198,7 +198,7 @@
 		</div>
 		<div class="effect" aria-live="polite">
 			{#if swapView}
-				<h3>{t('builder.compare.preview')}</h3>
+				<h3 class="label">{t('builder.compare.preview')}</h3>
 				<ul>
 					{#each swapView.teams as row (row.index)}
 						{@const d = direction(row.before, row.after)}
@@ -236,12 +236,12 @@
 			</div>
 		</dl>
 
-		<h3>{t('builder.preview.skills')}</h3>
+		<h3 class="label">{t('builder.preview.skills')}</h3>
 		<ul class="bars">
 			{#each profile.bars as bar (bar.identifier)}
 				<li class:estimated={bar.estimated}>
 					<span class="skill">{bar.name}</span>
-					<span class="track" aria-hidden="true"><span class="fill" style="width: {bar.value * 10}%"></span></span>
+					<span class="track meter" aria-hidden="true"><span class="fill meter-fill" style="width: {bar.value * 10}%"></span></span>
 					<span class="value num">{shown(bar.value)}</span>
 					{#if bar.estimated}<span class="note">{t('builder.preview.estimated')}</span>{/if}
 				</li>
@@ -249,7 +249,7 @@
 		</ul>
 		{#if profile.incomplete}<p class="incomplete">{t('builder.incomplete')}</p>{/if}
 
-		<h3>{t('builder.preview.sports')}</h3>
+		<h3 class="label">{t('builder.preview.sports')}</h3>
 		{#if profile.sports.length === 0}
 			<p class="none">{t('builder.preview.noSports')}</p>
 		{:else}
@@ -273,12 +273,12 @@
 
 		<div class="actions">
 			{#if comparing}
-				<button type="button" class="ghost" data-compare-action on:click={openPicker}>{t('builder.compare.change')}</button>
-				<button type="button" class="ghost" on:click={() => dispatch('uncompare')}>{t('builder.compare.close')}</button>
+				<button type="button" class="button ghost" data-compare-action on:click={openPicker}>{t('builder.compare.change')}</button>
+				<button type="button" class="button ghost" on:click={() => dispatch('uncompare')}>{t('builder.compare.close')}</button>
 			{:else if !picking}
-				<button type="button" class="ghost" data-compare-action on:click={openPicker}>{t('builder.compare.open')}</button>
+				<button type="button" class="button ghost" data-compare-action on:click={openPicker}>{t('builder.compare.open')}</button>
 			{/if}
-			<button type="button" on:click={close}>{t('builder.preview.close')}</button>
+			<button type="button" class="button primary" on:click={close}>{t('builder.preview.close')}</button>
 		</div>
 	</div>
 {/if}
@@ -289,23 +289,6 @@
 		inset: 0;
 		background: var(--scrim);
 		z-index: 30;
-	}
-	.sheet {
-		position: fixed;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		z-index: 31;
-		/* A panel over the page's own text: layered on the page colour, so nothing shows through. */
-		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
-		border: 1px solid var(--line-strong);
-		box-shadow: var(--glow-panel);
-		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-		padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
-		max-height: 90vh;
-		max-height: 90dvh;
-		overflow-y: auto;
-		overscroll-behavior: contain;
 	}
 	/* The title is the player's name: Jost in its own case like every name (DESIGN.md), not the
 	   neon face of the other dialogs. */
@@ -319,14 +302,9 @@
 		text-transform: none;
 		color: var(--ink);
 	}
-	/* The sheet's sections, in DESIGN.md's label type. */
+	/* The sheet's sections, in DESIGN.md's label type (.label). */
 	h3 {
 		margin: 1.25rem 0 0.5rem;
-		font-weight: 500;
-		font-size: 0.75rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: var(--muted);
 	}
 	.where {
 		margin: 0.2rem 0 1rem;
@@ -369,19 +347,9 @@
 	.skill {
 		grid-column: 1 / -1;
 	}
-	/* DESIGN.md's chart colours: a --bg-sunken track with a --line edge, series A amber, no glow. */
+	/* The theme's meter (series A amber), a little taller. */
 	.track {
-		display: block;
 		height: 0.5rem;
-		background: var(--bg-sunken);
-		border: 1px solid var(--line);
-		border-radius: var(--radius-pill);
-		overflow: hidden;
-	}
-	.fill {
-		display: block;
-		height: 100%;
-		background: var(--primary);
 	}
 	.estimated .fill {
 		opacity: 0.35;
@@ -421,7 +389,7 @@
 		gap: 0.5rem;
 		margin: 1rem -1rem calc(-1rem - env(safe-area-inset-bottom));
 		padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
-		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
+		background: var(--panel-over-text);
 		border-top: 1px solid var(--line);
 	}
 	/* A field on the panel: a --line-strong edge, amber once focused, inside the cream ring. */
@@ -440,7 +408,6 @@
 	}
 	.search:focus-visible {
 		border-color: var(--primary);
-		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}
 	/* Rows of the sheet split by hairlines, not boxes in a box. */
@@ -472,7 +439,6 @@
 		background: var(--row-hover);
 	}
 	.candidates button:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: -2px;
 	}
 	.muted {
@@ -579,32 +545,6 @@
 		gap: 0.375rem;
 		margin-top: 1rem;
 	}
-	.swap button.primary {
-		/* The builder's pill buttons, like the toolbars behind the sheet. */
-		min-height: 44px;
-		padding: 0 1.25rem;
-		border-radius: var(--radius-pill);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.75rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		background: var(--primary);
-		color: var(--on-primary);
-		border: 1px solid var(--primary);
-		cursor: pointer;
-	}
-	.swap button.primary:hover:not(:disabled) {
-		opacity: 0.8;
-	}
-	.swap button.primary:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	.swap button.primary:disabled {
-		opacity: 0.4;
-		cursor: not-allowed;
-	}
 	.reason {
 		margin: 0;
 		font-size: 0.8125rem;
@@ -625,37 +565,15 @@
 	.effect li.bad {
 		color: var(--loss);
 	}
-	/* The builder's pill buttons in DESIGN.md's label type: « Fermer » filled amber and dimmed
-	   on hover, the compare buttons outlined and amber on hover. */
-	.actions button {
-		min-height: 44px;
-		padding: 0 1.25rem;
-		border-radius: var(--radius-pill);
-		font-family: var(--font-display);
-		font-weight: 500;
+	/* The theme's .button and .button.primary at the builder's smaller label, like the toolbars
+	   behind the sheet: « Fermer » and « Échanger » filled amber, the compare buttons outlined with
+	   no fill of their own. */
+	.actions button,
+	.swap button.primary {
 		font-size: 0.75rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		background: var(--primary);
-		color: var(--on-primary);
-		border: 1px solid var(--primary);
-		cursor: pointer;
-	}
-	.actions button:not(.ghost):hover {
-		opacity: 0.8;
 	}
 	.actions button.ghost {
 		background: transparent;
-		color: var(--text);
-		border-color: var(--line-strong);
-	}
-	.actions button.ghost:hover {
-		color: var(--primary);
-		border-color: var(--primary);
-	}
-	.actions button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 	.sports .sport {
 		display: block;
@@ -676,15 +594,6 @@
 		}
 		.sheet.wide {
 			width: 560px;
-		}
-		.sheet {
-			left: 50%;
-			right: auto;
-			bottom: auto;
-			top: 50%;
-			width: 420px;
-			transform: translate(-50%, -50%);
-			border-radius: var(--radius-lg);
 		}
 	}
 </style>

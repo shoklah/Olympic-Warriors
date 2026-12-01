@@ -126,7 +126,7 @@ describe('BuilderTeams', () => {
 			const source = readFileSync('src/lib/components/builder/BuilderTeams.svelte', 'utf8');
 			const style = source.slice(source.indexOf('<style>'));
 
-			expect(source).toMatch(/<div class="status"><p class="notice error" role="alert">/);
+			expect(source).toMatch(/<div class="status panel"><p class="notice error" role="alert">/);
 			expect(source).toMatch(/<p class="notice good">/);
 			expect(source).toMatch(/<div class="notice warn">/);
 			expect(style).toMatch(/\.notice \{[^}]*border-left: 3px solid var\(--todo\);/);

@@ -20,10 +20,10 @@
 	$: text = typeof ofText === 'function' ? ofText(step, total) : ofText;
 </script>
 
-<nav class="progress" {hidden} aria-label={label}>
+<nav class="progress panel" {hidden} aria-label={label}>
 	<p class="progress-text num">{text}</p>
 	<div
-		class="bar"
+		class="meter"
 		role="progressbar"
 		aria-label={label}
 		aria-valuemin="1"
@@ -31,7 +31,7 @@
 		aria-valuenow={step}
 		aria-valuetext={text}
 	>
-		<div class="fill" style="width: {(step / total) * 100}%"></div>
+		<div class="meter-fill" style="width: {(step / total) * 100}%"></div>
 	</div>
 	<ol>
 		{#each steps as s}
@@ -59,25 +59,10 @@
 	.progress {
 		margin: 0 0 1.25rem;
 		padding: 12px 18px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 	.progress-text {
 		margin: 0 0 0.5rem;
 		color: var(--muted);
-	}
-	.bar {
-		height: 0.375rem;
-		border-radius: 999px;
-		background: var(--bg-sunken);
-		border: 1px solid var(--line);
-		overflow: hidden;
-	}
-	.fill {
-		height: 100%;
-		background: var(--primary);
 	}
 	.progress ol {
 		display: flex;
@@ -116,10 +101,6 @@
 	.step-name:hover:not(:disabled) {
 		color: var(--primary);
 		border-color: var(--primary);
-	}
-	.step-name:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 	/* From 600px a third of the column holds the label type. */
 	@media (min-width: 600px) {

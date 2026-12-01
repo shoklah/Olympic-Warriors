@@ -1,5 +1,5 @@
 import { initials } from '$lib/avatar.js';
-import { sunBands } from '$lib/scene.js';
+import { IMAGE_GRID, IMAGE_SUN_STOPS, IMAGE_SUNSET_STOPS, SKY, sunBands } from '$lib/scene.js';
 import { fontString } from './layout.js';
 import { PALETTE } from './palette.js';
 
@@ -28,7 +28,7 @@ function linear(ctx, [x0, y0, x1, y1], stops) {
  * then the glowing grid on the ground down to `bottom` and the fade at the horizon.
  */
 function drawScene(ctx, { width, horizon, sun, disc, glow }, bottom) {
-	ctx.fillStyle = linear(ctx, [0, 0, 0, horizon], [[0, '#050208'], [0.45, '#12060e'], [1, '#3c1508']]);
+	ctx.fillStyle = linear(ctx, [0, 0, 0, horizon], [[0, SKY.top], [0.45, SKY.dusk], [1, SKY.horizon]]);
 	ctx.fillRect(0, 0, width, horizon);
 
 	const halo = ctx.createRadialGradient(glow.cx, glow.cy, 0, glow.cx, glow.cy, glow.r);
@@ -43,7 +43,7 @@ function drawScene(ctx, { width, horizon, sun, disc, glow }, bottom) {
 	ctx.beginPath();
 	ctx.arc(sun.cx, top + sun.d / 2, sun.d / 2, 0, Math.PI * 2);
 	ctx.clip();
-	ctx.fillStyle = linear(ctx, [0, top, 0, horizon], [[0, '#fff3c4'], [0.35, PALETTE.gold], [0.7, '#ff9a3c'], [1, '#ff6a1c']]);
+	ctx.fillStyle = linear(ctx, [0, top, 0, horizon], IMAGE_SUN_STOPS);
 	let from = 0;
 	for (const { y, h } of sunBands()) {
 		ctx.fillRect(sun.cx - sun.d / 2, top + from * sun.d, sun.d, (y - from) * sun.d);
@@ -74,27 +74,47 @@ function drawScene(ctx, { width, horizon, sun, disc, glow }, bottom) {
 	ctx.beginPath();
 	ctx.rect(0, horizon, width, depth);
 	ctx.clip();
-	ctx.strokeStyle = 'rgba(255, 123, 28, 0.75)';
+	ctx.strokeStyle = IMAGE_GRID;
 	ctx.lineWidth = 2;
 	ctx.shadowColor = PALETTE.hot;
 	ctx.shadowBlur = 6;
+	ctx.beginPath();
 	for (let i = -24; i <= 24; i++) {
-		ctx.beginPath();
 		ctx.moveTo(cx + i * 14, horizon);
 		ctx.lineTo(cx + i * (width / 7), bottom + depth * 0.4);
-		ctx.stroke();
 	}
 	for (let k = 1; k < 40; k++) {
 		const y = horizon + depth * Math.pow(k / 14, 1.9);
 		if (y > bottom) break;
-		ctx.beginPath();
 		ctx.moveTo(0, y);
 		ctx.lineTo(width, y);
-		ctx.stroke();
 	}
+	ctx.stroke();
 	ctx.restore();
 	ctx.fillStyle = linear(ctx, [0, horizon, 0, horizon + 140], [[0, 'rgba(7, 4, 10, 1)'], [1, 'rgba(7, 4, 10, 0)']]);
 	ctx.fillRect(0, horizon, width, 140);
+}
+
+/** The scenes already drawn, by everything `drawScene` reads: the cards of one image share one. */
+const sceneCache = new Map();
+
+/** Empty the scene cache (the tests start each from none). */
+export function clearSceneCache() {
+	sceneCache.clear();
+}
+
+/** The scene drawn once into its own canvas of the image's size, then reused. */
+function cachedScene({ width, horizon, sun, disc, glow }, bottom) {
+	const key = JSON.stringify({ width, horizon, sun, disc, glow, bottom });
+	let canvas = sceneCache.get(key);
+	if (!canvas) {
+		canvas = document.createElement('canvas');
+		canvas.width = width;
+		canvas.height = bottom;
+		drawScene(canvas.getContext('2d'), { width, horizon, sun, disc, glow }, bottom);
+		sceneCache.set(key, canvas);
+	}
+	return canvas;
 }
 
 /** A rect; a panel (`fill: 'panel'`) glows round its edge like the site's (`--glow-panel`). */
@@ -140,7 +160,7 @@ function drawText(ctx, item) {
 		ctx.restore();
 	}
 	if (item.gradient === 'sunset') {
-		ctx.fillStyle = linear(ctx, [0, item.y - item.size, 0, item.y], [[0, '#fffbe8'], [0.45, PALETTE.gold], [1, '#ff8a2a']]);
+		ctx.fillStyle = linear(ctx, [0, item.y - item.size, 0, item.y], IMAGE_SUNSET_STOPS);
 		ctx.shadowColor = 'rgba(255, 130, 40, 0.8)';
 		ctx.shadowBlur = item.size * 0.3;
 	} else {
@@ -194,7 +214,7 @@ function drawAvatar(ctx, item, images) {
  */
 export function drawLayout(ctx, layout, { images }) {
 	for (const item of layout.items) {
-		if (item.type === 'scene') drawScene(ctx, item, layout.height);
+		if (item.type === 'scene') ctx.drawImage(cachedScene(item, layout.height), 0, 0);
 		else if (item.type === 'rect') drawRect(ctx, item);
 		else if (item.type === 'text') drawText(ctx, item);
 		else if (item.type === 'avatar') drawAvatar(ctx, item, images);

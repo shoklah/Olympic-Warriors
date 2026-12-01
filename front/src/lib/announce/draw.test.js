@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import { drawLayout } from './draw.js';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { clearSceneCache, drawLayout } from './draw.js';
 import { PALETTE } from './palette.js';
 
 /** What the fake context's gradient factories return (jsdom has no CanvasGradient). */
@@ -43,6 +43,19 @@ const textItem = { type: 'text', x: 5, y: 9, text: 'Aigles', family: 'display', 
 const sceneItem = { type: 'scene', width: 1080, horizon: 470, sun: { cx: 590, d: 310 }, disc: { cx: 540, cy: 290, r: 140 }, glow: { cx: 590, cy: 320, r: 400 } };
 
 describe('drawLayout', () => {
+	let scene;
+	let createCanvas;
+
+	// jsdom has no canvas: the scene is drawn into a stubbed offscreen canvas recording on `scene`.
+	beforeEach(() => {
+		clearSceneCache();
+		scene = fakeContext();
+		const create = document.createElement.bind(document);
+		createCanvas = vi.fn(() => ({ width: 0, height: 0, getContext: () => scene.ctx }));
+		vi.spyOn(document, 'createElement').mockImplementation((tag) => (tag === 'canvas' ? createCanvas() : create(tag)));
+		return () => vi.restoreAllMocks();
+	});
+
 	it('fills rects with the palette colour, rounded when asked, with a stroke', () => {
 		const { ctx, calls, drawn } = fakeContext();
 
@@ -139,11 +152,39 @@ describe('drawLayout', () => {
 
 		drawLayout(ctx, { width: 1080, height: 1080, items: [sceneItem] }, { images: new Map() });
 
-		expect(drawn('arc').map(([, x, y, r]) => [x, y, r])).toEqual(expect.arrayContaining([[590, 470 - 155, 155], [540, 290, 140]]));
-		expect(drawn('clip')).toHaveLength(2); // the sun's round, the ground
-		expect(drawn('fill').length).toBeGreaterThan(0);
-		expect(drawn('createRadialGradient')).toHaveLength(1);
-		expect(drawn('save')).toHaveLength(drawn('restore').length);
+		expect(scene.drawn('arc').map(([, x, y, r]) => [x, y, r])).toEqual(expect.arrayContaining([[590, 470 - 155, 155], [540, 290, 140]]));
+		expect(scene.drawn('clip')).toHaveLength(2); // the sun's round, the ground
+		expect(scene.drawn('fill').length).toBeGreaterThan(0);
+		expect(scene.drawn('createRadialGradient')).toHaveLength(1);
+		expect(scene.drawn('save')).toHaveLength(scene.drawn('restore').length);
+		const [canvas] = createCanvas.mock.results.map((r) => r.value);
+		expect([canvas.width, canvas.height]).toEqual([1080, 1080]);
+		expect(drawn('drawImage')).toEqual([['drawImage', canvas, 0, 0]]);
+	});
+
+	it('the grid is stroked as one path', () => {
+		drawLayout(fakeContext().ctx, { width: 1080, height: 1080, items: [sceneItem] }, { images: new Map() });
+
+		const clip = scene.calls.findLastIndex(([k]) => k === 'clip');
+		const restore = scene.calls.findIndex(([k], i) => i > clip && k === 'restore');
+		expect(scene.calls.slice(clip, restore).filter(([k]) => k === 'stroke')).toHaveLength(1);
+	});
+
+	it('two cards with the same scene draw it once', () => {
+		const { ctx, drawn } = fakeContext();
+
+		drawLayout(ctx, { width: 1080, height: 1080, items: [sceneItem] }, { images: new Map() });
+		drawLayout(ctx, { width: 1080, height: 1080, items: [{ ...sceneItem }] }, { images: new Map() });
+
+		expect(createCanvas).toHaveBeenCalledTimes(1);
+		expect(drawn('drawImage')).toHaveLength(2);
+	});
+
+	it('scenes differing in bottom are drawn apart', () => {
+		drawLayout(fakeContext().ctx, { width: 1080, height: 1080, items: [sceneItem] }, { images: new Map() });
+		drawLayout(fakeContext().ctx, { width: 1080, height: 1200, items: [sceneItem] }, { images: new Map() });
+
+		expect(createCanvas).toHaveBeenCalledTimes(2);
 	});
 
 	it('does not throw on an empty layout', () => {

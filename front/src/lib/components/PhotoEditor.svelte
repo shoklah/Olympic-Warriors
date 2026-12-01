@@ -456,14 +456,14 @@
 						disabled={busy !== null}
 						on:change={choose}
 					/>
-					<label for="photo-file">{t('photo.choose')}</label>
+					<label class="button" for="photo-file">{t('photo.choose')}</label>
 				{/if}
 				{#if photo}
 					<!-- aria-disabled rather than disabled on the two buttons that start a request: a
 					     disabled button drops focus to <body> while the request runs. -->
 					<button
 						type="button"
-						class="remove"
+						class="button remove"
 						aria-disabled={busy !== null ? 'true' : undefined}
 						on:click={remove}>{t('photo.remove')}</button
 					>
@@ -481,12 +481,13 @@
 		{/if}
 
 		<div class="actions">
-			<button type="button" class="ghost" disabled={busy !== null} on:click={dismiss}
+			<button type="button" class="button ghost" disabled={busy !== null} on:click={dismiss}
 				>{t(locked ? 'photo.close' : 'photo.cancel')}</button
 			>
 			{#if !locked}
 				<button
 					type="button"
+					class="button primary"
 					disabled={!source}
 					aria-disabled={busy !== null ? 'true' : undefined}
 					on:click={save}>{t('photo.save')}</button
@@ -504,23 +505,7 @@
 		z-index: 30;
 	}
 
-	/* BadgeSheet's sheet: a bottom sheet on phones, a centred dialog from 1000px. */
 	.sheet {
-		position: fixed;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		z-index: 31;
-		/* A panel over the page's own text: layered on the page colour, so nothing shows through. */
-		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
-		border: 1px solid var(--line-strong);
-		box-shadow: var(--glow-panel);
-		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-		padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
-		max-height: 90vh;
-		max-height: 90dvh;
-		overflow-y: auto;
-		overscroll-behavior: contain;
 		text-align: center;
 	}
 
@@ -562,11 +547,6 @@
 
 	.crop.dragging {
 		cursor: grabbing;
-	}
-
-	.crop:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	canvas {
@@ -613,32 +593,13 @@
 		margin-bottom: 0.6rem;
 	}
 
-	/* The label is the button: the file input itself stays focusable but unseen. Controls in
-	   the label type, outlined on a line-strong edge and amber on hover; the removal keeps the
-	   loss colour (never amber) and only takes the row hover's fill. */
+	/* The theme's .button and .button.primary, the outlined ones with no fill of their own. The
+	   label is the button: the file input itself stays focusable but unseen. The removal keeps
+	   the loss colour (never amber) and only takes the row hover's fill. */
 	.choose label,
 	.choose button,
-	.actions button {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		padding: 0 1.25rem;
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius-pill);
+	.actions .ghost {
 		background: transparent;
-		color: var(--text);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		cursor: pointer;
-	}
-
-	.file:not(:disabled) + label:hover,
-	.actions .ghost:not(:disabled):hover {
-		color: var(--primary);
-		border-color: var(--primary);
 	}
 
 	.choose .remove {
@@ -650,11 +611,15 @@
 		background: var(--row-hover);
 	}
 
-	.file:focus-visible + label,
-	.choose button:focus-visible,
-	.actions button:focus-visible {
+	.file:focus-visible + label {
 		outline: 2px solid var(--accent);
 		outline-offset: 2px;
+	}
+
+	/* The label follows its input: disabled with it, and then never lit by the theme's hover. */
+	.file:disabled + label {
+		color: var(--text);
+		border-color: var(--line-strong);
 	}
 
 	.file:disabled + label,
@@ -692,28 +657,5 @@
 		justify-content: flex-end;
 		gap: 0.6rem;
 		margin-top: 0.6rem;
-	}
-
-	/* Save is the one filled button, amber, dimmed on hover. */
-	.actions button:not(.ghost) {
-		background: var(--primary);
-		border-color: var(--primary);
-		color: var(--on-primary);
-	}
-
-	.actions button:not(.ghost):not(:disabled):not([aria-disabled='true']):hover {
-		opacity: 0.8;
-	}
-
-	@media (min-width: 1000px) {
-		.sheet {
-			left: 50%;
-			right: auto;
-			bottom: auto;
-			top: 50%;
-			width: 420px;
-			transform: translate(-50%, -50%);
-			border-radius: var(--radius-lg);
-		}
 	}
 </style>

@@ -10,6 +10,9 @@
 	const locale = useLocale();
 	const t = useT();
 
+	// Past these rows the list is below the fold: they appear without the entrance.
+	const ENTER_ROWS = 12;
+
 	$: ranked = data.players.filter((player) => player.position !== null);
 	$: waiting = data.players.filter((player) => player.position === null);
 
@@ -28,20 +31,21 @@
 	<p class="subtitle">{t('players.subtitle')}</p>
 
 	{#if ranked.length > 0}
-		<ol class="list" role="list">
+		<ol class="list panel" role="list">
 			{#each ranked as player, i}
 				{@const { shown, more } = shownPlaces(player.places)}
+				{@const enters = i < ENTER_ROWS}
 				<li>
 					<a
-						class="row ranked"
+						class="row ranked ranked-row"
 						class:has-show={player.showcase?.length}
 						class:gold={player.position === 1}
 						class:silver={player.position === 2}
 						class:bronze={player.position === 3}
 						href="/players/{player.id}"
 						data-testid="player-row"
-						data-slot="list-enter row{player.position === 1 ? ' winner' : ''}"
-						style="--i: {i}"
+						data-slot="{enters ? 'list-enter ' : ''}row{player.position === 1 ? ' winner' : ''}"
+						style={enters ? `--i: ${i}` : undefined}
 					>
 						<span class="position"><MedalRank rank={player.position} /></span>
 						<span class="avatar-cell"><Avatar photo={player.photo ?? null} name={player} size="2rem" lazy /></span>
@@ -64,7 +68,7 @@
 						</span>
 						<span class="visually-hidden">{spoken(player)}</span>
 						<span class="average" data-testid="average" aria-hidden="true">
-							<span class="num value" data-slot="figure">{formatAverage(player.average_rank, locale)}</span>
+							<span class="num value ranked-value" data-slot={enters ? 'figure' : undefined}>{formatAverage(player.average_rank, locale)}</span>
 							<span class="label long">{t('players.averageRank')}</span>
 							<span class="label short">{t('players.averageRankShort')}</span>
 						</span>
@@ -76,11 +80,11 @@
 
 	{#if waiting.length > 0}
 		<h2>{t('players.notRanked')}</h2>
-		<ul class="list" role="list">
+		<ul class="list panel" role="list">
 			{#each waiting as player}
 				{@const showcase = showcaseLabel(player.showcase, locale)}
 				<li>
-					<a class="row waiting" href="/players/{player.id}" data-testid="unranked-row" data-slot="row">
+					<a class="row waiting ranked-row" href="/players/{player.id}" data-testid="unranked-row" data-slot="row">
 						<Avatar photo={player.photo ?? null} name={player} size="2rem" lazy />
 						<span class="head">
 							<span class="name">{fullName(player)}</span>
@@ -112,17 +116,11 @@
 		margin: 1.6rem 0 0.6rem;
 	}
 
-	/* DESIGN.md's panel: one per list, near-opaque over the grid, its rows split by hairlines. */
+	/* The theme's panel: one per list, near-opaque over the grid, its rows split by hairlines. */
 	.list {
 		display: flex;
 		flex-direction: column;
 		margin: 0 0 2rem;
-		--row-bleed: 18px;
-		padding: 6px var(--row-bleed);
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 		list-style: none;
 	}
 
@@ -208,11 +206,6 @@
 	   MedalRank's fit is sized for, so a rank up to three digits stays inside the row (which
 	   has no side padding of its own inside the panel). */
 	@media (max-width: 599.98px) {
-		.list {
-			--row-bleed: 12px;
-			padding-block: 4px;
-		}
-
 		.row {
 			grid-template-columns: 36px auto minmax(0, 1fr) auto;
 			column-gap: 10px;
@@ -224,16 +217,14 @@
 	}
 
 	/* Lifted above the rows below, whose badges are positioned: a showcase tooltip hangs
-	   over them. The theme's row slot fades the hover in and nudges a pressed row. */
+	   over them. The theme's ranked-row hover tints it; its row slot fades the hover in and
+	   nudges a pressed row. */
 	.row:hover {
 		position: relative;
 		z-index: 1;
-		background: var(--row-hover);
-		text-decoration: none;
 	}
 
 	.row:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: -2px;
 	}
 
@@ -325,13 +316,6 @@
 		font-size: 1.6rem;
 		line-height: 1;
 		letter-spacing: 0.06em;
-		color: var(--ink);
-	}
-
-	/* The leader's figure is gold and glows, as a result list's winner value. */
-	.row.gold .average .value {
-		color: var(--gold);
-		text-shadow: var(--glow-value);
 	}
 
 	.average .label {

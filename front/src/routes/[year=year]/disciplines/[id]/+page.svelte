@@ -9,6 +9,7 @@
 	import MedalRank from '$lib/components/MedalRank.svelte';
 	import GameRow from '$lib/components/GameRow.svelte';
 	import ScoreSheet from '$lib/components/ScoreSheet.svelte';
+	import SectionTabs from '$lib/components/SectionTabs.svelte';
 	import StaffBar from '$lib/components/StaffBar.svelte';
 
 	export let data;
@@ -83,7 +84,7 @@
 
 	<h1>
 		<img src={iconFor(data.discipline.name)} alt="" />
-		<span class="title" style="--chars: {chars}">{name}</span>
+		<span class="title fit-title" style="--chars: {chars}">{name}</span>
 	</h1>
 
 	<div class="rail" data-rail>
@@ -95,24 +96,13 @@
 		/>
 	</div>
 
-	<nav class="tabs" aria-label={t('discipline.tabs')}>
-		<a
-			class="tab"
-			data-slot="tab"
-			href={disciplinePath(year, data.discipline.id)}
-			data-sveltekit-noscroll
-			data-sveltekit-keepfocus
-			aria-current={allTime ? undefined : 'page'}>{t('discipline.tab.edition', { year })}</a
-		>
-		<a
-			class="tab"
-			data-slot="tab"
-			href={disciplinePath(year, data.discipline.id, true)}
-			data-sveltekit-noscroll
-			data-sveltekit-keepfocus
-			aria-current={allTime ? 'page' : undefined}>{t('discipline.tab.allTime')}</a
-		>
-	</nav>
+	<SectionTabs
+		label={t('discipline.tabs')}
+		tabs={[
+			{ href: disciplinePath(year, data.discipline.id), label: t('discipline.tab.edition', { year }), current: !allTime },
+			{ href: disciplinePath(year, data.discipline.id, true), label: t('discipline.tab.allTime'), current: allTime }
+		]}
+	/>
 
 	{#if allTime}
 		<AllTimeTable table={data.allTime} />
@@ -128,7 +118,7 @@
 
 		{#if editable && !hasRounds}
 			<!-- The organiser's entry form replaces the list: one line per team, one form each. -->
-			<div id="entries" data-slot="push">
+			<div id="entries" class="panel" data-slot="push">
 				{#each data.entries as entry (entry.id)}
 					<form method="POST" action="?/result" class="result-line" data-testid="result-line" use:enhance={keepValues}>
 						<input type="hidden" name="result" value={entry.id} />
@@ -156,7 +146,7 @@
 								value={entry.points ?? ''}
 							/>
 						{/if}
-						<button aria-describedby="entry-label-{entry.id}">{t('orga.save')}</button>
+						<button class="button" aria-describedby="entry-label-{entry.id}">{t('orga.save')}</button>
 						{#if errorFor('result', entry.id)}
 							<p class="error" role="alert">{t(errorFor('result', entry.id))}</p>
 						{/if}
@@ -164,9 +154,9 @@
 				{/each}
 			</div>
 		{:else if data.results === null}
-			<p class="not-revealed" data-slot="push">{t('discipline.notRevealed')}</p>
+			<p class="not-revealed panel" data-slot="push">{t('discipline.notRevealed')}</p>
 		{:else}
-			<div id="results" data-slot="push">
+			<div id="results" class="panel" data-slot="push">
 				{#each data.results as result, i}
 					{@const difference =
 						hasRounds && result.result_type === 'PTS' && result.points_difference !== null
@@ -174,7 +164,7 @@
 							: null}
 					{@const zero = result.ranking !== null && result.result_type !== 'TIM' && result.points === 0}
 					<a
-						class="result-row"
+						class="result-row ranked-row"
 						class:no-diff={difference === null}
 						class:gold={result.ranking === 1}
 						class:silver={result.ranking === 2}
@@ -189,7 +179,7 @@
 						{#if difference !== null}
 							<span class="num diff">{difference}</span>
 						{/if}
-						<span class="num value" class:zero data-slot="figure">
+						<span class="num value ranked-value" class:zero data-slot="figure">
 							{#if result.ranking === null}
 								—
 							{:else if result.result_type === 'TIM'}
@@ -204,7 +194,7 @@
 		{/if}
 
 		{#if rounds.length > 0}
-			<section class="schedule" data-slot="push">
+			<section class="schedule panel" data-slot="push">
 				<h2>{t('discipline.schedule')}</h2>
 				{#each rounds as round}
 					{@const count = roundCount(round)}
@@ -216,7 +206,7 @@
 						{:else if closable}
 							<form method="POST" action="?/close" use:enhance>
 								<input type="hidden" name="round" value={round.id} />
-								<button class="close">{t('orga.closeRound')}</button>
+								<button class="button close">{t('orga.closeRound')}</button>
 							</form>
 						{:else}
 							<span class="label" class:todo={count.left > 0}>
@@ -280,77 +270,21 @@
 		box-shadow: var(--glow-ring);
 	}
 
-	/* Orbitron 900 takes up to about 0.85em a letter: past the column the name shrinks until its
-	   longest word (--chars, from the script) fits. */
+	/* Past the column the name (.fit-title) shrinks until its longest word fits. */
 	.title {
 		min-width: 0;
-		font-size: min(1em, 100cqi / var(--chars) / 0.85);
 	}
 
 	.rail {
 		margin-bottom: 14px;
 	}
 
-	/* The tabs sit on a panel: on a phone their row crosses the sun's lit bands. */
-	.tabs {
-		display: flex;
-		gap: 2rem;
-		margin: 0 0 1rem;
-		padding: 0 18px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
-	}
-
-	/* DESIGN.md's tabs: Orbitron labels; the current one gold, underlined and glowing. */
-	.tab {
-		padding: 0.9em 0.1em 0.75em;
-		border-bottom: 2px solid transparent;
-		color: var(--muted);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.85rem;
-		text-transform: uppercase;
-		letter-spacing: 0.15em;
-		text-decoration: none;
-	}
-
-	.tab:hover {
-		color: var(--primary);
-		text-decoration: none;
-	}
-
-	.tab[aria-current='page'] {
-		color: var(--gold);
-		border-bottom-color: var(--gold);
-		text-shadow: var(--glow-current);
-	}
-
-	.tab:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-		border-radius: 2px;
-	}
-
-	/* DESIGN.md's panel: the results, the organiser's entries, the empty state, the schedule. */
-	#results,
-	#entries,
-	.not-revealed,
-	.schedule {
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
-	}
-
+	/* The theme's panel: the results, the organiser's entries, the empty state, the schedule. */
 	#results,
 	#entries {
 		display: flex;
 		flex-direction: column;
 		margin: 0 0 2rem;
-		--row-bleed: 18px;
-		padding: 6px var(--row-bleed);
 	}
 
 	.not-revealed {
@@ -376,18 +310,12 @@
 		border-bottom: 0;
 	}
 
-	.result-row:hover {
-		background: var(--row-hover);
-		text-decoration: none;
-	}
-
 	/* A timed result, or a discipline without games, has no difference to show. */
 	.result-row.no-diff {
 		grid-template-columns: 52px minmax(0, 1fr) 7rem;
 	}
 
 	.result-row:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: -2px;
 	}
 
@@ -412,18 +340,6 @@
 		white-space: nowrap;
 		font-size: 1.2rem;
 		line-height: 1;
-		color: var(--ink);
-	}
-
-	/* The winner's value is gold and glows; a zero is muted and never does. */
-	.result-row.gold .value {
-		color: var(--gold);
-		text-shadow: var(--glow-value);
-	}
-
-	.result-row .value.zero {
-		color: var(--muted);
-		text-shadow: none;
 	}
 
 	.schedule {
@@ -494,27 +410,10 @@
 		padding: 0 0.6rem;
 	}
 
-	/* Controls in the label type, on a line-strong edge, amber on hover. */
+	/* The theme's .button, with no fill of its own on the panel. */
 	.result-line button,
 	.close {
-		min-height: 44px;
-		padding: 0 1.25rem;
-		border-radius: var(--radius-pill);
 		background: transparent;
-		color: var(--text);
-		border: 1px solid var(--line-strong);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		cursor: pointer;
-	}
-
-	.result-line button:hover,
-	.close:hover {
-		color: var(--primary);
-		border-color: var(--primary);
 	}
 
 	.result-line .error {
@@ -527,28 +426,11 @@
 		font-size: 0.85rem;
 	}
 
-	button:focus-visible,
-	.result-line input:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
 	@media (max-width: 599.98px) {
 		h1 img {
 			height: 48px;
 			width: 48px;
 			padding: 8px;
-		}
-
-		.tabs {
-			gap: 1.4rem;
-			padding: 0 12px;
-		}
-
-		#results,
-		#entries {
-			--row-bleed: 12px;
-			padding-block: 4px;
 		}
 
 		.not-revealed,

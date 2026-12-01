@@ -25,6 +25,7 @@
 	import RegistrationForm from '$lib/components/RegistrationForm.svelte';
 	import Scene from '$lib/components/Scene.svelte';
 	import ScoreSheet from '$lib/components/ScoreSheet.svelte';
+	import SectionTabs from '$lib/components/SectionTabs.svelte';
 	import Showcase from '$lib/components/Showcase.svelte';
 	import StaffBar from '$lib/components/StaffBar.svelte';
 	import StepProgress from '$lib/components/StepProgress.svelte';
@@ -285,6 +286,24 @@
 	</section>
 
 	<section>
+		<h2>SectionTabs</h2>
+		<div class="variants">
+			{#each [['first current', true], ['second current', false]] as [label, first]}
+				<div class="variant">
+					<p class="label">{label}</p>
+					<SectionTabs
+						label="Sections ({label})"
+						tabs={[
+							{ href: '/catalog', label: 'Profile', current: first },
+							{ href: '/catalog', label: 'Badges', current: !first }
+						]}
+					/>
+				</div>
+			{/each}
+		</div>
+	</section>
+
+	<section>
 		<h2>Showcase</h2>
 		<div class="variants">
 			<div class="variant"><p class="label">row</p><Showcase badges={leaderboard[0].showcase} /></div>
@@ -418,6 +437,40 @@
 			<div class="variant"><ToolSwitch>Off</ToolSwitch></div>
 		</div>
 	</section>
+
+	<section>
+		<h2>Theme rules</h2>
+		<div class="variants">
+			<div class="variant"><p class="label">.button</p><button type="button" class="button">Outlined</button></div>
+			<div class="variant"><p class="label">.button.primary</p><button type="button" class="button primary">Filled</button></div>
+			<div class="variant"><p class="label">disabled</p><button type="button" class="button" disabled>Disabled</button></div>
+			<div class="variant"><p class="label">.button.primary disabled</p><button type="button" class="button primary" disabled>Disabled</button></div>
+			<div class="variant"><p class="label">a.button</p><a class="button" href="/catalog">Link</a></div>
+			<div class="variant"><p class="label">.panel</p><div class="panel"><p>DESIGN.md's panel: 6px 18px, 4px 12px below 600px.</p></div></div>
+			<div class="variant">
+				<p class="label">.meter (0, half, full)</p>
+				<div class="meters">
+					<div class="meter"><div class="meter-fill" style="width: 0%"></div></div>
+					<div class="meter"><div class="meter-fill" style="width: 50%"></div></div>
+					<div class="meter"><div class="meter-fill" style="width: 100%"></div></div>
+				</div>
+			</div>
+			<div class="variant">
+				<p class="label">.field (rest, refused)</p>
+				<input class="field" aria-label="Field at rest" placeholder="Placeholder" />
+				<input class="field" aria-label="Refused field" aria-invalid="true" value="Refused" />
+			</div>
+			<div class="variant">
+				<p class="label">.sheet</p>
+				<ul data-sveltekit-reload>
+					<li><a href="/catalog?open=BadgeSheet">BadgeSheet</a></li>
+					<li><a href="/catalog?open=ScoreSheet">ScoreSheet</a></li>
+					<li><a href="/catalog?open=PhotoEditor">PhotoEditor</a></li>
+					<li><a href="/catalog?open=PlayerSheet">PlayerSheet</a></li>
+				</ul>
+			</div>
+		</div>
+	</section>
 </div>
 
 <style>
@@ -459,12 +512,16 @@
 		padding: 0.75rem 1rem;
 	}
 
-	.panel {
+	/* The GameRow section's panel, roomier than the theme's. */
+	.column.panel {
 		padding: 18px 22px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
+	}
+
+	/* A meter takes its container's width: the examples get a bar's room. */
+	.meters {
+		display: grid;
+		gap: 0.75rem;
+		width: 12rem;
 	}
 
 	.card ul {

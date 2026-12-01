@@ -122,9 +122,4 @@
 		background: var(--bg-sunken);
 		border-radius: 50%;
 	}
-
-	.tile:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
 </style>

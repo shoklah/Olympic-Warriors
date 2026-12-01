@@ -61,7 +61,7 @@
 </p>
 
 {#if confirmed && phase === 'upcoming'}
-	<div id="countdown">
+	<div id="countdown" class="panel">
 		<div class="label"><span class="num">{parts.days}</span>{t('hub.days')}</div>
 		<div class="label"><span class="num">{parts.hours}</span>{t('hub.hours')}</div>
 		<div class="label"><span class="num">{parts.minutes}</span>{t('hub.minutes')}</div>
@@ -234,10 +234,6 @@
 		margin: 1rem auto;
 		gap: 1.2rem;
 		padding: 14px 22px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 
 	#countdown .label {

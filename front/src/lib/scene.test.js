@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { sunBands } from './scene.js';
+import { render } from '@testing-library/svelte';
+import { describe, expect, it, test } from 'vitest';
+import Scene from './components/Scene.svelte';
+import { SITE_SUN_STOPS, sunBands } from './scene.js';
 
 describe('sunBands', () => {
 	const bands = sunBands();
@@ -32,4 +34,13 @@ describe('sunBands', () => {
 			expect(h1).toBeLessThanOrEqual(0.75 / 16 + 1e-12);
 		}
 	});
+});
+
+test('Scene draws the site sun stops', () => {
+	const { container } = render(Scene);
+	const stops = [...container.querySelectorAll('stop')].map((stop) => [
+		Number(stop.getAttribute('offset')),
+		stop.getAttribute('stop-color')
+	]);
+	expect(stops).toEqual(SITE_SUN_STOPS);
 });

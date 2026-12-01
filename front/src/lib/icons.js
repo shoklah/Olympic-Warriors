@@ -6,9 +6,11 @@ import fallback from './img/icons/default.svg?url';
  */
 const files = import.meta.glob('./img/icons/*.svg', { eager: true, query: '?url', import: 'default' });
 
-const icons = Object.fromEntries(
-	Object.entries(files).map(([path, url]) => [path.slice('./img/icons/'.length, -'.svg'.length), url])
-);
+/** A glob of `<folder><stem>.svg` paths to URLs, keyed by the stem. */
+export const byStem = (files, folder) =>
+	Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(folder.length, -'.svg'.length), url]));
+
+const icons = byStem(files, './img/icons/');
 
 export function iconSlug(name) {
 	return name.toLowerCase().replace(/[\s'’]/g, '');

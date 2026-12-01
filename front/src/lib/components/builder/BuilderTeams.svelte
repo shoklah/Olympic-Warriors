@@ -63,8 +63,8 @@
 	const nameOf = (id) => (byId.has(id) ? fullName(byId.get(id)) : '');
 </script>
 
-<div class="toolbar">
-	<div class="field">
+<div class="toolbar panel">
+	<div class="entry">
 		<label for="per-team">{t('builder.perTeam')}</label>
 		<div class="size">
 			<input
@@ -87,22 +87,22 @@
 	<div class="actions">
 		<HistoryButtons {canUndo} {canRedo} on:undo on:redo />
 		{#if !proposed}
-			<button type="button" class="submit" disabled={players.length === 0} on:click={() => dispatch('propose')}>{t('builder.propose')}</button>
+			<button type="button" class="button primary submit" disabled={players.length === 0} on:click={() => dispatch('propose')}>{t('builder.propose')}</button>
 		{:else}
-			<button type="button" class="submit" on:click={() => dispatch('reroll')}>{t('builder.reroll')}</button>
+			<button type="button" class="button primary submit" on:click={() => dispatch('reroll')}>{t('builder.reroll')}</button>
 			{#if unplaced.length > 0}
-				<button type="button" class="pill" on:click={() => dispatch('placeNew')}>{t('builder.placeNew')}</button>
+				<button type="button" class="button pill" on:click={() => dispatch('placeNew')}>{t('builder.placeNew')}</button>
 			{/if}
-			<button type="button" class="danger" on:click={() => dispatch('reset')}>{t('builder.reset')}</button>
+			<button type="button" class="button danger" on:click={() => dispatch('reset')}>{t('builder.reset')}</button>
 		{/if}
 	</div>
 	<span class="sep last" aria-hidden="true"></span>
 	<ToolSwitch checked={showRequests} on:change={(e) => dispatch('showRequests', e.detail)}>{t('builder.showRequests')}</ToolSwitch>
 </div>
-{#if tooFew}<div class="status"><p class="notice error" role="alert">{t('builder.tooFew')}</p></div>{/if}
+{#if tooFew}<div class="status panel"><p class="notice error" role="alert">{t('builder.tooFew')}</p></div>{/if}
 
 {#if proposed}
-	<section class="status" class:met={unmet.length === 0} aria-labelledby="unmet-title">
+	<section class="status panel" class:met={unmet.length === 0} aria-labelledby="unmet-title">
 		<h3 id="unmet-title" class="visually-hidden">{t('builder.unmet')}</h3>
 		{#if unmet.length === 0}
 			<p class="notice good"><span class="chip good">
@@ -135,7 +135,7 @@
 {#if unplaced.length > 0}
 	<div class="trayrow">
 		<section
-			class="column tray"
+			class="column tray panel"
 			class:over={over === 'tray'}
 			aria-label={t('builder.tray')}
 			on:dragover={(e) => dragOver(e, 'tray')}
@@ -154,7 +154,7 @@
 <div class="board">
 	{#each teams as team, i}
 		<section
-			class="column"
+			class="column panel"
 			class:over={over === i}
 			aria-label={t('builder.team', { n: i + 1 })}
 			on:dragover={(e) => dragOver(e, i)}
@@ -171,7 +171,7 @@
 					{#each skills as s}
 						<li title="{skillName(s)} {formatAverage(result.teams[i].skills[s.identifier], locale)}">
 							<span class="tag">{shortSkill(s)}</span>
-							<span class="track"><span class="fill" style="width: {result.teams[i].skills[s.identifier] * 10}%"></span></span>
+							<span class="meter"><span class="meter-fill" style="width: {result.teams[i].skills[s.identifier] * 10}%"></span></span>
 						</li>
 					{/each}
 				</ul>
@@ -197,15 +197,6 @@
 </div>
 
 <style>
-	/* The toolbar, the status card and every drop area are panels over the scene (DESIGN.md). */
-	.toolbar,
-	.status,
-	.column {
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
-	}
 	.toolbar {
 		display: flex;
 		flex-wrap: wrap;
@@ -219,11 +210,11 @@
 		width: 1px;
 		background: var(--line);
 	}
-	.field {
+	.entry {
 		display: grid;
 		gap: 0.25rem;
 	}
-	.field label {
+	.entry label {
 		color: var(--muted);
 		font-weight: 600;
 	}
@@ -246,7 +237,6 @@
 	}
 	input[type='number']:focus-visible {
 		border-color: var(--primary);
-		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}
 	input:disabled {
@@ -262,53 +252,22 @@
 		align-items: center;
 		gap: 0.5rem;
 	}
-	.submit:focus-visible,
-	.pill:focus-visible,
-	.danger:focus-visible,
-	.head:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	/* Controls in DESIGN.md's label type: the outlined pill turns amber on hover, the filled
-	   amber button dims. */
-	.submit,
-	.pill,
-	.danger {
-		min-height: 2.25rem;
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.75rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		cursor: pointer;
-	}
+	/* The theme's .button and .button.primary at the toolbars' smaller size, the outlined pill
+	   with no fill of its own. */
 	.submit,
 	.pill {
+		min-height: 2.25rem;
 		padding: 0.375rem 1.125rem;
-		border-radius: var(--radius-pill);
-		border: 1px solid var(--line-strong);
+		font-size: 0.75rem;
+	}
+	.pill {
 		background: transparent;
-		color: var(--text);
 	}
-	.submit {
-		border-color: var(--primary);
-		background: var(--primary);
-		color: var(--on-primary);
-	}
-	.submit:hover:not(:disabled) {
-		opacity: 0.8;
-	}
-	.pill:hover:not(:disabled) {
-		color: var(--primary);
-		border-color: var(--primary);
-	}
-	.submit:disabled,
-	.pill:disabled {
-		opacity: 0.4;
-		cursor: not-allowed;
-	}
-	/* The risky one reads as such: no fill, the loss colour (a loss never turns amber). */
+	/* The risky one reads as such: the theme's .button at the toolbars' size, with no edge or
+	   fill, in the loss colour (a loss never turns amber). */
 	.danger {
+		min-height: 2.25rem;
+		font-size: 0.75rem;
 		padding: 0 0.5rem;
 		border: 0;
 		background: none;
@@ -462,20 +421,6 @@
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
-	}
-	/* DESIGN.md's chart colours: a --bg-sunken track with a --line edge, an amber fill, no glow. */
-	.track {
-		display: block;
-		height: 0.375rem;
-		background: var(--bg-sunken);
-		border: 1px solid var(--line);
-		border-radius: var(--radius-pill);
-		overflow: hidden;
-	}
-	.fill {
-		display: block;
-		height: 100%;
-		background: var(--primary);
 	}
 	/* Side by side, every card the same size (the tallest row sets the height); one column on a
 	   phone keeps each card as tall as its content. */

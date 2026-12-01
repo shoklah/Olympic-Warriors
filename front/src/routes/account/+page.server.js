@@ -4,7 +4,7 @@ import { ownerActions } from '$lib/server/owner-actions';
 import { PASSWORD_CODES } from '$lib/server/password-link';
 import { MOTION_COOKIE, motionFrom } from '$lib/motion';
 import { api } from '$lib/server/urls';
-import { TOKEN_COOKIE, tokenCookieOptions } from '$lib/session';
+import { TOKEN_COOKIE, prefCookieOptions, tokenCookieOptions } from '$lib/session';
 
 /** Where a visitor goes to log in, then comes back here. */
 const LOGIN = '/login?next=/account';
@@ -86,12 +86,7 @@ export const actions = {
 		if (form.get('motion') === 'on') {
 			cookies.delete(MOTION_COOKIE, { path: '/' });
 		} else {
-			cookies.set(MOTION_COOKIE, 'off', {
-				path: '/',
-				maxAge: 60 * 60 * 24 * 365,
-				sameSite: 'lax',
-				httpOnly: false
-			});
+			cookies.set(MOTION_COOKIE, 'off', prefCookieOptions());
 		}
 		redirect(303, '/account?saved=motion#motion');
 	},
