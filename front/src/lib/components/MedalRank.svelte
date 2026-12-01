@@ -18,18 +18,23 @@
 	$: text = unranked ? '—' : ordinal ? toOrdinal(rank, locale) : `${rank}`;
 </script>
 
-<span class="rank num {medal}" data-slot="rank">{text}</span>
+<span class="rank {medal}" data-slot="rank">{text}</span>
 
 <style>
-	/* `--medal-size` lets a page scale the glyph without reaching into this component. */
+	/* DESIGN.md's rank: Orbitron 900 in the page's fixed-width column. `--medal-size` lets a page
+	   scale the glyph without reaching into this component. */
 	.rank {
+		font-family: var(--font-display);
+		font-weight: 900;
 		font-size: var(--medal-size, 1.3rem);
 		line-height: 1;
 		letter-spacing: 0.04em;
 	}
 
+	/* The gold rank glows at rest; the winner slot only makes it breathe. */
 	.gold {
 		color: var(--gold);
+		text-shadow: var(--glow-rank);
 	}
 
 	.silver {

@@ -202,6 +202,10 @@
 				<div class="variant"><p class="label">rank {rank ?? 'none'}</p><MedalRank {rank} /></div>
 			{/each}
 			<div class="variant"><p class="label">ordinal</p><MedalRank rank={1} ordinal /></div>
+			<div class="variant">
+				<p class="label">in the winner slot (pulses with motion on)</p>
+				<span data-slot="winner"><MedalRank rank={1} /></span>
+			</div>
 		</div>
 	</section>
 

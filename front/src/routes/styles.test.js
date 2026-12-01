@@ -114,12 +114,28 @@ describe('the Synthwave theme', () => {
 	});
 
 	// The shell reads those tokens rather than writing the values out.
-	it.each(['lib/components/Header.svelte', 'lib/components/TabBar.svelte', 'routes/+error.svelte', 'lib/components/EditionHub.svelte'])(
+	it.each([
+		'lib/components/Header.svelte',
+		'lib/components/TabBar.svelte',
+		'routes/+error.svelte',
+		'lib/components/EditionHub.svelte',
+		'lib/components/MedalRank.svelte',
+		'routes/[year=year]/ranking/+page.svelte',
+		'routes/[year=year]/teams/[id]/+page.svelte'
+	])(
 		'%s writes no colour of its own',
 		(path) => {
 			expect(readFileSync(`src/${path}`, 'utf8')).not.toMatch(/rgba?\(|#[0-9a-f]{3,8}\b/i);
 		}
 	);
+
+	// DESIGN.md's motion setting: with motion off the winner's glow is steady, so the gold rank
+	// glows at rest and the gated pulse only animates on top of it.
+	it('glows the gold rank at rest, outside the motion gate', () => {
+		expect(synthwave['--glow-rank']).toBe('0 0 14px rgba(255, 210, 100, 0.9)');
+		const medal = readFileSync('src/lib/components/MedalRank.svelte', 'utf8');
+		expect(rule('.gold', medal)).toMatch(/text-shadow:\s*var\(--glow-rank\);/);
+	});
 
 	it('has one polarity: no block overrides the root tokens', () => {
 		expect(css + theme).not.toMatch(/:root\[/);

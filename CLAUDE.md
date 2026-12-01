@@ -165,6 +165,9 @@ Tests sit next to what they cover (`src/lib/*.test.js` for the helpers, `page.te
 - A panel that opens over the page's own text rather than the grid (the header's phone menu) layers `--panel` on `--bg` (`linear-gradient(var(--panel), var(--panel)), var(--bg)`), so nothing under it shows through.
 - Controls (pills, selects, segmented and filled buttons) take DESIGN.md's label type: Orbitron 500, uppercase, tracked 0.12em, on a `--line-strong` edge, amber (`--primary`) on hover and for the current or active one; names inside them stay Jost in their own case. One named exception, the hub's `.actions` (`EditionHub`): the main call is filled amber in Orbitron 900 with `--glow-button` and dims on hover, the other sits on `--panel` with an amber inset outline and fills amber on hover; neither copy it elsewhere nor bring it back to the rule.
 - Discipline icons carry their own colours (no `--icon-filter`); badge glyphs keep the filter; the `specialist` badge uses the plain variant.
+- A motion slot animates on top of a state's static look, never instead of it: the gold rank glows at rest (`--glow-rank` in `MedalRank`) and the winner slot only makes it breathe, so motion off shows the same glow, still.
+- Headings over the scene stay readable on a phone through the theme, not the page: below 600px `h1` and `h2` carry a dark `--bg` rim in `synthwave.css` where the fixed sun's crescent can sit behind them.
+- A list of result rows is one panel (`--panel`, `--line-strong` edge, `--radius`, `--glow-panel`, padding 6px 18px, 4px 12px below 600px) with rows split by `--line` hairlines, `--row-hover` under the pointer, the winner's value gold with `--glow-value`, a zero muted.
 
 ## Knowledge graph
 

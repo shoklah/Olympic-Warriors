@@ -31,6 +31,16 @@ describe('ranking page', () => {
 		expect(cards[2]).toHaveClass('bronze');
 	});
 
+	// DESIGN.md's page change: another year of the ranking pushes the content with the title.
+	it('pushes its list and its empty state on a page change', () => {
+		const { unmount } = renderWith(Page, { data: { summary } });
+		expect(screen.getAllByTestId('team-card')[0].parentElement).toHaveAttribute('data-slot', 'push');
+		unmount();
+
+		renderWith(Page, { data: { summary: { ...summary, teams: [] } } });
+		expect(screen.getByText(/The teams have not been formed yet/)).toHaveAttribute('data-slot', 'push');
+	});
+
 	it('links every discipline and dims the hidden ones', () => {
 		renderWith(Page, { data: { summary } });
 

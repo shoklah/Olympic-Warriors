@@ -76,6 +76,11 @@
 	--glow-figure: 0 0 14px rgba(255, 200, 90, 0.8);
 	--glow-title: drop-shadow(0 0 10px rgba(255, 210, 120, 0.55));
 	--shadow-on-scene: 0 0 10px rgba(0, 0, 0, 0.9);
+	/* Result rows: the gold rank's steady glow (the winner slot only pulses it), the winner's
+	   value, and a row under the pointer. */
+	--glow-rank: 0 0 14px rgba(255, 210, 100, 0.9);
+	--glow-value: 0 0 12px rgba(255, 200, 90, 0.7);
+	--row-hover: rgba(255, 140, 40, 0.06);
 	--radius: 6px;  --radius-lg: 10px;  --radius-pill: 999px;
 	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);        /* long, smooth landings */
 	--ease-switch-off: cubic-bezier(0.5, 0, 0.75, 0); /* the page leaving only */
@@ -150,13 +155,17 @@ h2 {
 		--hub-disc: 232px;
 	}
 
-	/* The approved prototype's phone size: « Classement » fits the 343px column. */
+	/* The approved prototype's phone size: « Classement » fits the 343px column. Its end reaches
+	   the sun's crescent there, so a dark rim under the glow keeps the letters off it. */
 	h1 {
 		font-size: 2.5rem;
+		filter: drop-shadow(0 0 2px var(--bg)) drop-shadow(0 0 3px var(--bg)) drop-shadow(0 0 14px rgba(255, 123, 28, 0.55));
 	}
 
+	/* Like h1: on a phone a section heading can cross the sun's bands. */
 	h2 {
 		font-size: 1.8rem;
+		text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 6px var(--bg);
 	}
 }
 
