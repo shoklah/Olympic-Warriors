@@ -26,9 +26,8 @@ One rule per file, by the DESIGN.md contract (a theme may change look and motion
 | `--panel-over-text` | token | `linear-gradient(var(--panel), var(--panel)), var(--bg)` in 9 places (BadgeCollection ×2, Header, PhotoEditor, Showcase, PlayerSheet ×2, ScoreSheet, BadgeSheet) | F136 |
 | `.sheet` | structure class | the bottom-sheet block repeated in BadgeSheet, ScoreSheet, PhotoEditor and PlayerSheet | F136 |
 | `SectionTabs.svelte` | new component | the tab rows of `/players/[id]` and `/[year]/disciplines/[id]` (markup and ~40 lines of CSS), the same `nav`, `aria-current`, `data-sveltekit-noscroll`/`keepfocus` contract | F119 |
-| `.fit-title` | structure class | the `min(1em, 100cqi / var(--chars) / 0.85)` rule pasted in login, forgot, PasswordLinkForm and the discipline page; pages keep `style="--chars: {longestWord(title)}"` (`longestWord` stays in `edition.js`) and the `overflow-wrap: anywhere` overrides become part of the class | F120 |
-| global `:focus-visible` ring and field-focus rule | theme rule | 63 copies of `outline: 2px solid var(--accent)` and ~7 field-focus copies; offsets that differ stay local | F121, F138 |
-| `--head` | read by `Header` | the header bar's height, now written once and read by the bar itself | F122 |
+| `.fit-title` | structure class | the `min(1em, 100cqi / var(--chars) / 0.85)` rule pasted in login, forgot, PasswordLinkForm and the discipline page; pages keep `style="--chars: {longestWord(title)}"` (`longestWord` stays in `edition.js`) with nothing else (the copies set no `overflow-wrap`; the h1's `break-word` applies) | F120 |
+| global `:focus-visible` ring and `.field` focus class | theme rule | 63 copies of `outline: 2px solid var(--accent)`; the field-focus copies of the text fields that share it (login, forgot, account, PasswordLinkForm) through a `.field` class, so no other input loses its ring; offsets that differ stay local | F121, F138 |
 | ranked-row rule | theme class | the row and value rules shared by the ranking, discipline results, `AllTimeTable` and `/players` (winner gold with glow, zero muted) | F137 |
 | `.meter` | theme + structure class | the 5 progress-bar copies (track `--bg-sunken` with a `--line` edge, fill), DESIGN.md's chart colours | F138 |
 | `.label` reuse | existing class | `GameRow .score.pending` and `PlayerSheet h3` re-declaring the label type | F132 |
@@ -43,7 +42,7 @@ One rule per file, by the DESIGN.md contract (a theme may change look and motion
 - **Announce canvas (F126, F127):** `drawScene` strokes its ~88 grid lines as one path. Every card paints the same scene, so it is drawn once per size on an offscreen canvas and copied with `drawImage`.
 - **Sun (F128, F153):** the `.sun` gets its own compositing layer (`will-change: transform`, `contain: paint`), so its band drift repaints the sun's box alone. See owner decision 2.
 - **`/players` (F129):** only the first 12 rows carry the `list-enter` and `figure` slots. A ranking past 12 rows has scrolled out of view by the time the stagger reaches it.
-- **Neon icons (F130):** each SVG in `lib/img/icons/` defines its geometry once in `<defs>` and draws it six times through `<use>`. Pixel-identical, and roughly halves their weight (100K today). If a build check shows they are still inlined into the JS, they are imported so that Vite emits them as files.
+- **Neon icons (F130):** each SVG in `lib/img/icons/` defines its geometry once in `<defs>` and draws it six times through `<use>`. Pixel-identical, and roughly halves their weight (56,280 bytes today). They stay inlined as data URIs (each under Vite's 4 KB limit): halved, they cost the bundle half as much, and files would add a request per icon.
 
 ## Owner decisions
 
@@ -62,6 +61,8 @@ One rule per file, by the DESIGN.md contract (a theme may change look and motion
 - **CLAUDE.md:** `## Code conventions` gets one line saying where each shared rule lives (look in `synthwave.css`, structure in `styles.css`, components keep only their deviations).
 
 ## Not in scope
+
+- F122 (`--head` vs the header): the bar's height comes from its content (about 69px against `--head`'s 68px), so tying them would move the bar a pixel; dropped, on the owner's list.
 
 - F123, F124 and F131 were fixed in the export.
 - No new look, no layout change, no server change.
