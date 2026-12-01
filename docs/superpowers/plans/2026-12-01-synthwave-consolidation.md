@@ -26,7 +26,7 @@
 - Svelte 4: a global class used only in markup needs no `:global()`. A scoped rule that targets it does: `.x :global(.panel)`.
 - Never write to the dev database `mydb-dev`. Never touch the direction test site (port 5174, API 3004, DB 5440). Start no server: the session running the plan serves and captures.
 - Every new or changed shared component updates its `/catalog` section in the same task (`## Code conventions` in `CLAUDE.md`).
-- Each task adds its one-line `## Code conventions` entry in the root `CLAUDE.md`, saying where its rule lives.
+- `CLAUDE.md`'s `## Code conventions` gets one line, in Task 10: look in `synthwave.css`, structure in `styles.css`, components keep only their deviations (plus the shared classes' names).
 
 ## Review Focus
 
@@ -42,7 +42,7 @@
   `node ~/.claude/kits/ui/checks/check-screens.mjs --base-url http://localhost:<p> --screens <the whole screens: line> --widths 375,768,1440 --capture-only --out ~/.claude/workflow-archive/2026-12-01-synthwave-consolidate-base`
   Stop the server.
 - [ ] **Write the diff script** `~/.claude/workflow-archive/2026-12-01-synthwave-consolidate-base/screen-diff.py`, outside the repo:
-  - Arguments: `base_dir new_dir [--tolerance N] [--only <glob>]`.
+  - Arguments: `base_dir new_dir [--tolerance N]`.
   - For every PNG in `new_dir` with a twin in `base_dir`, compare sizes, then count pixels whose channel difference exceeds `N` (default 0).
   - Print `file changed_pixels bbox` for each file that differs.
   - Exit 0 when none differs, 1 otherwise, 2 when a size differs or a twin is missing.
@@ -64,8 +64,7 @@
 - Modify: `front/src/lib/scene.js`
 - Modify: `front/src/lib/components/Scene.svelte`
 - Modify: `front/src/lib/announce/draw.js`
-- Modify: `front/src/routes/themes/synthwave.css` (comment only)
-- Test: `front/src/lib/scene.test.js`, `front/src/routes/styles.test.js`
+- Test: `front/src/lib/scene.test.js`
 
 **Interfaces:**
 - Produces, in `$lib/scene.js`; each stop list is `[offset, colour][]` in the exact values used today:
@@ -73,21 +72,18 @@
   - `IMAGE_SUN_STOPS`: draw.js's `[[0,'#fff3c4'],[0.35,<PALETTE.gold value>],[0.7,'#ff9a3c'],[1,'#ff6a1c']]`;
   - `SKY = { top: '#050208', dusk: '#12060e', horizon: '#3c1508' }`;
   - `SITE_GRID = 'rgba(255, 140, 40, 0.75)'` and `IMAGE_GRID = 'rgba(255, 123, 28, 0.75)'`;
-  - `H1_SUNSET_STOPS = [[0,'#fffbe8'],[0.4,'#fffbe8'],[0.52,'#ffd166'],[0.7,'#ff8a2a'],[1,'#ffcf8a']]`, the h1's `linear-gradient(#fffbe8 0 40%, #ffd166 52%, #ff8a2a 70%, #ffcf8a)`;
   - `IMAGE_SUNSET_STOPS = [[0,'#fffbe8'],[0.45,<gold>],[1,'#ff8a2a']]`.
 - Each pair keeps both values on purpose: each was approved on its own, the site's and the images'. A one-line comment above each pair says so.
 
 - [ ] **Step 1: Write failing tests**
-  - `scene.test.js`, `test('the site and the images keep their own approved sun stops')`: assert the four exported stop lists and `SKY`, `SITE_GRID`, `IMAGE_GRID` equal the values above.
-  - `styles.test.js`, `test('the h1 sunset is H1_SUNSET_STOPS')`: read `themes/synthwave.css`, extract the `h1` `background: linear-gradient(...)`, and assert it equals the string built from `H1_SUNSET_STOPS`.
-- [ ] **Step 2:** Run `npm test -- scene styles` from `front/`. Expect FAIL: the exports are missing.
+  - `scene.test.js`, `test('Scene draws the site sun stops')`: render `Scene.svelte` and assert its `<stop>` offsets and colours equal `SITE_SUN_STOPS` (fails until Scene reads the module).
+- [ ] **Step 2:** Run `npm test -- scene` from `front/`. Expect FAIL: the exports are missing.
 - [ ] **Step 3: Implement.**
   - Export the constants.
   - `Scene.svelte` renders its `<stop>`s with `{#each SITE_SUN_STOPS as [offset, colour]}`. It sets `--sky-top`, `--sky-dusk`, `--sky-horizon` and `--grid-line` as inline style variables on `.scene`, read by `.sky` and `.grid` in place of the literals.
   - `draw.js` reads `IMAGE_SUN_STOPS`, `SKY`, `IMAGE_GRID` and `IMAGE_SUNSET_STOPS`.
-  - Add a comment over the h1 gradient in `synthwave.css` naming `H1_SUNSET_STOPS`.
 - [ ] **Step 4:** Run `npm test`. Expect PASS, `draw.test.js` included and unchanged.
-- [ ] **Step 5: Commit** `[REFACTOR] scene colours in one module, site and image stops named`. The commit adds a `## Code conventions` line: « The scene's colours live in `$lib/scene.js` (site and image stops named apart) ».
+- [ ] **Step 5: Commit** `[REFACTOR] scene colours in one module, site and image stops named`.
 
 ### Task 2: Announce canvas cost
 
@@ -100,12 +96,12 @@
 - Test: `front/src/lib/announce/draw.test.js`
 
 **Interfaces:**
-- Produces `drawLayout(ctx, layout)`, unchanged signature. A module-level cache `Map` keyed on `JSON.stringify({ width, horizon, sun, disc, glow, bottom })` holds an offscreen canvas (`document.createElement('canvas')`, or `OffscreenCanvas` when present). `export function clearSceneCache()` exists for tests.
+- `drawLayout(ctx, layout, { images })` keeps its signature. A module-level cache `Map` keyed on `JSON.stringify({ width, horizon, sun, disc, glow, bottom })` holds a canvas made with `document.createElement('canvas')`. No other export.
 
 - [ ] **Step 1: Write failing tests** in `draw.test.js`, using the file's existing recording context:
   - `test('the grid is stroked as one path')`: one `drawScene` records exactly one `stroke()` between the grid's `clip()` and its `restore()`.
-  - `test('two cards with the same scene draw it once')`: after `clearSceneCache()`, draw two layouts with an equal `scene` item. Assert the scene's `arc` calls happen once and `drawImage` is called twice.
-  - `test('scenes differing in bottom are drawn apart')`: covers Review Focus 5.
+  - `test('two cards with the same scene draw it once')`: stub `document.createElement('canvas')` to return `{ width, height, getContext: () => second.ctx }` (a second `fakeContext()`), draw two layouts with an equal `scene` item at a width no other test uses, and assert one `createElement` call and two `drawImage` calls on the main context.
+  - `test('scenes differing in bottom are drawn apart')`: the same stub, two layouts differing in height only, two `createElement` calls. Covers Review Focus 5.
 - [ ] **Step 2:** Run `npm test -- draw`. Expect FAIL.
 - [ ] **Step 3: Implement.**
   - The grid loops add `moveTo`/`lineTo` to one `beginPath()` and stroke once.
@@ -122,15 +118,13 @@
 - Modify: `front/src/lib/components/Scene.svelte`, the `.sun` rule
 - Modify: `front/src/routes/players/+page.svelte`, the row's `data-slot` and `--i`
 - Modify: `DESIGN.md`, the Performance floor paragraph
-- Test: `front/src/routes/players/page.test.js`, `front/src/routes/themes/motion.test.js`
+- Test: `front/src/routes/players/page.test.js`
 
-**Interfaces:**
-- Produces `ENTER_ROWS = 12`, exported from `$lib/motion.js` and used by `/players`.
+**Interfaces:** a local `const ENTER_ROWS = 12` in `routes/players/+page.svelte`.
 
 - [ ] **Step 1: Write failing tests.**
   - `players/page.test.js`, `test('only the first 12 rows enter')`: with a fixture of 14 people, rows 1 to 12 carry `data-slot` containing `list-enter` and their figure `figure`; rows 13 and 14 carry neither.
-  - `motion.test.js`, `test('the sun paints on its own layer')`: read `Scene.svelte`'s `.sun` rule and assert it holds `will-change: transform` and `contain: paint`.
-- [ ] **Step 2:** Run `npm test -- players motion`. Expect FAIL.
+- [ ] **Step 2:** Run `npm test -- players`. Expect FAIL.
 - [ ] **Step 3: Implement.**
   - Rows with `i >= ENTER_ROWS` get no `list-enter`/`figure` slot. Any other slot, such as `row` or `winner`, stays.
   - Add both declarations to `.sun`.
@@ -144,22 +138,18 @@
 **Screens:** /2026, /2026/disciplines, /2026/disciplines/10, /2026/ranking, /players/34
 
 **Files:**
-- Modify: every `front/src/lib/img/icons/*.svg`
-- Create: `front/scripts/neon-use.mjs`, the one-off rewrite, kept so a new icon can go through it
+- Modify: `front/scripts/icons/generate.mjs`, `neon()`
+- Regenerate: every `front/src/lib/img/icons/*.svg` (and `icons-plain/`, unchanged bytes expected)
 - Test: `front/src/lib/icons.test.js`
 
 **Interfaces:** none. The URLs, `iconFor` and the file names are unchanged.
 
 - [ ] **Step 1: Write the failing test** in `icons.test.js`, `test('each neon icon writes its geometry once')`: for every file in `img/icons`, read it raw (`?raw` glob) and assert no `d="..."` value occurs more than once.
 - [ ] **Step 2:** Run `npm test -- icons`. Expect FAIL.
-- [ ] **Step 3: Implement** `node scripts/neon-use.mjs`.
-  - Each icon repeats one shape group in its layers. The script moves that group into `<defs>` as `<g id="s">`.
-  - Each layer becomes `<use href="#s"/>`, keeping that layer's own attributes (stroke, width, opacity, filter, transform).
-  - Each layer's attributes stay on its wrapping `<g>`. That works because `<use>` inherits presentation attributes from its wrapper and the shapes set none themselves; if an icon's shapes set any, the script leaves that icon unchanged and reports it.
-  - Run it once over the folder.
+- [ ] **Step 3: Implement** in `generate.mjs`'s `neon(s)`: put the drawing once in the existing `<defs>` as `<g id="s">${s}</g>` and pass `'<use href="#s"/>'` to `ghost`/`tube`/`line` in place of `s` (every attribute already sits on the wrapping `<g>`). `plain()` is unchanged. Run `node scripts/icons/generate.mjs`.
   - Then `npm run build` and check that no `img/icons` SVG is inlined into a JS chunk (`grep -l 'feGaussianBlur' .svelte-kit/output/client/_app/immutable/**/*.js` finds none). If any is, import the icons with `?url&no-inline` in `icons.js`.
 - [ ] **Step 4:** Run `npm test`, then `du -sh src/lib/img/icons`. Report before and after (100K before).
-- [ ] **Step 5: Commit** `[PERF] neon icons: geometry once, drawn through <use>`. Add a convention line: « A new neon icon goes through `scripts/neon-use.mjs` ».
+- [ ] **Step 5: Commit** `[PERF] neon icons: geometry once, drawn through <use>`.
 
 ### Task 5: Small reuses
 
@@ -174,16 +164,15 @@
   - `front/src/lib/components/builder/PlayerSheet.svelte`, `h3` (F132)
   - `front/src/lib/components/Header.svelte`, the bar's height (F122)
   - `front/src/lib/components/MedalRank.svelte` (F125, investigate)
-- Test: `front/src/lib/icons.test.js`, `front/src/lib/session.test.js`
+- Test: the existing `badges.test.js`, `routes/lang/page.server.test.js`, `routes/account/page.server.test.js`
 
 **Interfaces:**
-- `icons.js` exports `plainIconFor(name: string): string`: the `icons-plain` URL, falling back to `icons-plain/default.svg`. `badges.js` imports it and drops its own glob.
+- `icons.js` exports `byStem(files: Record<string,string>, folder: string): Record<string,string>`, the glob-to-map both modules write today (the path's stem under `folder` to its URL); `icons.js` and `badges.js` each keep their own glob and call it. `plainIconFor` stays in `badges.js`, so the plain icons never load with `iconFor`.
 - `session.js` exports `prefCookieOptions(): object`, with exactly the options the `lang` and `motion` setters pass today (read them: path, sameSite, maxAge, httpOnly, secure as written). Read both setters; if they differ in any key, stop and report.
 
-- [ ] **Step 1: Write failing tests.**
-  - `icons.test.js`: `plainIconFor('Relay')` ends with `icons-plain/relay.svg`, and `plainIconFor('Nope')` is the plain default.
-  - `session.test.js`: `prefCookieOptions()` deep-equals the options read from the two setters.
-- [ ] **Step 2:** Run them. Expect FAIL.
+**Failing-test check:** exempt: refactor; `badges.test.js:98-109`, `routes/lang/page.server.test.js:20` and `routes/account/page.server.test.js:154` already pin the behaviour and must pass unchanged.
+
+- [ ] **Step 1:** Run `npm test -- badges lang account` and note they pass before the change.
 - [ ] **Step 3: Implement.**
   - Use the two exports at their call sites.
   - Give the pending score and the sheet's `h3` the `label` class, keeping only the declarations that differ from `.label`.
@@ -207,14 +196,14 @@
   - `:where(input, select, textarea):focus-visible { <the common field rule> }`.
 - Take both common forms from the copies: the most frequent body, written down in the report.
 
-- [ ] **Step 1: Write the failing test** `test('no component repeats the theme focus ring')`. Walk every `.svelte` under `src/`, parse each `<style>` with postcss (already a dependency of Vite), and fail on any rule whose selector contains `:focus-visible` and whose declarations equal the theme's ring or field rule exactly.
+- [ ] **Step 1: Write the failing test** `test('no component repeats the theme focus ring')`. Walk every `.svelte` under `src/`, read each `<style>` through the walk `styles.test.js` already has (`files`, `topLevelSelectors`, `rule()`), and fail on any rule whose selector contains `:focus-visible` and whose declarations equal the theme's ring or field rule exactly.
 - [ ] **Step 2:** Run it. Expect FAIL, listing the copies.
 - [ ] **Step 3: Implement.**
   - Add the two theme rules.
   - Delete each identical copy. A copy that differs keeps only its differing declarations, including `outline: none` where a component draws its own focus.
   - Report the focusable elements that had no rule before. Owner decision 1 accepts them.
 - [ ] **Step 4:** Run `npm test`. Expect PASS.
-- [ ] **Step 5: Commit** `[REFACTOR] one focus ring and one field-focus rule in the theme`, with a convention line.
+- [ ] **Step 5: Commit** `[REFACTOR] one focus ring and one field-focus rule in the theme`.
 
 ### Task 7: `.button` and `.button.primary`
 
@@ -228,16 +217,15 @@
 
 **Interfaces:**
 - Produces global classes:
-  - `.button`: the outlined pill. Its structure goes in `styles.css`: `min-height: 44px; padding: 0 1.25rem; display: inline-flex; align-items: center; justify-content: center`. Its look goes in `synthwave.css`: pill radius, `1px solid var(--line-strong)`, `var(--panel)`, Orbitron 500 0.8rem 0.12em uppercase, `var(--text)`.
-  - `.button.primary`: `var(--primary)` fill and edge, `var(--on-primary)` text, `var(--glow-button)`.
+  - `.button`: the outlined pill. Its structure goes in `styles.css`: `min-height: 44px; padding: 0 1.25rem; display: inline-flex; align-items: center`. Its look goes in `synthwave.css`: pill radius, `1px solid var(--line-strong)`, `var(--panel)`, Orbitron 500 0.8rem 0.12em uppercase, `var(--text)`.
+  - `.button:where(.primary)`: `var(--primary)` fill and edge, `var(--on-primary)` text, no glow (`--glow-button` stays the hub's alone, `EditionHub`).
   - The hover rule, `.button:where(:hover:not(:disabled, [aria-disabled='true']))`.
   - The disabled rule, `.button:where(:disabled, [aria-disabled='true'])`: `opacity: 0.4; cursor: not-allowed`.
 - Take the exact values from the announce page's `.pill`/`.submit` (spec table). A component's copy that differs keeps its difference.
 
 - [ ] **Step 1: Write failing tests** in `styles.test.js`:
   - Replace the announce hover-guard test with `test('the theme button never glows when disabled')`: the theme's `.button` hover selector contains `:not(:disabled, [aria-disabled='true'])`.
-  - `test('shared rules stay at 0,1,0')`: every `synthwave.css` selector starting with `.button`, `.panel` or `.meter` computes specificity `0,1,0` (count classes and pseudo-classes outside `:where()`). Covers Review Focus 2.
-  - `test('no component re-declares the button glow')`: `var(--glow-button)` appears in no `.svelte` other than `EditionHub.svelte`, whose hub buttons are their own design, if the copy there differs. If it doesn't differ, no exception.
+  - `test('shared rules stay at 0,1,0')`: every `synthwave.css` selector starting with `.button`, `.panel`, `.meter` or `.value` computes specificity `0,1,0` (count classes and pseudo-classes outside `:where()`). Covers Review Focus 2.
   - `catalog/page.test.js`: a heading `Theme rules` exists, with a `.button`, a `.button.primary` and a disabled `.button`.
 - [ ] **Step 2:** Run them. Expect FAIL.
 - [ ] **Step 3: Implement.**
@@ -245,7 +233,7 @@
   - Put `class="button"` / `class="button primary"` on each copy's element and delete its identical declarations.
   - Add the catalog section, showing the three variants side by side.
 - [ ] **Step 4:** Run `npm test`. Expect PASS. The announce `page.test.js` (lines 169–223) still passes unchanged.
-- [ ] **Step 5: Commit** `[REFACTOR] theme .button and .button.primary`, with a convention line.
+- [ ] **Step 5: Commit** `[REFACTOR] theme .button and .button.primary`.
 
 ### Task 8: `.panel`, the panel-over-text fill, `.sheet` and the login card
 
@@ -270,7 +258,7 @@
 - [ ] **Step 2:** Run them. Expect FAIL.
 - [ ] **Step 3: Implement.** Migrate each copy with the `kept:` rule. A place whose padding is not DESIGN.md's keeps its own.
 - [ ] **Step 4:** Run `npm test`. Expect PASS.
-- [ ] **Step 5: Commit** `[REFACTOR] theme .panel, --panel-over-text and .sheet`, with convention lines.
+- [ ] **Step 5: Commit** `[REFACTOR] theme .panel, --panel-over-text and .sheet`.
 
 ### Task 9: `.meter` and the ranked-row rule
 
@@ -279,25 +267,23 @@
 
 **Files:**
 - Modify: `synthwave.css`, `styles.css`
-- Modify, for the meter: the five progress-bar copies in `BadgeCollection`, `StepProgress`, `StaffBar`, `builder/BuilderTeams`, `builder/PlayerSheet`, `BadgeSheet` and `players/[id]/+page.svelte` (read each; a skill bar that is a chart keeps its series colours)
-- Modify, for the ranked rows: `ranking/+page.svelte`, `disciplines/[id]/+page.svelte`, `AllTimeTable.svelte`, `players/+page.svelte`
+- Modify, for the meter: the progress-bar copies, a `--bg-sunken` track with a `--line` edge and a fill (look in `BadgeCollection`, `StepProgress`, `builder/BuilderTeams`, `builder/PlayerSheet`, `BadgeSheet` and `players/[id]/+page.svelte`; `StaffBar`'s `.bar` is a toolbar, not a meter; migrate only files that hold the recipe, and a skill bar that is a chart keeps its series colours)
+- Modify, for the ranked rows: the files holding the winner `--glow-value` / zero `--muted` value rule (`ranking/+page.svelte`, `disciplines/[id]/+page.svelte`, `players/+page.svelte`; `AllTimeTable` has no winner rule)
 - Modify: catalog « Theme rules » (`.meter` at 0, half and full)
 - Test: `styles.test.js`, `catalog/page.test.js`
 
 **Interfaces:**
-- `.meter`: the track, `var(--bg-sunken)` with a `1px solid var(--line)` edge and the common height and radius. Its fill is `.meter > .fill`, width set by the component.
+- `.meter`: the track, `var(--bg-sunken)` with a `1px solid var(--line)` edge and the common height and radius. Its fill is the class `.meter-fill` (`0,1,0`), width set by the component.
 - The ranked-row rule, global classes used inside the rows:
-  - `.value.winner`: gold with `--glow-value`;
-  - `.value.zero`: `--muted`, no glow.
+  - `.value:where(.winner)`: gold with `--glow-value`;
+  - `.value:where(.zero)`: `--muted`, no glow.
   - Their row grid stays in each component; its columns differ.
 
-- [ ] **Step 1: Write failing tests.**
-  - `styles.test.js`: `var(--glow-value)` appears in no `.svelte`.
-  - `catalog/page.test.js`: the `.meter` examples.
+- [ ] **Step 1: Write the failing test** in `catalog/page.test.js`: the `.meter` examples.
 - [ ] **Step 2:** Run them. Expect FAIL.
 - [ ] **Step 3: Implement** with the `kept:` rule.
 - [ ] **Step 4:** Run `npm test`. Expect PASS.
-- [ ] **Step 5: Commit** `[REFACTOR] theme .meter and the ranked value rule`, with convention lines.
+- [ ] **Step 5: Commit** `[REFACTOR] theme .meter and the ranked value rule`.
 
 ### Task 10: `SectionTabs` and `.fit-title`
 
@@ -310,7 +296,7 @@
 - Modify: `styles.css`, with `.fit-title`
 - Modify: `login/login.svelte`, `forgot/+page.svelte`, `PasswordLinkForm.svelte` and `disciplines/[id]/+page.svelte`, using `.fit-title`
 - Modify: the catalog, with a `SectionTabs` section
-- Test: `front/src/lib/components/SectionTabs.test.js`, `catalog/page.test.js`, `styles.test.js`
+- Test: `front/src/lib/components/SectionTabs.test.js`, `catalog/page.test.js`
 
 **Interfaces:**
 - `SectionTabs`:
@@ -320,11 +306,10 @@
 
 - [ ] **Step 1: Write failing tests.**
   - `SectionTabs.test.js`: with two tabs, the nav is named by `label`, the second link has `aria-current="page"`, and both carry the two sveltekit attributes.
-  - `styles.test.js`: `100cqi / var(--chars)` appears in no `.svelte`.
   - `catalog/page.test.js`: a `SectionTabs.svelte` heading.
 - [ ] **Step 2:** Run them. Expect FAIL.
 - [ ] **Step 3: Implement.** The profile's and the discipline page's existing tab tests pass unchanged.
 - [ ] **Step 4:** Run `npm test`, then `npm run build`. Expect both PASS.
-- [ ] **Step 5: Commit** `[REFACTOR] SectionTabs and .fit-title`, with convention lines.
+- [ ] **Step 5: Commit** `[REFACTOR] SectionTabs and .fit-title`, with the one `## Code conventions` line of Global Constraints.
 
 **After Task 10:** the session runs the diff and the kit's screens check over the whole `screens:` line. Anything changed fails, except the announce canvases within Task 2's tolerance.

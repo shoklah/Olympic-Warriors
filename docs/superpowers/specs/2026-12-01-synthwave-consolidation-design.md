@@ -33,9 +33,9 @@ One rule per file, by the DESIGN.md contract (a theme may change look and motion
 | `.meter` | theme + structure class | the 5 progress-bar copies (track `--bg-sunken` with a `--line` edge, fill), DESIGN.md's chart colours | F138 |
 | `.label` reuse | existing class | `GameRow .score.pending` and `PlayerSheet h3` re-declaring the label type | F132 |
 | login card | `.panel` | the card copied in login, forgot and PasswordLinkForm | F138 |
-| `plainIconFor` | `icons.js` export | `badges.js` repeating the icon glob-to-map | F134 |
+| `byStem` | `icons.js` export | the glob-to-map written in both `icons.js` and `badges.js`; `plainIconFor` stays in `badges.js`, so the plain icons never load with `iconFor` | F134 |
 | cookie options | `$lib/session.js` | the motion cookie repeating the lang cookie's options | F135 |
-| scene colour stops | `$lib/scene.js` | the sun, sky and grid colours of `Scene.svelte` and `$lib/announce/draw.js` read from one module; the site's sun (0.3/0.62, grid `255,140,40`) and the images' (0.35/0.7, grid `255,123,28`) were each approved, so both stay, named `SITE_*` and `IMAGE_*`, beside the h1 sunset stops | F133 |
+| scene colour stops | `$lib/scene.js` | the sun, sky and grid colours of `Scene.svelte` and `$lib/announce/draw.js` read from one module; the site's sun (0.3/0.62, grid `255,140,40`) and the images' (0.35/0.7, grid `255,123,28`) were each approved, so both stay, named `SITE_*` and `IMAGE_*`; the images' sunset text gradient (`IMAGE_SUNSET_STOPS`) moves there too, and the h1's stays in `synthwave.css` alone | F133 |
 | MedalRank `--fit` | investigate | scales by digit count everywhere, the team page's ordinal standing included; changed only if the screens show no difference | F125 |
 
 ## Cost
