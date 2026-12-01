@@ -21,7 +21,6 @@
 	const organiser = useOrganiser();
 
 	$: canRegister = Boolean(me?.can_register);
-	$: hasAccount = Boolean(me);
 	$: smallPhoto = me?.photo?.small ?? null;
 	// The accessible name starts with the visible first name (WCAG 2.5.3).
 	$: accountName = me?.first_name ? `${me.first_name} · ${t('account.title')}` : t('account.title');
@@ -106,7 +105,7 @@
 		     (`display: contents`), a panel under the bar behind the menu button below. -->
 		<div id="header-settings" class="settings" class:open>
 			{#if organiser}
-				{#if hasAccount}
+				{#if me}
 					<!-- An organiser has an account page like any player: the same link, beside the
 					     ORGA pill (its own row in the phone menu), never inside it. -->
 					<div class="account">

@@ -58,7 +58,6 @@
 	--gold: #ffd166;  --silver: #ece8d8;  --bronze: #ff9447;
 	--win: #8ee08a;   --loss: #ff6b8b;    --todo: #5cc8ff;
 	--icon-filter: none;                /* the badge glyphs are white SVGs */
-	--icon-filter-on-accent: invert(1); /* on an accent fill */
 	--font-display: 'Orbitron', sans-serif;
 	--font-body: 'Jost', sans-serif;
 	--font-neon: 'Monoton', 'Orbitron', sans-serif;
@@ -92,7 +91,6 @@
 	--dur-press: 150ms;
 	--dur-enter: 600ms;
 	--stagger: 70ms;
-	--dur-ignite: 800ms;
 	/* The hub's hero, one source for the scene's large variant (sun, disc) and EditionHub (the
 	   title centred in the disc, the icons, the space above the content): the header bar's
 	   height, the horizon, the sun and disc sizes, and the disc's centre, 0.08 of the sun above
@@ -270,12 +268,13 @@ h2 {
 	}
 
 	/* heading: the page name lights up like a neon tube once, the section headings stutter, except
-	   in a working area ([data-no-ambient]: the builder, the announce page, the player sheet) */
+	   in a working area ([data-no-ambient]: the builder, the announce page, the player sheet) and
+	   in any dialog ([aria-modal='true']) */
 	:root:not([data-motion='off']) h1 {
 		animation: sw-ignite 0.9s step-end backwards;
 	}
 
-	:root:not([data-motion='off']) h2:not([data-no-ambient] h2) {
+	:root:not([data-motion='off']) h2:not([data-no-ambient] h2):not([aria-modal='true'] h2) {
 		animation: sw-flicker 7s step-end infinite;
 	}
 

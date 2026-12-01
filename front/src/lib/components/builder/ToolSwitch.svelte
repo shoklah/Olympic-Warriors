@@ -35,7 +35,7 @@
 		width: 1px;
 		height: 1px;
 	}
-	/* The score sheet's switch: a --line-strong track, amber (--primary) when on. */
+	/* A --line-strong track, amber (--primary) when on (also the score sheet's « joué » switch). */
 	.knob {
 		position: relative;
 		flex: none;

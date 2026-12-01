@@ -116,53 +116,13 @@ describe('the Synthwave theme', () => {
 		});
 	});
 
-	// The shell reads those tokens rather than writing the values out.
-	it.each([
-		'lib/components/Header.svelte',
-		'lib/components/TabBar.svelte',
-		'routes/+error.svelte',
-		'lib/components/EditionHub.svelte',
-		'lib/components/MedalRank.svelte',
-		'routes/[year=year]/ranking/+page.svelte',
-		'routes/[year=year]/teams/[id]/+page.svelte',
-		'routes/[year=year]/disciplines/+page.svelte',
-		'routes/[year=year]/disciplines/[id]/+page.svelte',
-		'lib/components/DisciplineCard.svelte',
-		'lib/components/DisciplineRail.svelte',
-		'lib/components/GameRow.svelte',
-		'lib/components/AllTimeTable.svelte',
-		'lib/components/PlaceList.svelte',
-		'lib/components/StaffBar.svelte',
-		'lib/components/ScoreSheet.svelte',
-		'routes/players/+page.svelte',
-		'routes/players/[id]/+page.svelte',
-		'lib/components/Avatar.svelte',
-		'lib/components/Showcase.svelte',
-		'lib/components/Badge.svelte',
-		'lib/components/BadgeCollection.svelte',
-		'lib/components/BadgeSheet.svelte',
-		'lib/components/PhotoEditor.svelte',
-		'routes/login/+page.svelte',
-		'routes/login/login.svelte',
-		'routes/forgot/+page.svelte',
-		'routes/claim/[uid]/[token]/+page.svelte',
-		'routes/reset/[uid]/[token]/+page.svelte',
-		'routes/account/+page.svelte',
-		'routes/register/+page.svelte',
-		'lib/components/PasswordLinkForm.svelte',
-		'lib/components/RegistrationForm.svelte',
-		'lib/components/StepProgress.svelte',
-		'routes/[year=year]/builder/+page.svelte',
-		'routes/[year=year]/announce/+page.svelte',
-		'lib/components/builder/BuilderApply.svelte',
-		'lib/components/builder/BuilderRequests.svelte',
-		'lib/components/builder/BuilderTeams.svelte',
-		'lib/components/builder/HistoryButtons.svelte',
-		'lib/components/builder/PlayerCard.svelte',
-		'lib/components/builder/PlayerSheet.svelte',
-		'lib/components/builder/RequestIcon.svelte',
-		'lib/components/builder/ToolSwitch.svelte'
-	])(
+	// Components and pages read those tokens rather than writing the values out. Scene.svelte
+	// alone keeps the approved prototype's scene colours (CLAUDE.md, Code conventions).
+	it.each(
+		readdirSync('src', { recursive: true })
+			.map((path) => path.replaceAll('\\', '/'))
+			.filter((path) => path.endsWith('.svelte') && path !== 'lib/components/Scene.svelte')
+	)(
 		'%s writes no colour of its own',
 		(path) => {
 			expect(readFileSync(`src/${path}`, 'utf8')).not.toMatch(/rgba?\(|#[0-9a-f]{3,8}\b/i);

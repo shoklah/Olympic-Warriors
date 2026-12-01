@@ -3,6 +3,7 @@
 	import { enhance } from '$app/forms';
 	import { useT } from '$lib/i18n';
 	import { modal } from '$lib/modal';
+	import ToolSwitch from '$lib/components/builder/ToolSwitch.svelte';
 
 	/** A game as `disciplineSchedule` shapes it (ids, names, scores, isPlayed, refereeName). */
 	export let game;
@@ -84,11 +85,9 @@
 				</span>
 			</div>
 
-			<label class="switch">
-				<input type="checkbox" name="is_played" bind:checked={played} />
-				<span class="track" aria-hidden="true"></span>
-				{t('orga.played')}
-			</label>
+			<div class="played">
+				<ToolSwitch name="is_played" checked={played} on:change={(e) => (played = e.detail)}>{t('orga.played')}</ToolSwitch>
+			</div>
 
 			{#if error}
 				<p class="error" role="alert">{t(error)}</p>
@@ -188,55 +187,9 @@
 		margin: 0;
 	}
 
-	.switch {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.6rem;
+	.played {
 		margin: 0.4rem 0 0.8rem;
-		cursor: pointer;
 		color: var(--text);
-	}
-
-	.switch input {
-		position: absolute;
-		opacity: 0;
-		width: 1px;
-		height: 1px;
-	}
-
-	.track {
-		width: 36px;
-		height: 20px;
-		border-radius: var(--radius-pill);
-		background: var(--line-strong);
-		position: relative;
-		transition: background 0.2s ease;
-	}
-
-	.track::after {
-		content: '';
-		position: absolute;
-		top: 2px;
-		left: 2px;
-		width: 16px;
-		height: 16px;
-		border-radius: 50%;
-		background: var(--ink);
-		transition: transform 0.2s ease;
-	}
-
-	.switch input:checked + .track {
-		background: var(--primary);
-	}
-
-	.switch input:checked + .track::after {
-		transform: translateX(16px);
-		background: var(--on-primary);
-	}
-
-	.switch input:focus-visible + .track {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	.error {
