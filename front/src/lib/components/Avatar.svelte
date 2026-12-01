@@ -54,12 +54,14 @@
 		object-fit: cover;
 	}
 
+	/* Initials in the display face on an inset disc with an amber hairline, like a panel's edge. */
 	.initials {
 		background: var(--bg-sunken);
 		color: var(--muted);
-		border: 1px solid var(--line);
+		border: 1px solid var(--line-strong);
 		font-family: var(--font-display);
-		font-size: calc(var(--size) * 0.5);
+		font-weight: 500;
+		font-size: calc(var(--size) * 0.4);
 		line-height: 1;
 		letter-spacing: 0.04em;
 		white-space: nowrap;

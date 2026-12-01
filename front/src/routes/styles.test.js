@@ -3,21 +3,17 @@ import { describe, expect, it } from 'vitest';
 
 // Vitest runs from the front root; import.meta.url is a Vite URL here, not file://.
 const css = readFileSync('src/routes/styles.css', 'utf8');
+const theme = readFileSync('src/routes/themes/synthwave.css', 'utf8');
 
-/** The custom properties declared in the one rule whose selector is exactly `selector`. */
-const tokens = (selector) => {
-	const at = css.indexOf(`${selector} {`);
+/** The custom properties declared in the one rule of `source` whose selector is exactly `selector`. */
+const tokens = (source, selector) => {
+	const at = source.indexOf(`${selector} {`);
 	expect(at, `no rule for ${selector}`).toBeGreaterThan(-1);
-	const body = css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at));
+	const body = source.slice(source.indexOf('{', at) + 1, source.indexOf('}', at));
 	return Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 };
 
-const dark = tokens(':root');
-const light = tokens(":root[data-theme='light']:not(:has([data-always-dark]))");
-const systemLight = tokens(":root[data-theme='system']:not(:has([data-always-dark]))");
-
-// Shared by both themes, so only `:root` declares them.
-const LAYOUT = ['--font-display', '--font-body', '--radius', '--radius-lg', '--radius-pill', '--page', '--tabbar'];
+const synthwave = tokens(theme, ':root');
 
 /** WCAG 2 contrast ratio of two `#rrggbb` colours. */
 const contrast = (a, b) => {
@@ -31,74 +27,170 @@ const contrast = (a, b) => {
 	return (hi + 0.05) / (lo + 0.05);
 };
 
-describe('themes', () => {
-	it('declares the same light theme for a chosen and a device-picked light', () => {
-		expect(systemLight).toEqual(light);
+describe('the Synthwave theme', () => {
+	it('comes first in styles.css', () => {
+		expect(css.trimStart().startsWith("@import './themes/synthwave.css';")).toBe(true);
 	});
 
-	it('redefines every theme token of the dark default, and nothing else', () => {
-		const themed = Object.keys(dark).filter((name) => !LAYOUT.includes(name));
-		expect(Object.keys(light).sort()).toEqual(themed.sort());
+	it('declares the colour roles of DESIGN.md', () => {
+		expect(synthwave).toMatchObject({
+			'--primary': '#ffb347',
+			'--on-primary': '#07040a',
+			'--bg': '#07040a',
+			'--bg-raised': '#110a12',
+			'--bg-sunken': '#05030a',
+			'--panel': 'rgba(7, 4, 10, 0.86)',
+			'--scrim': 'rgba(0, 0, 0, 0.6)',
+			'--line': 'rgba(255, 150, 60, 0.22)',
+			'--line-strong': 'rgba(255, 150, 60, 0.5)',
+			'--ink': '#fff7dc',
+			'--text': '#f9f3c1',
+			'--muted': '#cfac7e',
+			'--faint': '#a3845f',
+			'--ghost': '#5d4a36',
+			'--accent': '#f9f3c1',
+			'--hot': '#ff7b1c',
+			'--gold': '#ffd166',
+			'--silver': '#ece8d8',
+			'--bronze': '#ff9447',
+			'--win': '#8ee08a',
+			'--loss': '#ff6b8b',
+			'--todo': '#5cc8ff'
+		});
 	});
 
-	describe.each([
-		['dark', dark],
-		['light', light]
-	])('%s', (_name, theme) => {
-		const surfaces = ['--bg', '--bg-raised', '--bg-sunken'];
+	const surfaces = ['--bg', '--bg-raised', '--bg-sunken'];
 
-		// Body-size text: headings, body, links, secondary lines, medals and outcomes.
-		it.each(['--ink', '--text', '--accent', '--muted', '--gold', '--silver', '--bronze', '--win', '--loss', '--todo'])(
-			'%s reads at 4.5:1 on every surface',
-			(token) => {
-				for (const surface of surfaces) {
-					expect(contrast(theme[token], theme[surface]), `${token} on ${surface}`).toBeGreaterThanOrEqual(4.5);
-				}
-			}
-		);
-
-		it('--faint, large text only, reads at 3:1 on every surface', () => {
+	// Body-size text: headings, body, links, secondary lines, medals and outcomes.
+	it.each(['--ink', '--text', '--accent', '--muted', '--gold', '--silver', '--bronze', '--win', '--loss', '--todo'])(
+		'%s reads at 4.5:1 on every surface',
+		(token) => {
 			for (const surface of surfaces) {
-				expect(contrast(theme['--faint'], theme[surface]), surface).toBeGreaterThanOrEqual(3);
+				expect(contrast(synthwave[token], synthwave[surface]), `${token} on ${surface}`).toBeGreaterThanOrEqual(4.5);
 			}
-		});
+		}
+	);
 
-		it('--bg reads at 4.5:1 on an accent fill (buttons, the ORGA pill)', () => {
-			expect(contrast(theme['--bg'], theme['--accent'])).toBeGreaterThanOrEqual(4.5);
+	it('--faint, large text only, reads at 3:1 on every surface', () => {
+		for (const surface of surfaces) {
+			expect(contrast(synthwave['--faint'], synthwave[surface]), surface).toBeGreaterThanOrEqual(3);
+		}
+	});
+
+	it('--on-primary reads at 4.5:1 on a --primary fill (the filled buttons)', () => {
+		expect(contrast(synthwave['--on-primary'], synthwave['--primary'])).toBeGreaterThanOrEqual(4.5);
+	});
+
+	// DESIGN.md's theme contract: a theme defines the type of h1, h2, labels and figures.
+	it.each(['h1', 'h2', '.label', '.num'])('leaves the type of %s to the theme stylesheet', (selector) => {
+		expect(() => rule(selector), `styles.css still styles ${selector}`).toThrow();
+		expect(rule(selector, theme)).toMatch(/font-/);
+	});
+
+	// Orbitron 900 at 2.8rem is wider than the 343px phone column for « Classement ».
+	it('sets h1 at 2.5rem below 600px', () => {
+		const phone = theme.slice(theme.indexOf('@media (max-width: 599.98px)'));
+		expect(rule('h1', phone)).toMatch(/font-size:\s*2\.5rem;/);
+	});
+
+	// Monoton's own space is 0.15em, under its wide letters « PAR ÉPREUVE » reads as one word.
+	it('spaces the words of h2 apart', () => {
+		const [, spacing] = rule('h2', theme).match(/word-spacing:\s*([\d.]+)em;/) ?? [];
+		expect(Number(spacing)).toBeGreaterThanOrEqual(0.25);
+	});
+
+	// The fixed sun's crescent can sit behind a heading at any width (a long h1 at 1440 too).
+	it('rims h1 and h2 in --bg at every width, against the sun', () => {
+		expect(rule('h1', theme)).toMatch(/filter:\s*drop-shadow\(0 0 2px var\(--bg\)\)/);
+		expect(rule('h2', theme)).toMatch(/text-shadow:\s*0 0 2px var\(--bg\)/);
+	});
+
+	// Orbitron has no tabular figures: a column of numbers is set in the body face.
+	it('sets figures (.num) in Jost 600 with tabular figures', () => {
+		const num = rule('.num', theme);
+		expect(num).toMatch(/font-family:\s*var\(--font-body\);/);
+		expect(num).toMatch(/font-weight:\s*600;/);
+		expect(num).toMatch(/font-variant-numeric:\s*tabular-nums;/);
+	});
+
+	// DESIGN.md's theme contract: a theme defines the panel's glow, which states glow and the tab bar's fill.
+	it('declares the glow and surface tokens of DESIGN.md', () => {
+		expect(synthwave).toMatchObject({
+			'--glow-panel': '0 0 0 1px rgba(255, 123, 28, 0.25), 0 0 40px rgba(255, 123, 28, 0.18)',
+			'--glow-current': '0 0 10px rgba(255, 180, 60, 0.7)',
+			'--glow-tabbar': '0 -6px 20px rgba(255, 123, 28, 0.15)',
+			'--tabbar-fill': 'rgba(7, 4, 10, 0.92)',
+			'--tile-fill': 'rgba(7, 4, 10, 0.8)',
+			'--glow-tile': '0 0 18px rgba(255, 170, 60, 0.9)',
+			'--glow-tile-hover': '0 0 12px rgba(255, 150, 60, 0.5)',
+			'--glow-ring': '0 0 14px rgba(255, 150, 60, 0.7), inset 0 0 10px rgba(255, 150, 60, 0.5)',
+			'--glow-score': '0 0 10px rgba(255, 180, 60, 0.8)'
 		});
+	});
+
+	// Components and pages read those tokens rather than writing the values out. Scene.svelte
+	// alone keeps the approved prototype's scene colours (CLAUDE.md, Code conventions).
+	it.each(
+		readdirSync('src', { recursive: true })
+			.map((path) => path.replaceAll('\\', '/'))
+			.filter((path) => path.endsWith('.svelte') && path !== 'lib/components/Scene.svelte')
+	)(
+		'%s writes no colour of its own',
+		(path) => {
+			expect(readFileSync(`src/${path}`, 'utf8')).not.toMatch(/rgba?\(|#[0-9a-f]{3,8}\b/i);
+		}
+	);
+
+	// Focus rings are cream (--accent) everywhere; amber marks a focused field's own edge only.
+	it('rings keyboard focus in --accent, never in amber', () => {
+		const amberRings = readdirSync('src', { recursive: true })
+			.map((path) => path.replaceAll('\\', '/'))
+			.filter((path) => path.endsWith('.svelte'))
+			.filter((path) => /outline:[^;]*var\(--primary\)/.test(readFileSync(`src/${path}`, 'utf8')));
+		expect(amberRings).toEqual([]);
+	});
+
+	// DESIGN.md's motion setting: with motion off the winner's glow is steady, so the gold rank
+	// glows at rest and the gated pulse only animates on top of it.
+	it('glows the gold rank at rest, outside the motion gate', () => {
+		expect(synthwave['--glow-rank']).toBe('0 0 14px rgba(255, 210, 100, 0.9)');
+		const medal = readFileSync('src/lib/components/MedalRank.svelte', 'utf8');
+		expect(rule('.gold', medal)).toMatch(/text-shadow:\s*var\(--glow-rank\);/);
+	});
+
+	it('has one polarity: no block overrides the root tokens', () => {
+		expect(css + theme).not.toMatch(/:root\[/);
 	});
 });
 
 describe('white SVG icons', () => {
-	// The hub stays dark, so its icon columns need no filter.
-	const EXEMPT = ['lib/components/EditionHub.svelte'];
 	const count = (source, pattern) => source.match(pattern)?.length ?? 0;
 	const files = readdirSync('src', { recursive: true })
-		// Forward slashes on every platform, so the exemption matches on Windows too.
+		// Forward slashes on every platform, so the test names read the same on Windows.
 		.map((path) => path.replaceAll('\\', '/'))
-		.filter((path) => path.endsWith('.svelte') && !EXEMPT.includes(path))
+		.filter((path) => path.endsWith('.svelte'))
 		.map((path) => [path, readFileSync(`src/${path}`, 'utf8')])
-		.filter(([, source]) => /iconFor\(|badgeGlyph\(/.test(source));
+		.filter(([, source]) => /badgeGlyph\(/.test(source));
 
 	it('are found', () => {
 		expect(files.length).toBeGreaterThan(0);
 	});
 
-	// Discipline icons and badge glyphs are white: on a light surface they must be inverted.
+	// Badge glyphs are white (the discipline icons carry their own colours): each takes the theme's filter.
 	// One filter rule per icon image at least, so a second image in a file cannot ride on
 	// the first one's rule; two images sharing one selector need the rule written twice.
 	it.each(files)('%s filters each of them through the theme', (_path, source) => {
-		const images = count(source, /<img\b[^>]*\b(iconFor|badgeGlyph)\(/g);
+		const images = count(source, /<img\b[^>]*\bbadgeGlyph\(/g);
 		expect(images).toBeGreaterThan(0);
 		expect(count(source, /filter: var\(--icon-filter/g)).toBeGreaterThanOrEqual(images);
 	});
 });
 
-/** The declarations of the one rule whose selector list is exactly `selector`. */
-const rule = (selector) => {
-	const at = css.indexOf(`${selector} {`);
+/** The declarations of the first rule of `source` whose selector list is exactly `selector`. */
+const rule = (selector, source = css) => {
+	const at = source.search(new RegExp(`(^|\\n)\\s*${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{`));
 	expect(at, `no rule for ${selector}`).toBeGreaterThan(-1);
-	return css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at));
+	return source.slice(source.indexOf('{', at) + 1, source.indexOf('}', at));
 };
 
 // Hugo, 2026-09-24: no underline at rest on links among text; the underline shows on hover
@@ -113,5 +205,53 @@ describe('links among text (.quiet-link)', () => {
 		const shown = rule('.quiet-link:hover,\n.quiet-link:focus-visible');
 		expect(shown).toMatch(/text-decoration:\s*underline;/);
 		expect(shown).toMatch(/text-decoration-color:\s*var\(--accent\);/);
+	});
+});
+
+// A selector declared twice at the top level of one style block: the later copy silently wins.
+describe('component style blocks', () => {
+	/** The selectors of the rules outside any at-rule in `css`, in order. */
+	const topLevelSelectors = (source) => {
+		const css = source.replace(/\/\*[\s\S]*?\*\//g, '');
+		const selectors = [];
+		let depth = 0;
+		let start = 0;
+		let atRule = 0; // depth + 1 while inside an at-rule block
+		for (let i = 0; i < css.length; i++) {
+			if (css[i] === '{') {
+				const head = css.slice(start, i).trim();
+				if (depth === 0 && head.startsWith('@')) atRule = 1;
+				else if (depth === 0) selectors.push(head.replace(/\s+/g, ' '));
+				depth++;
+				start = i + 1;
+			} else if (css[i] === '}') {
+				depth--;
+				if (depth === 0) atRule = 0;
+				start = i + 1;
+			} else if (css[i] === ';' && depth === atRule) {
+				start = i + 1;
+			}
+		}
+		return selectors;
+	};
+
+	const files = readdirSync('src', { recursive: true })
+		.map((path) => path.replaceAll('\\', '/'))
+		.filter((path) => path.endsWith('.svelte'))
+		.map((path) => [path, readFileSync(`src/${path}`, 'utf8').match(/<style>([\s\S]*?)<\/style>/)?.[1]])
+		.filter(([, css]) => css);
+
+	// The announce page's downloads are locked by `aria-disabled` while one runs (focus stays on
+	// them): a hover rule of theirs skips that state as well as `:disabled`.
+	it('lights no busy download of the announce page on hover', () => {
+		const [, css] = files.find(([path]) => path === 'routes/[year=year]/announce/+page.svelte');
+		const hovers = (css.match(/[^{}]*:hover[^{}]*\{/g) ?? []).filter((s) => /\.(submit|pill)/.test(s));
+		expect(hovers.length).toBeGreaterThan(0);
+		expect(hovers.filter((s) => !s.includes(":not([aria-disabled='true'])"))).toEqual([]);
+	});
+
+	it.each(files)('%s declares each top-level selector once', (_path, css) => {
+		const selectors = topLevelSelectors(css);
+		expect(selectors.filter((s, i) => selectors.indexOf(s) !== i)).toEqual([]);
 	});
 });

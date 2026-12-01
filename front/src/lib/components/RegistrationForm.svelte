@@ -442,6 +442,16 @@
 {/if}
 
 <style>
+	/* The form, the notices, the summary and the withdrawal are panels over the scene. */
+	.registration,
+	.summary,
+	.withdraw {
+		padding: 18px 24px;
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
+	}
 	.registration {
 		display: grid;
 		gap: 1.25rem;
@@ -454,7 +464,7 @@
 		padding: 0.75rem 1rem;
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
-		background: var(--bg-raised);
+		background: var(--panel);
 	}
 	h2 {
 		font-size: 1rem;
@@ -488,7 +498,7 @@
 	}
 	.range input[type='range'] {
 		flex: 1;
-		accent-color: var(--accent);
+		accent-color: var(--primary);
 		min-height: 2rem;
 	}
 	.end {
@@ -543,6 +553,12 @@
 		border-radius: var(--radius);
 		font: inherit;
 	}
+	/* Focused: the field's own edge turns amber, inside the cream focus ring. */
+	:is(input[type='number'], input[type='text'], input[type='email'], select, textarea):focus-visible {
+		border-color: var(--primary);
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
+	}
 	input[type='number'] {
 		max-width: 6rem;
 	}
@@ -552,10 +568,10 @@
 		padding: 0.75rem 1rem;
 		margin: 0;
 	}
-	/* The brand colour, not the browser's blue. */
+	/* The active colour, not the browser's blue. */
 	input[type='radio'],
 	input[type='checkbox'] {
-		accent-color: var(--accent);
+		accent-color: var(--primary);
 	}
 	.radio,
 	.check {
@@ -600,8 +616,8 @@
 	}
 	.icon-button:hover:not(:disabled),
 	.icon-button:focus-visible {
-		color: var(--accent);
-		border-color: var(--accent);
+		color: var(--primary);
+		border-color: var(--primary);
 	}
 	.icon-button:disabled {
 		opacity: 0.4;
@@ -638,11 +654,13 @@
 	.field.short input {
 		max-width: 5rem;
 	}
+	/* On a panel too: the status line sits above the form, over the scene. */
 	.error,
 	.saved {
 		margin: 0;
 		padding: 0.5rem 0.75rem;
 		border-radius: var(--radius);
+		background: var(--panel);
 	}
 	.error {
 		color: var(--loss);
@@ -653,21 +671,39 @@
 		border: 1px solid var(--win);
 		margin-bottom: 1rem;
 	}
+	/* Controls in DESIGN.md's label type: the outlined pill turns amber on hover, the filled
+	   amber button dims. */
 	.submit,
 	.pill {
 		justify-self: start;
-		padding: 0.625rem 1.25rem;
-		border-radius: 999px;
-		border: 1px solid var(--accent);
+		min-height: 44px;
+		padding: 0 1.4rem;
+		border-radius: var(--radius-pill);
+		border: 1px solid var(--line-strong);
 		background: transparent;
-		color: var(--accent);
-		font: inherit;
-		font-weight: 600;
+		color: var(--muted);
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
 		cursor: pointer;
 	}
 	.submit {
-		background: var(--accent);
-		color: var(--bg);
+		border-color: var(--primary);
+		background: var(--primary);
+		color: var(--on-primary);
+	}
+	.submit:hover {
+		opacity: 0.8;
+	}
+	.pill:hover:not(:disabled) {
+		color: var(--primary);
+		border-color: var(--primary);
+	}
+	:is(.submit, .pill):focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 	.pill:disabled {
 		opacity: 0.4;
@@ -693,8 +729,6 @@
 		display: grid;
 		gap: 0.5rem;
 		margin-top: 2rem;
-		padding-top: 1rem;
-		border-top: 1px solid var(--line);
 	}
 	.email {
 		display: flex;
@@ -702,5 +736,12 @@
 		gap: 0.5rem;
 		align-items: baseline;
 		margin: 0;
+	}
+	@media (max-width: 599.98px) {
+		.registration,
+		.summary,
+		.withdraw {
+			padding: 14px 12px;
+		}
 	}
 </style>

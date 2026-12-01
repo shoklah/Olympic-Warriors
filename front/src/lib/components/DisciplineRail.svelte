@@ -39,13 +39,17 @@
 
 <nav aria-label={t('nav.disciplines')} bind:this={rail}>
 	{#each disciplines as discipline}
+		{@const name = disciplineName(locale, discipline.name)}
+		<!-- The tile shows the icon alone: under a pointer its title names it. -->
 		<a
 			class="tile"
+			data-slot="tile"
 			class:unrevealed={!discipline.reveal_score}
 			class:current={discipline.id === currentId}
 			href={disciplinePath(year, discipline.id, allTime)}
 			aria-current={discipline.id === currentId ? 'page' : undefined}
-			aria-label={disciplineName(locale, discipline.name)}
+			aria-label={name}
+			title={name}
 		>
 			<img src={iconFor(discipline.name)} alt="" />
 		</a>
@@ -53,15 +57,17 @@
 </nav>
 
 <style>
+	/* The padding leaves room for the tiles' glow, which the scrolling box would clip; the
+	   negative margin keeps the rail where it was (sideways within the phone's 16px gutter). */
 	nav {
 		display: flex;
-		gap: 8px;
+		gap: 10px;
 		overflow-x: auto;
 		overflow-y: hidden;
 		scroll-snap-type: x proximity;
-		/* Room for the 2px hover lift, which `overflow-y: hidden` would clip. */
-		padding-top: 2px;
-		margin-top: -2px;
+		scroll-padding-inline: 12px;
+		padding: 18px 12px;
+		margin: -18px -12px;
 		-ms-overflow-style: none;
 		scrollbar-width: none;
 	}
@@ -70,24 +76,18 @@
 		display: none;
 	}
 
+	/* DESIGN.md's tile: a dark tile on an amber hairline; the current one filled amber. */
 	.tile {
 		flex: none;
 		height: 44px;
 		width: 44px;
-		border-radius: var(--radius);
-		background: var(--bg-raised);
-		border: 1px solid var(--line);
+		border-radius: var(--radius-lg);
+		background: var(--tile-fill);
+		border: 1px solid var(--line-strong);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		scroll-snap-align: start;
-		transition:
-			transform 0.2s ease,
-			background 0.2s ease;
-	}
-
-	.tile:not(.unrevealed) {
-		border-color: var(--accent);
 	}
 
 	/* Same rule as the disciplines grid: dimmed, but still a link to the pairings. */
@@ -100,29 +100,31 @@
 		opacity: 1;
 	}
 
+	/* The icon's box pads the drawing for its glow: 95% draws it at the old 76%. */
 	.tile img {
-		height: 76%;
-		width: 76%;
-		filter: var(--icon-filter);
+		height: 95%;
+		width: 95%;
 	}
 
 	.tile:not(.current):hover {
-		background: var(--line-strong);
-		transform: translateY(-2px);
+		border-color: var(--primary);
+		box-shadow: var(--glow-tile-hover);
 	}
 
-	/* The icons are white SVGs: the theme says whether they need inverting on the accent fill. */
 	.tile.current {
-		background: var(--accent);
-		border-color: var(--accent);
+		background: var(--primary);
+		border-color: var(--gold);
+		box-shadow: var(--glow-tile);
 	}
 
+	/* The neon icon keeps its colours: on the amber fill it sits on its own dark inset. */
 	.tile.current img {
-		filter: var(--icon-filter-on-accent);
+		background: var(--bg-sunken);
+		border-radius: 50%;
 	}
 
 	.tile:focus-visible {
 		outline: 2px solid var(--accent);
-		outline-offset: -2px;
+		outline-offset: 2px;
 	}
 </style>

@@ -99,33 +99,35 @@
 	<span class="sep last" aria-hidden="true"></span>
 	<ToolSwitch checked={showRequests} on:change={(e) => dispatch('showRequests', e.detail)}>{t('builder.showRequests')}</ToolSwitch>
 </div>
-{#if tooFew}<p class="error" role="alert">{t('builder.tooFew')}</p>{/if}
+{#if tooFew}<div class="status"><p class="notice error" role="alert">{t('builder.tooFew')}</p></div>{/if}
 
 {#if proposed}
 	<section class="status" class:met={unmet.length === 0} aria-labelledby="unmet-title">
 		<h3 id="unmet-title" class="visually-hidden">{t('builder.unmet')}</h3>
 		{#if unmet.length === 0}
-			<p class="chip good">
+			<p class="notice good"><span class="chip good">
 				<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg>
 				{t('builder.unmetNone')}
-			</p>
+			</span></p>
 		{:else}
-			<button type="button" class="head" aria-expanded={unmetOpen} aria-controls="unmet-list" on:click={() => (unmetOpen = !unmetOpen)}>
-				<span class="chip warn">
-					<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
-					{t('builder.unmetCount', { n: unmet.length })}
-				</span>
-				<span class="toggle">{unmetOpen ? t('builder.unmetHide') : t('builder.unmetShow')}
-					<svg class="chev" class:open={unmetOpen} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-				</span>
-			</button>
-			<ul id="unmet-list" hidden={!unmetOpen}>
-				{#each unmet as u}
-					<li>
-						{t(`builder.unmet.${u.kind}`, { player: nameOf(u.player), target: nameOf(u.target) })}{u.mutual ? t('builder.unmet.mutual') : ''}
-					</li>
-				{/each}
-			</ul>
+			<div class="notice warn">
+				<button type="button" class="head" aria-expanded={unmetOpen} aria-controls="unmet-list" on:click={() => (unmetOpen = !unmetOpen)}>
+					<span class="chip warn">
+						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
+						{t('builder.unmetCount', { n: unmet.length })}
+					</span>
+					<span class="toggle">{unmetOpen ? t('builder.unmetHide') : t('builder.unmetShow')}
+						<svg class="chev" class:open={unmetOpen} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+					</span>
+				</button>
+				<ul id="unmet-list" hidden={!unmetOpen}>
+					{#each unmet as u}
+						<li>
+							{t(`builder.unmet.${u.kind}`, { player: nameOf(u.player), target: nameOf(u.target) })}{u.mutual ? t('builder.unmet.mutual') : ''}
+						</li>
+					{/each}
+				</ul>
+			</div>
 		{/if}
 	</section>
 {/if}
@@ -195,16 +197,22 @@
 </div>
 
 <style>
+	/* The toolbar, the status card and every drop area are panels over the scene (DESIGN.md). */
+	.toolbar,
+	.status,
+	.column {
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
+	}
 	.toolbar {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.75rem 1.25rem;
-		margin-bottom: 0.5rem;
+		margin-bottom: 0.75rem;
 		padding: 0.75rem 1rem;
-		background: var(--bg-raised);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
 	}
 	.sep {
 		align-self: stretch;
@@ -216,6 +224,7 @@
 		gap: 0.25rem;
 	}
 	.field label {
+		color: var(--muted);
 		font-weight: 600;
 	}
 	.size {
@@ -223,6 +232,7 @@
 		align-items: center;
 		gap: 0.75rem;
 	}
+	/* A field on its panel: a --line-strong edge, amber once focused, inside the cream ring. */
 	input[type='number'] {
 		width: 5rem;
 		padding: 0.5rem 0.625rem;
@@ -231,6 +241,13 @@
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
 		font: inherit;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+	input[type='number']:focus-visible {
+		border-color: var(--primary);
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
 	}
 	input:disabled {
 		opacity: 0.5;
@@ -245,41 +262,61 @@
 		align-items: center;
 		gap: 0.5rem;
 	}
+	.submit:focus-visible,
+	.pill:focus-visible,
 	.danger:focus-visible,
 	.head:focus-visible {
 		outline: 2px solid var(--accent);
 		outline-offset: 2px;
 	}
+	/* Controls in DESIGN.md's label type: the outlined pill turns amber on hover, the filled
+	   amber button dims. */
 	.submit,
-	.pill {
-		padding: 0.5rem 1.125rem;
-		border-radius: 999px;
-		border: 1px solid var(--accent);
-		background: transparent;
-		color: var(--accent);
-		font: inherit;
-		font-weight: 600;
+	.pill,
+	.danger {
+		min-height: 2.25rem;
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 0.75rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
 		cursor: pointer;
 	}
+	.submit,
+	.pill {
+		padding: 0.375rem 1.125rem;
+		border-radius: var(--radius-pill);
+		border: 1px solid var(--line-strong);
+		background: transparent;
+		color: var(--text);
+	}
 	.submit {
-		background: var(--accent);
-		color: var(--bg);
+		border-color: var(--primary);
+		background: var(--primary);
+		color: var(--on-primary);
+	}
+	.submit:hover:not(:disabled) {
+		opacity: 0.8;
+	}
+	.pill:hover:not(:disabled) {
+		color: var(--primary);
+		border-color: var(--primary);
 	}
 	.submit:disabled,
 	.pill:disabled {
 		opacity: 0.4;
 		cursor: not-allowed;
 	}
-	/* The risky one reads as such: no fill, the loss colour. */
+	/* The risky one reads as such: no fill, the loss colour (a loss never turns amber). */
 	.danger {
-		padding: 0.5rem 0.5rem;
+		padding: 0 0.5rem;
 		border: 0;
 		background: none;
 		color: var(--loss);
-		font: inherit;
-		font-weight: 600;
-		cursor: pointer;
 		border-radius: var(--radius);
+	}
+	.danger:hover {
+		text-decoration: underline;
 	}
 	.visually-hidden {
 		position: absolute;
@@ -292,9 +329,6 @@
 	.status {
 		margin: 0 0 1rem;
 		padding: 0.5rem 1rem;
-		background: var(--bg-raised);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
 	}
 	.head {
 		display: flex;
@@ -309,6 +343,9 @@
 		font: inherit;
 		cursor: pointer;
 		border-radius: var(--radius);
+	}
+	.head:hover .toggle {
+		color: var(--primary);
 	}
 	.toggle {
 		display: inline-flex;
@@ -346,26 +383,19 @@
 	.status ul[hidden] {
 		display: none;
 	}
+	/* A status notice, as in BuilderApply: a coloured rule on its leading edge inside the panel,
+	   never a box of its own. */
+	.notice {
+		margin: 0;
+		padding: 0.25rem 0 0.25rem 0.75rem;
+		border-left: 3px solid var(--todo);
+	}
+	.notice.good {
+		border-left-color: var(--win);
+	}
 	.error {
-		margin: 0;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius);
 		color: var(--loss);
-		border: 1px solid var(--loss);
-	}
-	.unmet {
-		margin: 1rem 0;
-	}
-	.unmet h3 {
-		font-size: 1rem;
-		font-family: var(--font-body);
-		text-transform: none;
-		letter-spacing: 0;
-		margin: 0 0 0.5rem;
-	}
-	.unmet ul {
-		margin: 0;
-		padding-left: 1.25rem;
+		border-left-color: var(--loss);
 	}
 	.trayrow {
 		margin-bottom: 1rem;
@@ -373,6 +403,7 @@
 	.tray ul {
 		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
 		align-items: start;
+		column-gap: 1rem;
 	}
 	.board {
 		display: grid;
@@ -381,20 +412,18 @@
 		gap: 1rem;
 		align-items: stretch;
 	}
+	/* One level of panel: the players are hairline rows of their team's panel, not cards in it. */
 	.column {
 		display: grid;
 		/* A stretched card keeps its rows where they are: the spare height ends up at the bottom,
 		   so every card's title, stats and bars line up with its neighbours'. */
 		align-content: start;
 		gap: 0.5rem;
-		padding: 0.75rem;
-		background: var(--bg-sunken);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
+		padding: 0.75rem 1rem;
 	}
+	/* The drop target under a dragged card: an amber edge, no glow (no row glow while working). */
 	.column.over {
-		border-color: var(--accent);
-		background: var(--bg-raised);
+		border-color: var(--primary);
 	}
 	.column h3 {
 		margin: 0;
@@ -402,13 +431,12 @@
 	}
 	.column ul {
 		display: grid;
-		gap: 0.5rem;
 		margin: 0;
 		padding: 0;
 	}
+	/* A drop area waiting for players: dashed, until a card comes over it. */
 	.tray {
 		border-style: dashed;
-		border-color: var(--accent);
 	}
 	.stats {
 		display: flex;
@@ -418,8 +446,8 @@
 		font-size: 0.875rem;
 	}
 	.column ul.bars {
-		display: grid;
 		gap: 0.25rem;
+		margin-bottom: 0.25rem;
 	}
 	.bars li {
 		display: grid;
@@ -435,18 +463,19 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
+	/* DESIGN.md's chart colours: a --bg-sunken track with a --line edge, an amber fill, no glow. */
 	.track {
 		display: block;
 		height: 0.375rem;
-		background: var(--bg);
+		background: var(--bg-sunken);
 		border: 1px solid var(--line);
-		border-radius: 999px;
+		border-radius: var(--radius-pill);
 		overflow: hidden;
 	}
 	.fill {
 		display: block;
 		height: 100%;
-		background: var(--accent);
+		background: var(--primary);
 	}
 	/* Side by side, every card the same size (the tallest row sets the height); one column on a
 	   phone keeps each card as tall as its content. */

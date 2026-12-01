@@ -35,6 +35,17 @@ describe('discipline page', () => {
 		expect(rows[2]).toHaveClass('bronze');
 	});
 
+	// Orbitron 900 is wide: the title shrinks so its longest word fits the column, since a name
+	// breaks between words only.
+	it('sizes the title by its longest word', () => {
+		const chars = (id, locale) =>
+			renderWith(Page, { data: dataFor(summary, id) }, locale)
+				.container.querySelector('h1 .title')
+				.style.getPropertyValue('--chars');
+		expect(chars(10)).toBe('5');
+		expect(chars(11, 'fr')).toBe('13');
+	});
+
 	it('marks the current discipline in the rail', () => {
 		renderWith(Page, { data: dataFor(summary, 10) });
 

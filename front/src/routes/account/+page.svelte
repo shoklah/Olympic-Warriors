@@ -1,9 +1,11 @@
 <script>
 	import { onMount } from 'svelte';
+	import { page } from '$app/stores';
 	import Avatar from '$lib/components/Avatar.svelte';
 	import BadgeCollection from '$lib/components/BadgeCollection.svelte';
 	import Breadcrumb from '$lib/components/Breadcrumb.svelte';
 	import PhotoEditor from '$lib/components/PhotoEditor.svelte';
+	import ToolSwitch from '$lib/components/builder/ToolSwitch.svelte';
 	import { badgeCollection } from '$lib/badges';
 	import { fullName } from '$lib/players';
 	import { parisToday, registrationLink } from '$lib/registration';
@@ -29,7 +31,16 @@
 
 	/** Each form's message element, by action: what its blamed field reads out, and what gets
 	 * focus when no field is to blame. */
-	const MESSAGE = { email: 'email-message', password: 'password-message', deactivate: 'danger-message' };
+	const MESSAGE = {
+		email: 'email-message',
+		password: 'password-message',
+		deactivate: 'danger-message',
+		motion: 'motion-message'
+	};
+
+	// The motion action redirects to `?saved=motion#motion`: its reload is what carries the new
+	// <html data-motion>, so it confirms through the URL rather than `form`.
+	$: motionSaved = $page.url.searchParams.get('saved') === 'motion';
 
 	// The field each refusal blames, so it carries aria-invalid and reads the message out.
 	$: emailError = emailResult?.error;
@@ -55,10 +66,11 @@
 	// a message screen readers do not reliably announce: focus the field the message blames,
 	// else the message itself, as the claim and reset pages do.
 	onMount(() => {
-		const section = sections[form?.action];
+		const action = form?.action ?? (motionSaved ? 'motion' : null);
+		const section = sections[action];
 		if (!section) return;
 		const target =
-			section.querySelector('[aria-invalid="true"]') ?? document.getElementById(MESSAGE[form.action]);
+			section.querySelector('[aria-invalid="true"]') ?? document.getElementById(MESSAGE[action]);
 		if (!target) return;
 		target.focus();
 		target.scrollIntoView?.({ block: 'center' });
@@ -131,7 +143,9 @@
 	{/if}
 
 	<!-- Plain POSTs, never use:enhance: a password change stores a new token cookie, and a
-	     deletion clears it, so the whole page reloads as after /login. -->
+	     deletion clears it, so the whole page reloads as after /login. An account that can
+	     neither play nor register (an organiser who never played) gets the motion setting alone. -->
+	{#if account.can_register}
 	<section aria-labelledby="account-email" bind:this={sections.email}>
 		<h2 id="account-email">{t('account.email')}</h2>
 		<form method="POST" action="?/email">
@@ -218,7 +232,24 @@
 			<button class="submit">{t('account.savePassword')}</button>
 		</form>
 	</section>
+	{/if}
 
+	<!-- A device setting, for every account; the reload carries the new <html data-motion>. -->
+	<section id="motion" aria-labelledby="account-motion" bind:this={sections.motion}>
+		<h2 id="account-motion">{t('account.motion.title')}</h2>
+		<form method="POST" action="?/motion">
+			<ToolSwitch name="motion" checked={data.motion === 'on'} describedby="motion-hint"
+				>{t('account.motion.label')}</ToolSwitch
+			>
+			<p class="text hint" id="motion-hint">{t('account.motion.hint')}</p>
+			{#if motionSaved}
+				<p class="saved" id="motion-message" tabindex="-1" role="status">{t('account.saved')}</p>
+			{/if}
+			<button class="submit">{t('account.motion.save')}</button>
+		</form>
+	</section>
+
+	{#if account.can_register}
 	<section aria-labelledby="account-session">
 		<h2 id="account-session">{t('account.section.session')}</h2>
 		<form method="POST" action="/logout">
@@ -226,10 +257,11 @@
 			<button class="pill">{t('account.logout')}</button>
 		</form>
 	</section>
+	{/if}
 
 	<!-- An organiser's account is never deleted from here (the API refuses it too): an
 	     organiser who plays gets every section above, not this one. -->
-	{#if !account.is_staff}
+	{#if account.can_register && !account.is_staff}
 		<section class="danger-zone" aria-labelledby="account-danger" bind:this={sections.deactivate}>
 			<h2 id="account-danger">{t('account.delete')}</h2>
 			<form method="POST" action="?/deactivate">
@@ -280,12 +312,14 @@
 		overflow-wrap: anywhere;
 	}
 
+	/* Each section is a panel over the scene (DESIGN.md: every form). */
 	section {
 		margin: 0 0 1rem;
-		padding: 16px;
-		background: var(--bg-raised);
-		border: 1px solid var(--line);
+		padding: 16px 18px;
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
 	}
 
 	h2 {
@@ -327,7 +361,7 @@
 		background: transparent;
 		color: var(--text);
 		border: 0;
-		border-bottom: 2px solid var(--line);
+		border-bottom: 2px solid var(--line-strong);
 		width: 100%;
 		padding: 0.5rem 0.25rem;
 		font-family: inherit;
@@ -336,9 +370,13 @@
 		transition: border-color 0.2s;
 	}
 
+	input::placeholder {
+		color: var(--muted);
+	}
+
 	input:focus-visible {
 		outline: none;
-		border-bottom-color: var(--accent);
+		border-bottom-color: var(--primary);
 	}
 
 	input.invalid,
@@ -375,11 +413,20 @@
 		color: var(--text);
 	}
 
-	button {
+	.hint {
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+
+	/* Controls in DESIGN.md's label type. */
+	button,
+	.pill {
 		min-height: 44px;
 		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.1em;
+		font-weight: 500;
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
 		cursor: pointer;
 	}
 
@@ -388,10 +435,11 @@
 		outline-offset: 2px;
 	}
 
+	/* The filled amber control, dimmed on hover. */
 	.submit {
 		padding: 0 2rem;
-		background: var(--accent);
-		color: var(--bg);
+		background: var(--primary);
+		color: var(--on-primary);
 		border: none;
 		border-radius: var(--radius);
 	}
@@ -400,29 +448,31 @@
 		opacity: 0.8;
 	}
 
-	/* Quiet like the header's pills. */
+	/* Outlined like the header's pills: amber on hover. */
 	.pill {
 		display: inline-flex;
 		align-items: center;
 		text-decoration: none;
-		padding: 0 0.9em;
+		padding: 0 1.1em;
 		background: transparent;
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius-pill);
 		color: var(--muted);
 	}
 
-	/* A way somewhere, not a status tag: in the accent, like the page's other actions. */
+	/* A way somewhere, not a status tag: in the text colour, so it reads as the section's action. */
 	.pill.action {
-		padding: 0.45em 1.1em;
-		border-color: var(--accent);
-		color: var(--accent);
-		font-weight: 600;
+		color: var(--text);
 	}
 
 	.pill:hover {
-		color: var(--accent);
-		border-color: var(--accent);
+		color: var(--primary);
+		border-color: var(--primary);
+	}
+
+	.pill:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 
 	.danger-zone {
@@ -437,12 +487,18 @@
 		color: var(--loss);
 	}
 
+	/* A loss never turns amber: it fills in its own colour. */
 	.danger:hover {
 		background: var(--loss);
-		color: var(--bg);
+		color: var(--on-primary);
 	}
 
 	.danger:focus-visible {
 		outline-color: var(--loss);
+	}
+	@media (max-width: 599.98px) {
+		section {
+			padding: 12px;
+		}
 	}
 </style>

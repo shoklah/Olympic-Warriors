@@ -421,6 +421,16 @@ describe('player profile page', () => {
 		expect(within(rows[2]).getByRole('link')).toHaveAttribute('href', '/2026/disciplines/12?tab=all-time');
 	});
 
+	// The theme's row slot (hover fade, press nudge) on a linked row, as on AllTimeTable's.
+	it('marks a linked discipline row as a row slot, and a plain one not', () => {
+		renderWith(Page, { data: { profile } });
+		expect(within(screen.getAllByTestId('discipline-row')[0]).getByRole('link')).toHaveAttribute('data-slot', 'row');
+
+		const older = { ...profile, disciplines: profile.disciplines.map(({ latest, ...d }) => d) };
+		const { container } = renderWith(Page, { data: { profile: older } });
+		expect(container.querySelector('.discipline')).not.toHaveAttribute('data-slot');
+	});
+
 	it('keeps a discipline row plain without a latest place from the server', () => {
 		const older = { ...profile, disciplines: profile.disciplines.map(({ latest, ...d }) => d) };
 		renderWith(Page, { data: { profile: older } });

@@ -1,4 +1,5 @@
 import { initials } from '$lib/avatar.js';
+import { sunBands } from '$lib/scene.js';
 import { fontString } from './layout.js';
 import { PALETTE } from './palette.js';
 
@@ -14,14 +15,103 @@ function roundedRect(ctx, x, y, w, h, r) {
 	ctx.closePath();
 }
 
+/** A linear gradient from (x0, y0) to (x1, y1) through `stops`, `[offset, colour]` pairs. */
+function linear(ctx, [x0, y0, x1, y1], stops) {
+	const gradient = ctx.createLinearGradient(x0, y0, x1, y1);
+	for (const [offset, colour] of stops) gradient.addColorStop(offset, colour);
+	return gradient;
+}
+
+/**
+ * The scene as the approved mock draws it (round 20): the sky down to the horizon, the glow
+ * round the sun, the banded sun (`sunBands()`, as on the site), the eclipse disc and its corona,
+ * then the glowing grid on the ground down to `bottom` and the fade at the horizon.
+ */
+function drawScene(ctx, { width, horizon, sun, disc, glow }, bottom) {
+	ctx.fillStyle = linear(ctx, [0, 0, 0, horizon], [[0, '#050208'], [0.45, '#12060e'], [1, '#3c1508']]);
+	ctx.fillRect(0, 0, width, horizon);
+
+	const halo = ctx.createRadialGradient(glow.cx, glow.cy, 0, glow.cx, glow.cy, glow.r);
+	halo.addColorStop(0, 'rgba(255, 130, 40, 0.42)');
+	halo.addColorStop(1, 'rgba(255, 130, 40, 0)');
+	ctx.fillStyle = halo;
+	ctx.fillRect(glow.cx - glow.r, glow.cy - glow.r, 2 * glow.r, 2 * glow.r);
+
+	// The sun: its gradient between the band gaps, clipped to its round.
+	const top = horizon - sun.d;
+	ctx.save();
+	ctx.beginPath();
+	ctx.arc(sun.cx, top + sun.d / 2, sun.d / 2, 0, Math.PI * 2);
+	ctx.clip();
+	ctx.fillStyle = linear(ctx, [0, top, 0, horizon], [[0, '#fff3c4'], [0.35, PALETTE.gold], [0.7, '#ff9a3c'], [1, '#ff6a1c']]);
+	let from = 0;
+	for (const { y, h } of sunBands()) {
+		ctx.fillRect(sun.cx - sun.d / 2, top + from * sun.d, sun.d, (y - from) * sun.d);
+		from = y + h;
+	}
+	ctx.restore();
+
+	ctx.save();
+	ctx.shadowColor = 'rgba(255, 120, 40, 0.55)';
+	ctx.shadowBlur = disc.r * 0.5;
+	ctx.fillStyle = '#0b0710';
+	ctx.beginPath();
+	ctx.arc(disc.cx, disc.cy, disc.r, 0, Math.PI * 2);
+	ctx.fill();
+	ctx.shadowBlur = disc.r * 0.12;
+	ctx.shadowColor = 'rgba(255, 200, 110, 0.8)';
+	ctx.strokeStyle = 'rgba(255, 243, 196, 0.7)';
+	ctx.lineWidth = Math.max(2, disc.r * 0.012);
+	ctx.stroke();
+	ctx.restore();
+
+	// The ground: lines running to the vanishing point and rows closing in towards the horizon.
+	const depth = bottom - horizon;
+	const cx = width / 2;
+	ctx.fillStyle = PALETTE.bg;
+	ctx.fillRect(0, horizon, width, depth);
+	ctx.save();
+	ctx.beginPath();
+	ctx.rect(0, horizon, width, depth);
+	ctx.clip();
+	ctx.strokeStyle = 'rgba(255, 123, 28, 0.75)';
+	ctx.lineWidth = 2;
+	ctx.shadowColor = PALETTE.hot;
+	ctx.shadowBlur = 6;
+	for (let i = -24; i <= 24; i++) {
+		ctx.beginPath();
+		ctx.moveTo(cx + i * 14, horizon);
+		ctx.lineTo(cx + i * (width / 7), bottom + depth * 0.4);
+		ctx.stroke();
+	}
+	for (let k = 1; k < 40; k++) {
+		const y = horizon + depth * Math.pow(k / 14, 1.9);
+		if (y > bottom) break;
+		ctx.beginPath();
+		ctx.moveTo(0, y);
+		ctx.lineTo(width, y);
+		ctx.stroke();
+	}
+	ctx.restore();
+	ctx.fillStyle = linear(ctx, [0, horizon, 0, horizon + 140], [[0, 'rgba(7, 4, 10, 1)'], [1, 'rgba(7, 4, 10, 0)']]);
+	ctx.fillRect(0, horizon, width, 140);
+}
+
+/** A rect; a panel (`fill: 'panel'`) glows round its edge like the site's (`--glow-panel`). */
 function drawRect(ctx, item) {
 	if (item.radius) roundedRect(ctx, item.x, item.y, item.w, item.h, item.radius);
 	else {
 		ctx.beginPath();
 		ctx.rect(item.x, item.y, item.w, item.h);
 	}
+	ctx.save();
+	if (item.fill === 'panel') {
+		ctx.shadowColor = 'rgba(255, 123, 28, 0.35)';
+		ctx.shadowBlur = 24;
+	}
 	ctx.fillStyle = PALETTE[item.fill];
 	ctx.fill();
+	ctx.restore();
 	if (item.stroke) {
 		ctx.strokeStyle = PALETTE[item.stroke];
 		ctx.lineWidth = 2;
@@ -29,12 +119,39 @@ function drawRect(ctx, item) {
 	}
 }
 
+/**
+ * A text in its palette colour, or in the sunset gradient with its glow (`gradient: 'sunset'`,
+ * the team names); `halo` sets it off the scene with a dark shadow, under a gradient text a dark
+ * rim and shadow, so a sun band never runs into a letter (« CERFS » reading « CERES »).
+ */
 function drawText(ctx, item) {
+	ctx.save();
 	ctx.font = fontString(item);
-	ctx.fillStyle = PALETTE[item.color];
 	ctx.textAlign = item.align ?? 'left';
 	ctx.textBaseline = item.baseline ?? 'alphabetic';
+	if (item.gradient === 'sunset' && item.halo) {
+		ctx.save();
+		ctx.strokeStyle = PALETTE.bg;
+		ctx.lineJoin = 'round';
+		ctx.lineWidth = item.size * 0.1;
+		ctx.shadowColor = PALETTE.bg;
+		ctx.shadowBlur = item.size * 0.25;
+		ctx.strokeText(item.text, item.x, item.y);
+		ctx.restore();
+	}
+	if (item.gradient === 'sunset') {
+		ctx.fillStyle = linear(ctx, [0, item.y - item.size, 0, item.y], [[0, '#fffbe8'], [0.45, PALETTE.gold], [1, '#ff8a2a']]);
+		ctx.shadowColor = 'rgba(255, 130, 40, 0.8)';
+		ctx.shadowBlur = item.size * 0.3;
+	} else {
+		ctx.fillStyle = PALETTE[item.color];
+		if (item.halo) {
+			ctx.shadowColor = '#000';
+			ctx.shadowBlur = 10;
+		}
+	}
 	ctx.fillText(item.text, item.x, item.y);
+	ctx.restore();
 }
 
 /** A player's round: the photo clipped to a circle, else their initials on a plain round. */
@@ -66,18 +183,19 @@ function drawAvatar(ctx, item, images) {
 	}
 	ctx.beginPath();
 	ctx.arc(cx, cy, size / 2 - 1, 0, Math.PI * 2);
-	ctx.strokeStyle = PALETTE.line;
+	ctx.strokeStyle = PALETTE.primary;
 	ctx.lineWidth = 2;
 	ctx.stroke();
 }
 
 /**
- * Paint a layout (`layout.js`) onto a 2D context. `images` maps `'logo'` and the
+ * Paint a layout (`layout.js`) onto a 2D context. `images` maps `'logo'`, `'title'` and the
  * photo URLs to loaded images; a missing one is simply skipped (initials for a player).
  */
 export function drawLayout(ctx, layout, { images }) {
 	for (const item of layout.items) {
-		if (item.type === 'rect') drawRect(ctx, item);
+		if (item.type === 'scene') drawScene(ctx, item, layout.height);
+		else if (item.type === 'rect') drawRect(ctx, item);
 		else if (item.type === 'text') drawText(ctx, item);
 		else if (item.type === 'avatar') drawAvatar(ctx, item, images);
 		else {

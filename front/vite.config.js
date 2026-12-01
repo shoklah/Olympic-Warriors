@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => {
 		},
 		test: {
 			environment: 'jsdom',
-			include: ['src/**/*.test.js'],
+			include: ['src/**/*.test.js', 'scripts/**/*.test.js'],
 			setupFiles: ['src/setupTests.js'],
 			clearMocks: true,
 			restoreMocks: true

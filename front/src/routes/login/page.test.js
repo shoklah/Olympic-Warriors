@@ -17,6 +17,12 @@ describe('login page', () => {
 		state.url = new URL('http://x/login');
 	});
 
+	it('sizes the title by its longest word, so it breaks between words only', () => {
+		renderWith(LoginPage, { form: null }, 'fr');
+		const title = screen.getByRole('heading', { level: 1 }).querySelector('[style*="--chars"]');
+		expect(title.style.getPropertyValue('--chars')).toBe('9');
+	});
+
 	it('fills next from the ?next= of the URL', () => {
 		state.url = new URL('http://x/login?next=/account');
 		const { container } = renderWith(LoginPage, { form: null }, 'en');

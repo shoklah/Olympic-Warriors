@@ -3,6 +3,7 @@
 	import { enhance } from '$app/forms';
 	import { useT } from '$lib/i18n';
 	import { modal } from '$lib/modal';
+	import ToolSwitch from '$lib/components/builder/ToolSwitch.svelte';
 
 	/** A game as `disciplineSchedule` shapes it (ids, names, scores, isPlayed, refereeName). */
 	export let game;
@@ -84,11 +85,9 @@
 				</span>
 			</div>
 
-			<label class="switch">
-				<input type="checkbox" name="is_played" bind:checked={played} />
-				<span class="track" aria-hidden="true"></span>
-				{t('orga.played')}
-			</label>
+			<div class="played">
+				<ToolSwitch name="is_played" checked={played} on:change={(e) => (played = e.detail)}>{t('orga.played')}</ToolSwitch>
+			</div>
 
 			{#if error}
 				<p class="error" role="alert">{t(error)}</p>
@@ -116,8 +115,10 @@
 		right: 0;
 		bottom: 0;
 		z-index: 31;
-		background: var(--bg-raised);
-		border: 1px solid var(--line);
+		/* A panel over the page's own text: layered on the page colour, so nothing shows through. */
+		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
+		border: 1px solid var(--line-strong);
+		box-shadow: var(--glow-panel);
 		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 		padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
 		max-height: 90vh;
@@ -137,7 +138,8 @@
 	.name {
 		font-weight: 600;
 		min-width: 0;
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
+		color: var(--ink);
 	}
 
 	.stepper {
@@ -153,9 +155,14 @@
 		border-radius: var(--radius);
 		background: var(--bg-sunken);
 		border: 1px solid var(--line-strong);
-		color: var(--accent);
+		color: var(--text);
 		font-size: 1.4rem;
 		cursor: pointer;
+	}
+
+	.stepper button:hover {
+		color: var(--primary);
+		border-color: var(--primary);
 	}
 
 	.stepper input {
@@ -166,7 +173,10 @@
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
 		color: var(--ink);
-		font-family: var(--font-display);
+		/* A figure: Jost 600 with tabular figures (DESIGN.md). */
+		font-family: var(--font-body);
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
 		font-size: 1.5rem;
 		-moz-appearance: textfield;
 	}
@@ -177,55 +187,9 @@
 		margin: 0;
 	}
 
-	.switch {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.6rem;
+	.played {
 		margin: 0.4rem 0 0.8rem;
-		cursor: pointer;
 		color: var(--text);
-	}
-
-	.switch input {
-		position: absolute;
-		opacity: 0;
-		width: 1px;
-		height: 1px;
-	}
-
-	.track {
-		width: 36px;
-		height: 20px;
-		border-radius: var(--radius-pill);
-		background: var(--line-strong);
-		position: relative;
-		transition: background 0.2s ease;
-	}
-
-	.track::after {
-		content: '';
-		position: absolute;
-		top: 2px;
-		left: 2px;
-		width: 16px;
-		height: 16px;
-		border-radius: 50%;
-		background: var(--ink);
-		transition: transform 0.2s ease;
-	}
-
-	.switch input:checked + .track {
-		background: var(--accent);
-	}
-
-	.switch input:checked + .track::after {
-		transform: translateX(16px);
-		background: var(--bg);
-	}
-
-	.switch input:focus-visible + .track {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	.error {
@@ -240,25 +204,40 @@
 		gap: 0.6rem;
 	}
 
+	/* Controls in the label type: the save filled amber, cancel on a line-strong edge. */
 	.actions button {
 		min-height: 44px;
-		padding: 0 1.2rem;
-		border-radius: var(--radius);
+		padding: 0 1.25rem;
+		border-radius: var(--radius-pill);
 		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.1em;
-		background: var(--accent);
-		color: var(--bg);
-		border: 1px solid var(--accent);
+		font-weight: 500;
+		font-size: 0.8rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		background: var(--primary);
+		color: var(--on-primary);
+		border: 1px solid var(--primary);
 		cursor: pointer;
+	}
+
+	/* A filled amber control dims on hover. */
+	.actions button:not(.ghost):hover {
+		opacity: 0.8;
 	}
 
 	.actions .ghost {
 		background: transparent;
-		color: var(--accent);
+		color: var(--text);
+		border-color: var(--line-strong);
 	}
 
-	button:focus-visible {
+	.actions .ghost:hover {
+		color: var(--primary);
+		border-color: var(--primary);
+	}
+
+	button:focus-visible,
+	.stepper input:focus-visible {
 		outline: 2px solid var(--accent);
 		outline-offset: 2px;
 	}

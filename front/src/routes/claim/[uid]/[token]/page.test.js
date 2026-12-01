@@ -14,6 +14,15 @@ describe('claim page', () => {
 		window.getSelection()?.removeAllRanges();
 	});
 
+	// The greeting breaks between words only: it shrinks until its longest word fits the panel.
+	it('sizes the greeting by its longest word', () => {
+		renderWith(Page, { data: { ...ready, first_name: 'Jean-Christophe' }, form: null });
+
+		const title = screen.getByRole('heading', { level: 1 }).querySelector('[style*="--chars"]');
+		expect(title).toHaveTextContent('Hello Jean-Christophe');
+		expect(title.style.getPropertyValue('--chars')).toBe('10');
+	});
+
 	it('greets the person, shows their username and asks for a new password twice', () => {
 		const { container } = renderWith(Page, { data: ready, form: null });
 

@@ -4,6 +4,15 @@ import { renderWith } from '$lib/test-utils';
 import Page from './+page.svelte';
 
 describe('forgot page', () => {
+	it('sizes the title by its longest word, on the form and on the confirmation', () => {
+		for (const form of [null, { sent: true }]) {
+			const { unmount } = renderWith(Page, { form });
+			const title = screen.getByRole('heading', { level: 1 }).querySelector('[style*="--chars"]');
+			expect(title.style.getPropertyValue('--chars')).toBe('8');
+			unmount();
+		}
+	});
+
 	it('asks for the email in a plain POST form', () => {
 		const { container } = renderWith(Page, { form: null });
 

@@ -11,7 +11,8 @@
 	 * Who is logged in, the root layout's `data.me`, or null. A prop rather than a Svelte
 	 * context: `invalidateAll()` (after a new photo) re-runs the root load without remounting
 	 * the header, and only a prop follows it. An organiser keeps the ORGA logout pill, with the
-	 * account pill beside it when they also play; anyone else logged in gets the account pill.
+	 * account link beside it; anyone else logged in gets the account pill. Every logged-in
+	 * account has /account, if only for the motion setting.
 	 */
 	export let me = null;
 
@@ -20,7 +21,6 @@
 	const organiser = useOrganiser();
 
 	$: canRegister = Boolean(me?.can_register);
-	$: hasAccount = Boolean(me?.is_person || me?.can_register);
 	$: smallPhoto = me?.photo?.small ?? null;
 	// The accessible name starts with the visible first name (WCAG 2.5.3).
 	$: accountName = me?.first_name ? `${me.first_name} · ${t('account.title')}` : t('account.title');
@@ -44,20 +44,10 @@
 
 	const switchYear = (event) => goto(switchYearPath($page.url.pathname, event.target.value));
 
-	// Where the header's forms (logout, language, theme) come back to.
+	// Where the header's forms (logout, language) come back to.
 	$: here = $page.url.pathname + $page.url.search;
 
-	// Each direction twice, the stylesheet showing one of the four: the direction leads away
-	// from the theme on screen, and a switch leading to the device's own theme posts `system`,
-	// forgetting the choice instead of storing it, so the cookie only records a departure.
-	const SWITCHES = [
-		{ to: 'light', value: 'light' },
-		{ to: 'light', value: 'system' },
-		{ to: 'dark', value: 'dark' },
-		{ to: 'dark', value: 'system' }
-	];
-
-	// Below 600px the account, language and theme controls fold behind a menu button.
+	// Below 600px the account and language controls fold behind a menu button.
 	let open = false;
 	let header;
 	let toggle;
@@ -115,9 +105,9 @@
 		     (`display: contents`), a panel under the bar behind the menu button below. -->
 		<div id="header-settings" class="settings" class:open>
 			{#if organiser}
-				{#if hasAccount}
-					<!-- An organiser who plays has an account page like any player: the same link,
-					     beside the ORGA pill (its own row in the phone menu), never inside it. -->
+				{#if me}
+					<!-- An organiser has an account page like any player: the same link, beside the
+					     ORGA pill (its own row in the phone menu), never inside it. -->
 					<div class="account">
 						{#if canRegister}<a class="register" href="/register">{t('nav.register')}</a>{/if}
 						<a class="who" href="/account" aria-label={accountName}>
@@ -141,18 +131,10 @@
 				<!-- A logged-in player: the way to their account page, and the way out beside it. -->
 				<div class="account">
 					{#if canRegister}<a class="register" href="/register">{t('nav.register')}</a>{/if}
-					{#if hasAccount}
-						<a class="who" href="/account" aria-label={accountName}>
-							<Avatar photo={smallPhoto} name={me} size="1.5rem" />
-							<span class="name">{me.first_name || t('account.title')}</span>
-						</a>
-					{:else}
-						<!-- No active player row any more, so no profile page to link to. -->
-						<span class="who">
-							<Avatar photo={smallPhoto} name={me} size="1.5rem" />
-							<span class="name">{me.first_name}</span>
-						</span>
-					{/if}
+					<a class="who" href="/account" aria-label={accountName}>
+						<Avatar photo={smallPhoto} name={me} size="1.5rem" />
+						<span class="name">{me.first_name || t('account.title')}</span>
+					</a>
 					<!-- The same plain POST as the ORGA pill. -->
 					<form method="POST" action="/logout">
 						<input type="hidden" name="redirectTo" value={here} />
@@ -179,36 +161,6 @@
 					<button name="lang" value="en" aria-current={locale === 'en' ? 'true' : undefined}>EN</button>
 				</span>
 			</form>
-			<!-- A plain POST like the language switch. Only the browser knows which theme is on
-			     screen and which one the device prefers, so every switch is rendered and the
-			     stylesheet shows the right one (see SWITCHES). -->
-			<form method="POST" action="/theme" class="theme" aria-label={t('header.theme')}>
-				<input type="hidden" name="redirectTo" value={here} />
-				<span class="menu-label" aria-hidden="true">{t('header.theme')}</span>
-				{#each SWITCHES as { to, value }}
-					<button
-						class="round"
-						class:to-light={to === 'light'}
-						class:to-dark={to === 'dark'}
-						class:device={value === 'system'}
-						name="theme"
-						{value}
-						aria-label={t(to === 'light' ? 'header.toLight' : 'header.toDark')}
-					>
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							{#if to === 'light'}
-								<circle cx="12" cy="12" r="4" />
-								<path
-									d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
-								/>
-							{:else}
-								<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-							{/if}
-						</svg>
-						<span class="menu-text">{t(to === 'light' ? 'header.light' : 'header.dark')}</span>
-					</button>
-				{/each}
-			</form>
 		</div>
 	</div>
 
@@ -218,10 +170,11 @@
 				{#each tabs as tab}
 					<li>
 						{#if tab.external}
-							<a href={tab.url} target="_blank" rel="noopener">{tab.name}</a>
+							<a href={tab.url} target="_blank" rel="noopener" data-slot="tab">{tab.name}</a>
 						{:else}
 							<a
 								href={tab.url}
+								data-slot="tab"
 								aria-current={[tab.url, tab.also].some((u) => u && $page.url.pathname.startsWith(u))
 									? 'page'
 									: undefined}
@@ -266,18 +219,35 @@
 		object-fit: contain;
 	}
 
+	/* The header's controls (DESIGN.md's labels): Orbitron 500, uppercase and tracked, on a
+	   line-strong hairline; hover lights them amber. Each sets its own box. */
+	select,
+	.lang button,
+	.orga button,
+	.account a.register,
+	.login,
+	.menu-label,
+	.account .logout {
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 0.8rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
 	select {
 		background: transparent;
 		color: var(--accent);
-		border: 1px solid var(--accent);
+		border: 1px solid var(--line-strong);
 		border-radius: var(--radius-pill);
 		/* Stays in the phone top bar beside the menu button: keep a 44px touch target. */
 		min-height: 44px;
 		padding: 0.15em 0.9em;
-		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.08em;
 		cursor: pointer;
+	}
+
+	select:hover {
+		border-color: var(--primary);
 	}
 
 	/* The option list is the browser's own popup: its system colours follow the theme's color-scheme. */
@@ -305,7 +275,7 @@
 
 	.lang .pill {
 		display: flex;
-		border: 1px solid var(--accent);
+		border: 1px solid var(--line-strong);
 		border-radius: var(--radius-pill);
 		overflow: hidden;
 		/* Same height as the year select beside it, border included. */
@@ -316,15 +286,17 @@
 		background: transparent;
 		border: 0;
 		color: var(--muted);
-		padding: 0 0.9em;
-		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.08em;
+		padding: 0 1em;
 		cursor: pointer;
 	}
 
+	.lang button:hover {
+		color: var(--primary);
+	}
+
+	/* The language on screen: the active state, in amber. */
 	.lang button[aria-current='true'] {
-		color: var(--accent);
+		color: var(--primary);
 		background: var(--bg-raised);
 		cursor: default;
 	}
@@ -347,17 +319,20 @@
 		margin: 0;
 	}
 
+	/* The organiser's mode, on: the one filled control of the bar. */
 	.orga button {
 		min-height: 44px;
-		padding: 0 0.9em;
-		background: var(--accent);
-		color: var(--bg);
-		border: 1px solid var(--accent);
+		padding: 0 1em;
+		background: var(--primary);
+		color: var(--on-primary);
+		border: 1px solid var(--primary);
 		border-radius: var(--radius-pill);
-		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.08em;
 		cursor: pointer;
+	}
+
+	/* A filled amber control dims on hover. */
+	.orga button:hover {
+		opacity: 0.8;
 	}
 
 	.orga button:focus-visible {
@@ -384,16 +359,17 @@
 		margin: 0;
 	}
 
+	/* A name, so the body face in its own case (DESIGN.md: Jost for names). */
 	.account .who {
 		min-width: 0;
 		min-height: 44px;
 		color: var(--text);
-		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.08em;
+		font-family: var(--font-body);
+		font-weight: 500;
+		font-size: 1rem;
 	}
 
-	/* Only the link is drawn as a control: a name with no profile page stays plain text. */
+	/* The account link, drawn as a pill like the login link. */
 	.account a.who {
 		padding: 0 0.9em 0 9px;
 		border: 1px solid var(--line-strong);
@@ -402,8 +378,8 @@
 	}
 
 	.account a.who:hover {
-		color: var(--accent);
-		border-color: var(--accent);
+		color: var(--primary);
+		border-color: var(--primary);
 		text-decoration: none;
 	}
 
@@ -416,20 +392,17 @@
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		padding: 0 0.9em;
+		padding: 0 1em;
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius-pill);
 		color: var(--muted);
-		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.08em;
 		text-decoration: none;
 		white-space: nowrap;
 	}
 
 	.account a.register:hover {
-		color: var(--accent);
-		border-color: var(--accent);
+		color: var(--primary);
+		border-color: var(--primary);
 		text-decoration: none;
 	}
 
@@ -454,19 +427,16 @@
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		padding: 0 0.9em;
+		padding: 0 1em;
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius-pill);
 		color: var(--muted);
-		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.08em;
 		text-decoration: none;
 	}
 
 	.login:hover {
-		color: var(--accent);
-		border-color: var(--accent);
+		color: var(--primary);
+		border-color: var(--primary);
 		text-decoration: none;
 	}
 
@@ -475,9 +445,8 @@
 		outline-offset: 2px;
 	}
 
-	/* The header's round icon buttons, menu and theme: quiet like the login pill. Neither
-	   sets `display` here: the menu button has its own, the theme switches take theirs
-	   from the theme tokens. */
+	/* The header's round icon buttons, menu and logout: quiet like the login pill. Neither
+	   sets `display` here: each has its own. */
 	.round {
 		align-items: center;
 		justify-content: center;
@@ -495,8 +464,8 @@
 
 	.round:hover,
 	.menu-toggle[aria-expanded='true'] {
-		color: var(--accent);
-		border-color: var(--accent);
+		color: var(--primary);
+		border-color: var(--primary);
 	}
 
 	.round:focus-visible {
@@ -514,39 +483,6 @@
 		stroke-linejoin: round;
 	}
 
-	.theme {
-		margin: 0;
-	}
-
-	/* The hub stays dark whatever the choice, so it offers no switch. */
-	:global(:root:has([data-always-dark])) .theme {
-		display: none;
-	}
-
-	.theme .to-light {
-		display: var(--switch-to-light);
-	}
-
-	.theme .to-dark {
-		display: var(--switch-to-dark);
-	}
-
-	/* The device's own theme is dark unless it prefers light. The switch leading there is
-	   the one posting `system`; the other direction stores a choice. */
-	@media not all and (prefers-color-scheme: light) {
-		.theme .to-light.device,
-		.theme .to-dark:not(.device) {
-			display: none;
-		}
-	}
-
-	@media (prefers-color-scheme: light) {
-		.theme .to-light:not(.device),
-		.theme .to-dark.device {
-			display: none;
-		}
-	}
-
 	nav {
 		display: flex;
 		justify-content: center;
@@ -561,19 +497,22 @@
 		margin: 0;
 	}
 
+	/* The tabs (DESIGN.md): Orbitron labels; the current one gold, underlined and glowing. The
+	   underline is an inset shadow, so it takes no room and the tab slot can fade it in. */
 	nav a {
 		display: block;
-		padding: 0.2em 1.1em;
+		padding: 0.9em 1.1em;
 		color: var(--muted);
 		font-family: var(--font-display);
-		font-size: 1.1rem;
+		font-weight: 500;
+		font-size: 0.8rem;
 		text-transform: uppercase;
-		letter-spacing: 0.14em;
+		letter-spacing: 0.12em;
 		text-decoration: none;
 	}
 
 	nav a:hover {
-		color: var(--accent);
+		color: var(--primary);
 		text-decoration: none;
 	}
 
@@ -587,8 +526,10 @@
 		outline-offset: 2px;
 	}
 
-	a[aria-current='page'] {
-		color: var(--accent);
+	nav a[aria-current='page'] {
+		color: var(--gold);
+		box-shadow: inset 0 -2px 0 var(--gold);
+		text-shadow: var(--glow-current);
 	}
 
 	/* The tab bar takes over on phones: hide the whole landmark, not just its list. */
@@ -598,8 +539,8 @@
 		}
 	}
 
-	/* Phones: the bar keeps the logo, the year and the menu button; the account, language
-	   and theme controls open as a panel under it, one labelled row each. */
+	/* Phones: the bar keeps the logo, the year and the menu button; the account and
+	   language controls open as a panel under it, one labelled row each. */
 	@media (max-width: 599.98px) {
 		header {
 			position: relative;
@@ -621,6 +562,9 @@
 			display: none;
 		}
 
+		/* A panel (DESIGN.md): the panel fill, an amber hairline and the soft glow. It opens over
+		   the page's own text rather than the grid, so the fill sits on the page colour: the
+		   heading under it would otherwise show through the panel's 14%. */
 		.settings.open {
 			display: flex;
 			flex-direction: column;
@@ -629,8 +573,9 @@
 			left: 0;
 			right: 0;
 			padding: 0 16px;
-			background: var(--bg-raised);
-			border-bottom: 1px solid var(--line);
+			background: linear-gradient(var(--panel), var(--panel)), var(--bg);
+			border-bottom: 1px solid var(--line-strong);
+			box-shadow: var(--glow-panel);
 		}
 
 		.settings > * {
@@ -647,10 +592,7 @@
 
 		.menu-label {
 			display: inline;
-			font-weight: 600;
 			font-size: 0.75rem;
-			letter-spacing: 0.1em;
-			text-transform: uppercase;
 			color: var(--muted);
 		}
 
@@ -658,17 +600,12 @@
 			display: inline;
 		}
 
-		/* The panel is --bg-raised, the inline current segment's own fill: swap to the page's. */
-		.lang button[aria-current='true'] {
-			background: var(--bg);
-		}
-
 		/* The whole row is the link. */
 		.login {
 			padding: 0;
 			border: 0;
 			border-radius: 0;
-			color: var(--accent);
+			color: var(--primary);
 		}
 
 		/* The whole row is the button: the ORGA pill on the left, the action on the right. */
@@ -679,7 +616,7 @@
 			justify-content: space-between;
 			padding: 0;
 			background: transparent;
-			color: var(--accent);
+			color: var(--primary);
 			border: 0;
 			border-radius: 0;
 		}
@@ -691,33 +628,33 @@
 			padding: 0;
 			border: 0;
 			border-radius: 0;
-			color: var(--accent);
+			color: var(--primary);
 		}
 
 		.orga .pill {
-			padding: 0.15em 0.8em;
-			background: var(--accent);
-			color: var(--bg);
+			padding: 0.35em 0.9em;
+			background: var(--primary);
+			color: var(--on-primary);
 			border-radius: var(--radius-pill);
 		}
 
-		/* A pill naming the theme it leads to, or the logout, beside its icon. */
-		.theme button,
+		/* With the register link the row is too narrow for all three: the logout drops to a
+		   line of its own rather than squeezing the name away or wrapping its words. */
+		.account {
+			flex-wrap: wrap;
+			padding-block: 8px;
+		}
+
+		.account form {
+			margin-left: auto;
+		}
+
+		/* A pill naming the logout beside its icon. */
 		.account .logout {
 			width: auto;
 			padding: 0 1em;
 			border-radius: var(--radius-pill);
-			font-family: var(--font-display);
-			font-size: 1.1rem;
-			letter-spacing: 0.08em;
-		}
-	}
-
-	/* Without :has() styles.css never leaves the dark theme: a switch would do nothing. Last in
-	   the sheet so it also beats the menu's row rule. */
-	@supports not selector(:has(a)) {
-		.theme {
-			display: none;
+			white-space: nowrap;
 		}
 	}
 </style>

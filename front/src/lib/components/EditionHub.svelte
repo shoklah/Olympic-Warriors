@@ -1,6 +1,5 @@
 <script>
 	import { onMount } from 'svelte';
-	import eclipse from '$lib/img/eclipse.png';
 	import title from '$lib/img/title.svg';
 	import { iconFor } from '$lib/icons';
 	import { countdownParts, editionPhase, formatDateRange } from '$lib/edition';
@@ -19,13 +18,6 @@
 	$: edition = summary.edition;
 	$: half = Math.ceil(summary.disciplines.length / 2);
 	$: columns = [summary.disciplines.slice(0, half), summary.disciplines.slice(half)];
-
-	/**
-	 * How far an icon bends towards the centre on a narrow screen, 0 (the column's middle,
-	 * level with the eclipse) to 1 (its ends, above and below it): the columns then curve
-	 * round the corona instead of running through it, however many disciplines there are.
-	 */
-	const bend = (index, count) => (((index + 0.5) / count - 0.5) * 2) ** 2;
 
 	let now = new Date();
 	// An explicit false only: a server that predates the flag sends none.
@@ -47,25 +39,16 @@
 	});
 </script>
 
-<!-- The eclipse is a photograph on black: this marker keeps the whole hub, header
-     included, on the dark tokens whatever the theme (see styles.css). -->
-<div class="fullscreen" data-always-dark>
-	<!-- The title is anchored to the moon, not to the hero box: `.moon` is the rendered
-	     image (its aspect ratio, contained in the hero), and the disc sits at 49.3% / 53% of it. -->
-	<div class="moon">
-		<img id="eclipse" src={eclipse} alt="" />
-		<img id="title" src={title} alt="OLYMPIC WARRIORS" />
-	</div>
+<!-- The hero is the layout's large scene; this box only keeps its height in the flow, so the
+     content starts under the horizon and scrolls over the scene. The title and the icons are
+     fixed with the scene, the title centred in its disc (the theme's --hub-* geometry). -->
+<div class="hero">
+	<img class="title" src={title} alt="OLYMPIC WARRIORS" />
 
 	{#each columns.filter((c) => c.length > 0) as column, i}
-		<!-- Explicit sides: the .moon div would otherwise be the columns' "first of type". -->
 		<div class="sportcolumn" class:left={i === 0} class:right={i === 1} style="--count: {column.length}">
-			{#each column as discipline, j}
-				<img
-					src={iconFor(discipline.name)}
-					alt={disciplineName(locale, discipline.name)}
-					style="--bend: {bend(j, column.length).toFixed(3)}"
-				/>
+			{#each column as discipline}
+				<img src={iconFor(discipline.name)} alt={disciplineName(locale, discipline.name)} />
 			{/each}
 		</div>
 	{/each}
@@ -111,6 +94,7 @@
 		{#each editions as other}
 			<a
 				href="/{other.year}"
+				data-slot="tile"
 				class:current={other.year === edition.year}
 				aria-current={other.year === edition.year ? 'page' : undefined}
 			>
@@ -121,18 +105,47 @@
 {/if}
 
 <style>
+	/* The scene's large variant draws the sun and the disc; this box holds their place in the
+	   flow: from under the header to just below the horizon (and the phone's icon row). */
+	.hero {
+		height: calc(var(--hub-horizon) - var(--head) + 20px);
+	}
+
+	.title {
+		position: fixed;
+		z-index: 1;
+		left: 50%;
+		top: var(--hub-disc-mid);
+		width: calc(var(--hub-disc) * 0.62);
+		translate: -50% -50%;
+		filter: var(--glow-title);
+	}
+
+	/* Two columns either side of the sun, from under the header to the horizon, every icon
+	   clear of the sun and the disc. --strip runs from the sun's right edge (its centre is 0.16
+	   of its size right of the page's, so 0.66 of it) to the screen's; the disc's left edge is
+	   nearer the centre, so the left column, mirroring the right one, is clearer still.
+	   An icon is today's size times 80/64 (the neon icons keep a margin round their 64-unit
+	   drawing for the glow), capped so a long column fits the hero and the icon fits the strip.
+	   The columns sit 20vw in, or nearer the edge so the inner side keeps 0.5rem off the sun;
+	   even icons zig-zag out by 80px, never more than the inset minus the 1rem page gutter. */
 	.sportcolumn {
-		position: absolute;
-		top: 0;
-		bottom: 0;
+		position: fixed;
+		z-index: 0;
+		top: var(--head);
+		height: calc(var(--hub-horizon) - var(--head));
 		display: flex;
 		flex-direction: column;
 		justify-content: space-around;
-		opacity: 0.3;
-		/* Even icons zig-zag out by 80px, less on phones: never more than the columns'
-		   inset minus the 1rem page gutter, so they never widen the page. */
-		--inset: 20vw;
-		--zigzag: min(80px, var(--inset) - 1rem);
+		--strip: calc(50vw - var(--hub-sun) * 0.66);
+		--icon: min(
+			100px * 80 / 64,
+			10vw * 80 / 64,
+			(var(--hub-horizon) - var(--head)) / (var(--count) + 0.5),
+			var(--strip) - 1.5rem
+		);
+		--inset: max(0.5rem, min(20vw, var(--strip) - var(--icon) - 0.5rem));
+		--zigzag: max(0px, min(80px, var(--inset) - 1rem));
 	}
 
 	.sportcolumn.left {
@@ -152,16 +165,60 @@
 	}
 
 	.sportcolumn img {
-		width: min(100px, 10vw);
+		width: var(--icon);
+	}
+
+	/* Below 760px the strip beside the 480px sun is too narrow for an icon (and a phone's sun
+	   leaves none): one row of small icons just under the horizon, split in two halves either
+	   side of the page's centre, with room kept for it under the horizon. */
+	@media (max-width: 759.98px) {
+		.hero {
+			height: calc(var(--hub-horizon) - var(--head) + 58px);
+		}
+
+		.sportcolumn {
+			top: calc(var(--hub-horizon) + 8px);
+			height: 40px;
+			flex-direction: row;
+			justify-content: space-evenly;
+			align-items: center;
+			--zigzag: 0px;
+		}
+
+		.sportcolumn.left {
+			left: 0.5rem;
+			right: calc(50% + 0.25rem);
+		}
+
+		.sportcolumn.right {
+			right: 0.5rem;
+			left: calc(50% + 0.25rem);
+		}
+
+		.sportcolumn img {
+			width: min(40px, (50vw - 0.75rem) / var(--count));
+		}
+	}
+
+	/* Everything below scrolls over the fixed scene, title and icons. */
+	.where,
+	#countdown,
+	.actions,
+	.editions {
+		position: relative;
+		z-index: 2;
 	}
 
 	.where {
 		text-align: center;
 		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.1em;
-		color: var(--accent);
-		margin: 0 1rem 1rem;
+		font-weight: 500;
+		font-size: 0.95rem;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		color: var(--ink);
+		text-shadow: var(--shadow-on-scene);
+		margin: 1.4rem 1rem 1rem;
 	}
 
 	#countdown,
@@ -171,53 +228,79 @@
 		margin: 1rem 0;
 	}
 
+	/* A panel; each figure in a fixed-width box, since Orbitron has no tabular figures. */
 	#countdown {
-		gap: 2rem;
-	}
-
-	.actions {
-		flex-wrap: wrap;
-		gap: 1rem;
-	}
-
-	.actions a {
-		background: var(--accent);
-		color: var(--bg);
-		font-family: var(--font-display);
-		font-size: 1.6rem;
-		letter-spacing: 0.15em;
-		padding: 0.7rem 3rem;
+		width: fit-content;
+		margin: 1rem auto;
+		gap: 1.2rem;
+		padding: 14px 22px;
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
-		transition: opacity 0.2s;
-		text-decoration: none;
-	}
-
-	.actions a:hover,
-	.actions a:focus-visible {
-		opacity: 0.8;
-	}
-
-	/* Same shape as the other button, outlined: shown only when the ranking button is also
-	   present, so there is always exactly one filled, main call to action. */
-	.actions a.secondary {
-		background: transparent;
-		color: var(--accent);
-		box-shadow: inset 0 0 0 2px var(--accent);
+		box-shadow: var(--glow-panel);
 	}
 
 	#countdown .label {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		width: 75px;
+		width: 5.2rem;
+		font-size: 0.7rem;
+		letter-spacing: 0.15em;
+		/* As the approved mockup: the units in their own case. */
+		text-transform: none;
 	}
 
 	#countdown .num {
-		font-size: 3rem;
-		margin-bottom: 0.25rem;
-		color: var(--ink);
-		font-weight: 400;
-		letter-spacing: 0.02em;
+		font-family: var(--font-display);
+		font-weight: 900;
+		font-size: 2.6rem;
+		line-height: 1.2;
+		color: var(--gold);
+		text-shadow: var(--glow-figure);
+	}
+
+	.actions {
+		flex-wrap: wrap;
+		gap: 1rem;
+		padding: 0 1rem;
+	}
+
+	/* The controls' label type (CLAUDE.md), with the spec's exceptions for the hub: the main
+	   call filled amber in Orbitron 900 with a glow, the other one on a panel with an amber
+	   outline. Hover dims the filled one, as the error page's, and fills the outlined one amber. */
+	.actions a {
+		font-family: var(--font-display);
+		font-weight: 900;
+		font-size: 1rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		text-align: center;
+		padding: 0.95rem 2.2rem;
+		border-radius: var(--radius);
+		background: var(--primary);
+		color: var(--on-primary);
+		box-shadow: var(--glow-button);
+		text-decoration: none;
+	}
+
+	.actions a:hover,
+	.actions a:focus-visible {
+		opacity: 0.85;
+	}
+
+	.actions a.secondary {
+		font-weight: 500;
+		background: var(--panel);
+		color: var(--primary);
+		box-shadow: inset 0 0 0 1px var(--primary), var(--glow-button-outline);
+	}
+
+	.actions a.secondary:hover,
+	.actions a.secondary:focus-visible {
+		opacity: 1;
+		background: var(--primary);
+		color: var(--on-primary);
 	}
 
 	.editions {
@@ -228,117 +311,58 @@
 		margin: 2rem 1rem;
 	}
 
+	/* Tiles (DESIGN.md), the current one amber with a gold edge and glow. */
 	.editions a {
 		font-family: var(--font-display);
-		letter-spacing: 0.1em;
-		color: var(--accent);
-		border: 2px solid var(--faint);
-		border-radius: var(--radius-pill);
-		padding: 0.4rem 1.2rem;
+		font-weight: 500;
+		font-size: 0.85rem;
+		letter-spacing: 0.12em;
+		color: var(--text);
+		background: var(--tile-fill);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius-lg);
+		padding: 0.6rem 1.2rem;
 		text-decoration: none;
-		transition: color 0.2s, background-color 0.2s;
 	}
 
 	.editions a:hover,
 	.editions a:focus-visible {
-		color: var(--bg);
-		background-color: var(--accent);
+		color: var(--primary);
+		border-color: var(--primary);
 	}
 
 	.editions a.current {
-		color: var(--bg);
-		background-color: var(--accent);
-		border-color: var(--accent);
+		color: var(--on-primary);
+		background: var(--primary);
+		border-color: var(--gold);
+		box-shadow: var(--glow-tile);
 	}
 
-	/* The eclipse image is 1664 x 1108: as tall as the hero, or as wide as the viewport. */
-	.moon {
-		position: relative;
-		width: calc(65vh * 1664 / 1108);
-		max-width: 100%;
-		aspect-ratio: 1664 / 1108;
-	}
-
-	#eclipse {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		z-index: -1;
-	}
-
-	/* Everything after the hero paints above it, whatever the hero overflows. */
-	.where,
-	#countdown,
-	.actions,
-	.editions {
-		position: relative;
-		z-index: 1;
-	}
-
-	/* Centred on the dark disc (31% of the image wide), well inside it. */
-	#title {
-		position: absolute;
-		left: 49.3%;
-		top: 53%;
-		width: 24%;
-		transform: translate(-50%, -50%);
-	}
-
-	.fullscreen {
-		position: relative;
-		isolation: isolate;
-		height: 65vh;
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		align-items: center;
-	}
-
-	@media (max-width: 999.98px) {
-		/* The columns hug the screen edges and curve round the eclipse: an icon level with
-		   the disc stays at the edge, the ones above and below bend in (--bend). Their size
-		   also follows their number, so a long column never runs past the hero into the
-		   venue line and the buttons. */
-		.sportcolumn {
-			--inset: 1rem;
-			--arc: 15vw;
+	@media (max-width: 599.98px) {
+		.where {
+			font-size: 0.75rem;
+			letter-spacing: 0.12em;
 		}
 
-		.sportcolumn img {
-			width: min(100px, 18vw, 60vh / (var(--count) + 0.5));
+		/* « 305 » keeps clear of the next box at 375. */
+		#countdown {
+			gap: 0.4rem;
+			padding: 10px 12px;
 		}
 
-		.sportcolumn.left img,
-		.sportcolumn.left :nth-child(even) {
-			transform: translate(calc(var(--bend) * var(--arc)), 0);
+		#countdown .label {
+			width: 4.3rem;
+			font-size: 0.6rem;
+			letter-spacing: 0.1em;
 		}
 
-		.sportcolumn.right img,
-		.sportcolumn.right :nth-child(even) {
-			transform: translate(calc(-1 * var(--bend) * var(--arc)), 0);
-		}
-
-		.fullscreen {
-			height: 60vh;
-		}
-
-		.moon {
-			width: calc(60vh * 1664 / 1108);
-		}
-
-		.actions {
-			padding: 0 1rem;
+		#countdown .num {
+			font-size: 1.5rem;
 		}
 
 		.actions a {
-			padding: 0.6rem 2rem;
-			font-size: 1.2rem;
-		}
-
-		#countdown {
-			gap: 1rem;
-			padding: 0 1rem;
+			font-size: 0.75rem;
+			padding: 0.8rem 1.2rem;
 		}
 	}
 </style>

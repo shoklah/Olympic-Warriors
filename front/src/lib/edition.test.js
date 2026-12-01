@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	countdownParts,
+	longestWord,
 	disciplineEntries,
 	disciplineResults,
 	disciplineSchedule,
@@ -457,5 +458,13 @@ describe('disciplinePath', () => {
 		expect(disciplinePath(2026, 10)).toBe('/2026/disciplines/10');
 		expect(disciplinePath(2025, 3, true)).toBe(`/2025/disciplines/3?tab=${ALL_TIME_TAB}`);
 		expect(ALL_TIME_TAB).toBe('all-time');
+	});
+});
+
+describe('longestWord', () => {
+	it('counts the letters of the longest word, splitting on spaces and hyphens', () => {
+		expect(longestWord('Bonjour Léa')).toBe(7);
+		expect(longestWord('Hello Jean-Christophe')).toBe(10);
+		expect(longestWord('Connexion')).toBe(9);
 	});
 });

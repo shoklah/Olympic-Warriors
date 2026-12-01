@@ -1,5 +1,6 @@
 <script>
 	import { onMount, tick } from 'svelte';
+	import { longestWord } from '$lib/edition';
 	import { useT } from '$lib/i18n';
 
 	/**
@@ -21,6 +22,7 @@
 
 	// The action's 404 (the link was used or expired since the page loaded) wins over the load.
 	$: invalid = data.state === 'invalid' || Boolean(form?.invalid);
+	$: greeting = t(greetingKey, { name: data.first_name || data.username });
 	$: passwordErrors = form?.password ?? [];
 	$: confirmationErrors = form?.confirmation ?? [];
 	// The password field also reads the line above the form (throttled, failed), since that
@@ -71,21 +73,21 @@
 
 {#if invalid}
 	<section class="notice">
-		<h1>{t(titleKey)}</h1>
+		<h1><span class="title" style="--chars: {longestWord(t(titleKey))}">{t(titleKey)}</span></h1>
 		<p>{t(invalidKey)}</p>
 		<!-- Where a new link comes from, when the visitor can get one alone. -->
 		<slot name="invalid" />
 	</section>
 {:else if data.state === 'throttled'}
 	<section class="notice">
-		<h1>{t(titleKey)}</h1>
+		<h1><span class="title" style="--chars: {longestWord(t(titleKey))}">{t(titleKey)}</span></h1>
 		<p>{t('login.throttled')}</p>
 	</section>
 {:else}
 	<!-- A plain POST, never use:enhance: the redirect after a submit then reloads the whole page,
 	     so the root layout resolves the organiser and me from the new cookie, as /login does. -->
 	<form method="POST" action="?/{action}">
-		<h1>{t(greetingKey, { name: data.first_name || data.username })}</h1>
+		<h1><span class="title" style="--chars: {longestWord(greeting)}">{greeting}</span></h1>
 
 		<div class="identity">
 			<div class="identifier">
@@ -149,15 +151,20 @@
 {/if}
 
 <style>
-	/* The login form's look: one centred column, underlined fields, the accent button. */
+	/* The login form's look: one centred panel over the scene, underlined fields, the amber button. */
 	form,
 	.notice {
-		width: min(30rem, 80vw);
+		width: min(30rem, 100% - 2rem);
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		margin: 5rem auto;
 		gap: 2rem;
+		padding: 2rem 1.5rem;
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
 	}
 
 	h1,
@@ -172,8 +179,17 @@
 		text-align: center;
 	}
 
+	/* The title shrinks until its longest word (--chars) fits the panel, as the discipline page's
+	   does: Orbitron 900 takes up to about 0.85em a letter. */
 	h1 {
-		overflow-wrap: anywhere;
+		width: 100%;
+		container-type: inline-size;
+	}
+
+	.title {
+		/* A block of its own: its lines then take its own size, not the h1's taller strut. */
+		display: block;
+		font-size: min(1em, 100cqi / var(--chars) / 0.85);
 	}
 
 	.notice p {
@@ -206,25 +222,27 @@
 		-webkit-user-select: all;
 	}
 
-	/* Quiet like the header's login pill. */
+	/* An outlined control, like the header's login pill: amber on hover. */
 	.copy {
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		padding: 0 0.9em;
+		padding: 0 1.1em;
 		background: transparent;
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius-pill);
 		color: var(--muted);
 		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.08em;
+		font-weight: 500;
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
 		cursor: pointer;
 	}
 
 	.copy:hover {
-		color: var(--accent);
-		border-color: var(--accent);
+		color: var(--primary);
+		border-color: var(--primary);
 	}
 
 	.copy:focus-visible {
@@ -255,7 +273,7 @@
 		background: transparent;
 		color: var(--text);
 		border: 0;
-		border-bottom: 2px solid var(--line);
+		border-bottom: 2px solid var(--line-strong);
 		width: 100%;
 		padding: 0.5rem 1rem;
 		font-family: inherit;
@@ -264,9 +282,13 @@
 		transition: border-color 0.2s;
 	}
 
+	input::placeholder {
+		color: var(--muted);
+	}
+
 	input:focus-visible {
 		outline: none;
-		border-bottom-color: var(--accent);
+		border-bottom-color: var(--primary);
 	}
 
 	input.invalid,
@@ -274,26 +296,36 @@
 		border-bottom-color: var(--loss);
 	}
 
+	/* The filled amber control: DESIGN.md's label type, dims on hover. */
 	.submit {
-		background: var(--accent);
-		color: var(--bg);
+		background: var(--primary);
+		color: var(--on-primary);
 		font-family: var(--font-display);
-		letter-spacing: 0.15em;
-		padding: 0.7rem 3rem;
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
+		min-height: 44px;
+		padding: 0 2rem;
 		border: none;
 		border-radius: var(--radius);
-		font-size: 1.2rem;
+		font-size: 0.85rem;
 		cursor: pointer;
 		transition: opacity 0.2s;
 	}
 
-	.submit:hover,
-	.submit:focus-visible {
+	.submit:hover {
 		opacity: 0.8;
 	}
 
 	.submit:focus-visible {
-		outline: 2px solid var(--ink);
+		outline: 2px solid var(--accent);
 		outline-offset: 2px;
+	}
+
+	@media (max-width: 599.98px) {
+		form,
+		.notice {
+			padding: 1.5rem 1rem;
+		}
 	}
 </style>

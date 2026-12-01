@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { POSTER, cardLayout, columnsFor, fitText, fontString, orderedPlayers, posterLayout } from './layout.js';
 
-// A measurer that makes a character as wide as half the font size.
-const measure = (text, font) => text.length * (Number(/(\d+)px/.exec(font)[1]) / 2);
+// A measurer that makes a character of Orbitron 900 (the team names) 0.72 of the font size, its
+// average in a browser canvas over long names, and any other character half the font size.
+const measure = (text, font) => text.length * Number(/(\d+)px/.exec(font)[1]) * (font.startsWith('900 ') ? 0.72 : 0.5);
 const labels = { title: 'Les équipes 2029', subtitle: 'Paris · 14 – 15 septembre 2029', event: 'Olympic Warriors 2029' };
 const player = (id, first, last, photo = null) => ({ id, first_name: first, last_name: last, photo });
 const team = (id, name, players) => ({ id, name, players });
 const texts = (layout) => layout.items.filter((i) => i.type === 'text');
 const avatars = (layout) => layout.items.filter((i) => i.type === 'avatar');
+const nameLines = (layout) => texts(layout).filter((t) => t.gradient === 'sunset');
 const manyTeams = (n, perTeam = 3) =>
 	Array.from({ length: n }, (_, i) =>
 		team(i + 1, `Équipe ${i + 1}`, Array.from({ length: perTeam }, (_, j) => player(i * 10 + j, `P${j}`, `Nom${i}`)))
@@ -15,8 +17,20 @@ const manyTeams = (n, perTeam = 3) =>
 
 describe('fontString', () => {
 	it('builds the CSS font of a text item', () => {
-		expect(fontString({ family: 'display', weight: 400, size: 64 })).toBe('400 64px "Bebas Neue", sans-serif');
-		expect(fontString({ family: 'body', weight: 600, size: 30 })).toBe('600 30px Inter, sans-serif');
+		expect(fontString({ family: 'display', weight: 900, size: 64 })).toBe('900 64px Orbitron, sans-serif');
+		expect(fontString({ family: 'body', weight: 600, size: 30 })).toBe('600 30px Jost, sans-serif');
+	});
+
+	// Orbitron is self-hosted at 500 and 900 only: the images draw their display texts in those.
+	it('sets every display text of the images in Orbitron 500 or 900', () => {
+		const teams = manyTeams(3);
+		const options = { photos: false, measure, labels };
+		const display = [...texts(posterLayout(teams, options)), ...texts(cardLayout(teams[0], options))].filter(
+			(i) => i.family === 'display'
+		);
+
+		expect(display.length).toBeGreaterThan(0);
+		expect(display.every((i) => i.weight === 900 || i.weight === 500)).toBe(true);
 	});
 });
 
@@ -76,21 +90,58 @@ describe('fitText', () => {
 describe('posterLayout', () => {
 	const poster = (teams, photos = true) => posterLayout(teams, { photos, measure, labels });
 
-	it('is 1600 wide with the header texts and a background', () => {
+	it('is 1600 wide with a background, the logo and one line of title and subtitle', () => {
 		const layout = poster(manyTeams(4));
 
 		expect(layout.width).toBe(POSTER.width);
 		expect(layout.items[0]).toMatchObject({ type: 'rect', x: 0, y: 0, w: POSTER.width, fill: 'bg' });
 		expect(layout.items[0].h).toBe(layout.height);
-		expect(texts(layout).map((t) => t.text)).toEqual(expect.arrayContaining([labels.title, labels.subtitle]));
+		expect(texts(layout).map((t) => t.text)).toContain(`${labels.title} · ${labels.subtitle}`.toUpperCase());
 		expect(layout.items.some((i) => i.type === 'logo')).toBe(true);
+	});
+
+	it('draws the scene next, its eclipse disc 37 above the sun centre, the title image in the disc', () => {
+		const layout = poster(manyTeams(4));
+		const scene = layout.items[1];
+
+		expect(scene).toMatchObject({ type: 'scene', width: POSTER.width, horizon: 600, sun: { cx: 874, d: 460 }, disc: { cx: 800, r: 210 } });
+		expect(scene.horizon - scene.sun.d / 2 - scene.disc.cy).toBe(37);
+		const title = layout.items.find((i) => i.type === 'title');
+		expect(title.x + title.w / 2).toBeCloseTo(scene.disc.cx);
+		expect(title.y + title.h / 2).toBeCloseTo(scene.disc.cy);
+		expect(title.w).toBeLessThan(2 * scene.disc.r);
+	});
+
+	it('puts every team block below the horizon and inside the width, 12 and 16 teams alike', () => {
+		for (const n of [12, 16]) {
+			const layout = poster(manyTeams(n, 8));
+			const { horizon } = layout.items[1];
+			const blocks = layout.items.filter((i) => i.type === 'rect' && i.fill === 'panel');
+
+			expect(blocks, `${n} teams`).toHaveLength(n);
+			for (const b of blocks) {
+				expect(b).toMatchObject({ stroke: 'lineStrong' });
+				expect(b.radius).toBeGreaterThan(0);
+				expect(b.y).toBeGreaterThan(horizon);
+				expect(b.x).toBeGreaterThanOrEqual(0);
+				expect(b.x + b.w).toBeLessThanOrEqual(POSTER.width);
+				expect(b.y + b.h).toBeLessThanOrEqual(layout.height);
+			}
+		}
+	});
+
+	it('writes the team names in the sunset gradient', () => {
+		const names = texts(poster(manyTeams(4))).filter((t) => t.text.startsWith('ÉQUIPE'));
+
+		expect(names).toHaveLength(4);
+		expect(names.every((t) => t.gradient === 'sunset')).toBe(true);
 	});
 
 	it('lays teams out in the columns the count calls for, in id order', () => {
 		const layout = poster([...manyTeams(8)].reverse());
-		const titles = texts(layout).filter((t) => t.text.startsWith('Équipe'));
+		const titles = texts(layout).filter((t) => t.text.startsWith('ÉQUIPE'));
 
-		expect(titles.map((t) => t.text)).toEqual(Array.from({ length: 8 }, (_, i) => `Équipe ${i + 1}`));
+		expect(titles.map((t) => t.text)).toEqual(Array.from({ length: 8 }, (_, i) => `ÉQUIPE ${i + 1}`));
 		expect(new Set(titles.map((t) => t.x)).size).toBe(3); // 8 teams: 3 columns
 		expect(new Set(titles.map((t) => t.y)).size).toBe(3); // 3 rows
 	});
@@ -119,7 +170,7 @@ describe('posterLayout', () => {
 
 	it('makes the blocks of a row the same height, the tallest roster setting it', () => {
 		const layout = poster([team(1, 'A', [player(1, 'a', 'a')]), team(2, 'B', [player(2, 'b', 'b'), player(3, 'c', 'c'), player(4, 'd', 'd')])]);
-		const blocks = layout.items.filter((i) => i.type === 'rect' && i.fill === 'raised');
+		const blocks = layout.items.filter((i) => i.type === 'rect' && i.fill === 'panel');
 
 		expect(blocks).toHaveLength(2);
 		expect(blocks[0].h).toBe(blocks[1].h);
@@ -134,9 +185,36 @@ describe('posterLayout', () => {
 		expect(measure(name.text, fontString(name))).toBeLessThanOrEqual(colW - 2 * POSTER.pad - POSTER.avatar - 20);
 	});
 
+	// In 4 columns a 17-character name is wider than its column even at the 26px floor.
+	it('wraps a team name too long for its column onto two lines, whole, above its rule and players', () => {
+		const teams = manyTeams(13);
+		teams[0] = team(1, 'Les Cerfs Volants', teams[0].players);
+		const layout = poster(teams);
+		const [block] = layout.items.filter((i) => i.type === 'rect' && i.fill === 'panel');
+		const inside = (i) => i.x >= block.x && i.x < block.x + block.w && i.y > block.y && i.y < block.y + block.h;
+		const lines = nameLines(layout).filter(inside);
+		const rule = layout.items.find((i) => i.type === 'rect' && i.fill === 'gold' && inside(i));
+		const players = texts(layout).filter((t) => inside(t) && t.family === 'body');
+
+		expect(lines.map((t) => t.text)).toEqual(['LES CERFS', 'VOLANTS']);
+		for (const line of lines) expect(measure(line.text, fontString(line))).toBeLessThanOrEqual(block.w - 2 * POSTER.pad);
+		expect(lines[1].y - lines[0].y).toBeGreaterThanOrEqual(lines[0].size);
+		expect(rule.y).toBeGreaterThan(lines[1].y);
+		expect(Math.min(...players.map((t) => t.y - t.size / 2))).toBeGreaterThan(rule.y + rule.h);
+		expect(Math.max(...players.map((t) => t.y + t.size / 2))).toBeLessThanOrEqual(block.y + block.h);
+	});
+
+	it('keeps the rules and players of a row level when one name of it wraps', () => {
+		const teams = manyTeams(13);
+		teams[0] = team(1, 'Les Cerfs Volants', teams[0].players);
+		const rules = poster(teams).items.filter((i) => i.type === 'rect' && i.fill === 'gold').slice(0, 4);
+
+		expect(new Set(rules.map((r) => r.y)).size).toBe(1);
+	});
+
 	it('handles an empty edition and a team without players', () => {
 		expect(poster([]).height).toBeGreaterThan(0);
-		expect(poster([team(1, 'Vide', [])]).items.some((i) => i.type === 'text' && i.text === 'Vide')).toBe(true);
+		expect(poster([team(1, 'Vide', [])]).items.some((i) => i.type === 'text' && i.text === 'VIDE')).toBe(true);
 	});
 });
 
@@ -153,8 +231,59 @@ describe('cardLayout', () => {
 		const layout = card(3);
 
 		expect(layout).toMatchObject({ width: 1080, height: 1080 });
-		expect(texts(layout).map((t) => t.text)).toEqual(expect.arrayContaining(['Aigles', labels.event]));
+		expect(texts(layout).map((t) => t.text)).toEqual(expect.arrayContaining(['AIGLES', labels.event.toUpperCase()]));
 		expect(layout.items.some((i) => i.type === 'logo')).toBe(true);
+	});
+
+	it('draws the scene with the eclipse disc 25 above the sun centre, the name on it in the gradient', () => {
+		const layout = card(3);
+		const scene = layout.items[1];
+		const name = texts(layout).find((t) => t.text === 'AIGLES');
+
+		expect(scene).toMatchObject({ type: 'scene', width: 1080, horizon: 470, sun: { cx: 590, d: 310 }, disc: { cx: 540, r: 140 } });
+		expect(scene.horizon - scene.sun.d / 2 - scene.disc.cy).toBe(25);
+		expect(name).toMatchObject({ y: 420, align: 'center', gradient: 'sunset' });
+	});
+
+	// The name sits over the sun's bands: a dark halo keeps a short one (« CERFS ») from merging
+	// with a band, so its letters keep their shape whatever its length.
+	it('sets the team name off the sun bands with a dark halo, short or long', () => {
+		for (const name of ['Cerfs', 'Aigles', 'Les Intrépides Coureurs du Grand Plateau']) {
+			const layout = cardLayout(team(1, name, []), { photos: false, measure, labels });
+
+			expect(texts(layout).find((t) => t.gradient === 'sunset'), name).toMatchObject({ halo: true });
+		}
+	});
+
+	it('holds the players in one panel under the horizon', () => {
+		const layout = card(8);
+		const panels = layout.items.filter((i) => i.type === 'rect' && i.fill === 'panel');
+
+		expect(panels).toHaveLength(1);
+		expect(panels[0]).toMatchObject({ y: 516, stroke: 'lineStrong' });
+		expect(panels[0].y + panels[0].h).toBeLessThanOrEqual(1080);
+		for (const item of [...avatars(layout), ...texts(layout).filter((t) => /^P\d/.test(t.text))]) {
+			expect(item.y).toBeGreaterThan(panels[0].y);
+			expect(item.y).toBeLessThan(panels[0].y + panels[0].h);
+		}
+	});
+
+	// One line holds about 22 characters of Orbitron 900 at the 60px floor: a longer name wraps.
+	it('keeps a 40-character team name whole on two lines, under the event line and above the panel', () => {
+		const long = cardLayout(team(1, 'Les Intrépides Coureurs du Grand Plateau', []), { photos: false, measure, labels });
+		const lines = nameLines(long);
+		const event = texts(long).find((t) => t.text === labels.event.toUpperCase());
+		const logo = long.items.find((i) => i.type === 'logo');
+		const panel = long.items.find((i) => i.type === 'rect' && i.fill === 'panel');
+
+		expect('Les Intrépides Coureurs du Grand Plateau').toHaveLength(40);
+		expect(lines.map((t) => t.text).join(' ')).toBe('LES INTRÉPIDES COUREURS DU GRAND PLATEAU');
+		expect(lines).toHaveLength(2);
+		for (const line of lines) expect(measure(line.text, fontString(line))).toBeLessThanOrEqual(1080 - 2 * 72);
+		expect(lines[1].y - lines[0].y).toBeGreaterThanOrEqual(lines[0].size);
+		expect(lines[0].y - lines[0].size).toBeGreaterThan(Math.max(event.y, logo.y + logo.h));
+		expect(lines[1].y).toBeLessThan(panel.y);
+		expect(lines.every((t) => t.halo && t.align === 'center')).toBe(true);
 	});
 
 	it('uses one column for up to 3 players, two up to 8 and three beyond', () => {
@@ -209,7 +338,7 @@ describe('cardLayout', () => {
 
 	it('shrinks a long team name to fit and handles a team without players', () => {
 		const long = cardLayout(team(1, 'Les Valeureux Guerriers de la Grande Plaine Orientale', []), { photos: true, measure, labels });
-		const name = texts(long).find((t) => t.text.startsWith('Les Valeureux'));
+		const name = texts(long).find((t) => t.text.startsWith('LES VALEUREUX'));
 
 		expect(measure(name.text, fontString(name))).toBeLessThanOrEqual(1080 - 2 * 72);
 		expect(avatars(long)).toHaveLength(0);

@@ -336,7 +336,7 @@ describe('BadgeSheet', () => {
 			expect(seen(count())).toBe('4 / 5 teammates');
 			expect(dialog).not.toHaveTextContent('First tier');
 			expect(lit()).toEqual([false, false, false]);
-			expect(fill().dataset.metal).toBe('muted');
+			expect(fill().dataset.metal).toBe('primary');
 		});
 
 		it("draws ever-present's short run below its best tier: no tick lit, the best run in a note", () => {
@@ -346,7 +346,7 @@ describe('BadgeSheet', () => {
 
 			expect(seen(count())).toBe('1 / 8 editions in a row');
 			expect(lit()).toEqual([false, false, false]);
-			expect(fill().dataset.metal).toBe('muted');
+			expect(fill().dataset.metal).toBe('primary');
 			expect(screen.getByRole('dialog', { name: 'Ever-present' })).toHaveTextContent('Best run: 6');
 		});
 
@@ -392,7 +392,7 @@ describe('BadgeSheet', () => {
 			expect(seen(count())).toBe('1 / 3 editions won');
 			expect(spoken(count())).toBe('1 of 3 editions won');
 			expect(screen.queryAllByTestId('badge-progress-tick')).toHaveLength(0);
-			expect(fill().dataset.metal).toBe('gold');
+			expect(fill().dataset.metal).toBe('primary');
 			expect(Number(fill().style.getPropertyValue('--share'))).toBeCloseTo(1 / 3);
 		});
 

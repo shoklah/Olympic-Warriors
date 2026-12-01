@@ -86,6 +86,7 @@
 	<div class="backdrop" data-testid="backdrop" on:click={close} aria-hidden="true"></div>
 	<div
 		class="sheet"
+		data-no-ambient
 		role="dialog"
 		aria-modal="true"
 		aria-labelledby="player-sheet-title"
@@ -295,8 +296,10 @@
 		right: 0;
 		bottom: 0;
 		z-index: 31;
-		background: var(--bg-raised);
-		border: 1px solid var(--line);
+		/* A panel over the page's own text: layered on the page colour, so nothing shows through. */
+		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
+		border: 1px solid var(--line-strong);
+		box-shadow: var(--glow-panel);
 		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 		padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
 		max-height: 90vh;
@@ -304,16 +307,26 @@
 		overflow-y: auto;
 		overscroll-behavior: contain;
 	}
+	/* The title is the player's name: Jost in its own case like every name (DESIGN.md), not the
+	   neon face of the other dialogs. */
 	h2 {
 		margin: 0;
 		text-align: center;
-	}
-	h3 {
-		margin: 1rem 0 0.5rem;
-		font-size: 1rem;
 		font-family: var(--font-body);
-		text-transform: none;
+		font-weight: 600;
+		font-size: 1.5rem;
 		letter-spacing: 0;
+		text-transform: none;
+		color: var(--ink);
+	}
+	/* The sheet's sections, in DESIGN.md's label type. */
+	h3 {
+		margin: 1.25rem 0 0.5rem;
+		font-weight: 500;
+		font-size: 0.75rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--muted);
 	}
 	.where {
 		margin: 0.2rem 0 1rem;
@@ -356,18 +369,19 @@
 	.skill {
 		grid-column: 1 / -1;
 	}
+	/* DESIGN.md's chart colours: a --bg-sunken track with a --line edge, series A amber, no glow. */
 	.track {
 		display: block;
 		height: 0.5rem;
-		background: var(--bg);
+		background: var(--bg-sunken);
 		border: 1px solid var(--line);
-		border-radius: 999px;
+		border-radius: var(--radius-pill);
 		overflow: hidden;
 	}
 	.fill {
 		display: block;
 		height: 100%;
-		background: var(--accent);
+		background: var(--primary);
 	}
 	.estimated .fill {
 		opacity: 0.35;
@@ -407,13 +421,10 @@
 		gap: 0.5rem;
 		margin: 1rem -1rem calc(-1rem - env(safe-area-inset-bottom));
 		padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
-		background: var(--bg-raised);
+		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
 		border-top: 1px solid var(--line);
 	}
-	.actions button.ghost {
-		background: transparent;
-		color: var(--accent);
-	}
+	/* A field on the panel: a --line-strong edge, amber once focused, inside the cream ring. */
 	.search {
 		width: 100%;
 		box-sizing: border-box;
@@ -424,9 +435,17 @@
 		border-radius: var(--radius);
 		font: inherit;
 	}
+	.search::placeholder {
+		color: var(--muted);
+	}
+	.search:focus-visible {
+		border-color: var(--primary);
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
+	}
+	/* Rows of the sheet split by hairlines, not boxes in a box. */
 	.candidates {
 		display: grid;
-		gap: 0.25rem;
 		margin: 0.5rem 0 0;
 		padding: 0;
 		list-style: none;
@@ -440,14 +459,21 @@
 		width: 100%;
 		min-height: 44px;
 		align-items: center;
-		padding: 0.25rem 0.75rem;
-		background: var(--bg-sunken);
+		padding: 0.25rem 0.5rem;
+		background: transparent;
 		color: var(--ink);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
+		border: 0;
+		border-bottom: 1px solid var(--line);
 		font: inherit;
 		text-align: left;
 		cursor: pointer;
+	}
+	.candidates button:hover {
+		background: var(--row-hover);
+	}
+	.candidates button:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: -2px;
 	}
 	.muted {
 		color: var(--muted);
@@ -486,6 +512,13 @@
 		text-align: center;
 		overflow-wrap: anywhere;
 	}
+	/* Rows split by hairlines, lit under the pointer like the site's other rows. */
+	.compare tbody tr {
+		border-top: 1px solid var(--line);
+	}
+	.compare tbody tr:hover {
+		background: var(--row-hover);
+	}
 	.compare tbody td {
 		padding: 0.25rem 0;
 		font-size: 0.875rem;
@@ -518,10 +551,17 @@
 	.compare .a .track {
 		justify-content: flex-end;
 	}
+	/* DESIGN.md's chart colours: A amber, B cyan (--todo), each lead in its series' colour. */
+	.compare .b .fill {
+		background: var(--todo);
+	}
 	.compare .lead {
 		font-size: 0.75rem;
 		font-weight: 600;
-		color: var(--accent);
+		color: var(--primary);
+	}
+	.compare .b .lead {
+		color: var(--todo);
 	}
 	.compare .note {
 		display: block;
@@ -543,13 +583,23 @@
 		/* The builder's pill buttons, like the toolbars behind the sheet. */
 		min-height: 44px;
 		padding: 0 1.25rem;
-		border-radius: 999px;
-		font: inherit;
-		font-weight: 600;
-		background: var(--accent);
-		color: var(--bg);
-		border: 1px solid var(--accent);
+		border-radius: var(--radius-pill);
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 0.75rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		background: var(--primary);
+		color: var(--on-primary);
+		border: 1px solid var(--primary);
 		cursor: pointer;
+	}
+	.swap button.primary:hover:not(:disabled) {
+		opacity: 0.8;
+	}
+	.swap button.primary:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 	.swap button.primary:disabled {
 		opacity: 0.4;
@@ -575,17 +625,33 @@
 	.effect li.bad {
 		color: var(--loss);
 	}
+	/* The builder's pill buttons in DESIGN.md's label type: « Fermer » filled amber and dimmed
+	   on hover, the compare buttons outlined and amber on hover. */
 	.actions button {
-		/* The builder's pill buttons, like the toolbars behind the sheet. */
 		min-height: 44px;
 		padding: 0 1.25rem;
-		border-radius: 999px;
-		font: inherit;
-		font-weight: 600;
-		background: var(--accent);
-		color: var(--bg);
-		border: 1px solid var(--accent);
+		border-radius: var(--radius-pill);
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 0.75rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		background: var(--primary);
+		color: var(--on-primary);
+		border: 1px solid var(--primary);
 		cursor: pointer;
+	}
+	.actions button:not(.ghost):hover {
+		opacity: 0.8;
+	}
+	.actions button.ghost {
+		background: transparent;
+		color: var(--text);
+		border-color: var(--line-strong);
+	}
+	.actions button.ghost:hover {
+		color: var(--primary);
+		border-color: var(--primary);
 	}
 	.actions button:focus-visible {
 		outline: 2px solid var(--accent);
