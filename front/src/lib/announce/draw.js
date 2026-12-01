@@ -121,11 +121,24 @@ function drawRect(ctx, item) {
 
 /**
  * A text in its palette colour, or in the sunset gradient with its glow (`gradient: 'sunset'`,
- * the team names); `halo` sets it off the scene with a dark shadow.
+ * the team names); `halo` sets it off the scene with a dark shadow, under a gradient text a dark
+ * rim and shadow, so a sun band never runs into a letter (« CERFS » reading « CERES »).
  */
 function drawText(ctx, item) {
 	ctx.save();
 	ctx.font = fontString(item);
+	ctx.textAlign = item.align ?? 'left';
+	ctx.textBaseline = item.baseline ?? 'alphabetic';
+	if (item.gradient === 'sunset' && item.halo) {
+		ctx.save();
+		ctx.strokeStyle = PALETTE.bg;
+		ctx.lineJoin = 'round';
+		ctx.lineWidth = item.size * 0.1;
+		ctx.shadowColor = PALETTE.bg;
+		ctx.shadowBlur = item.size * 0.25;
+		ctx.strokeText(item.text, item.x, item.y);
+		ctx.restore();
+	}
 	if (item.gradient === 'sunset') {
 		ctx.fillStyle = linear(ctx, [0, item.y - item.size, 0, item.y], [[0, '#fffbe8'], [0.45, PALETTE.gold], [1, '#ff8a2a']]);
 		ctx.shadowColor = 'rgba(255, 130, 40, 0.8)';
@@ -137,8 +150,6 @@ function drawText(ctx, item) {
 			ctx.shadowBlur = 10;
 		}
 	}
-	ctx.textAlign = item.align ?? 'left';
-	ctx.textBaseline = item.baseline ?? 'alphabetic';
 	ctx.fillText(item.text, item.x, item.y);
 	ctx.restore();
 }

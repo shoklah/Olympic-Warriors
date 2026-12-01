@@ -216,6 +216,16 @@ describe('cardLayout', () => {
 		expect(name).toMatchObject({ y: 420, align: 'center', gradient: 'sunset' });
 	});
 
+	// The name sits over the sun's bands: a dark halo keeps a short one (« CERFS ») from merging
+	// with a band, so its letters keep their shape whatever its length.
+	it('sets the team name off the sun bands with a dark halo, short or long', () => {
+		for (const name of ['Cerfs', 'Aigles', 'Les Intrépides Coureurs du Grand Plateau']) {
+			const layout = cardLayout(team(1, name, []), { photos: false, measure, labels });
+
+			expect(texts(layout).find((t) => t.gradient === 'sunset'), name).toMatchObject({ halo: true });
+		}
+	});
+
 	it('holds the players in one panel under the horizon', () => {
 		const layout = card(8);
 		const panels = layout.items.filter((i) => i.type === 'rect' && i.fill === 'panel');

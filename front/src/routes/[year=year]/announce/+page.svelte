@@ -246,6 +246,7 @@
 		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}
+	/* Each preview keeps its canvas's own proportions (the poster's height follows its teams). */
 	.preview {
 		display: block;
 		width: 100%;
@@ -254,12 +255,6 @@
 		background: var(--bg-sunken);
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
-	}
-	.poster {
-		aspect-ratio: 1600 / 1100;
-	}
-	.card {
-		aspect-ratio: 1 / 1;
 	}
 	.cards {
 		display: grid;

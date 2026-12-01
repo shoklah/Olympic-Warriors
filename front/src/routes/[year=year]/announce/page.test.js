@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWith } from '$lib/test-utils';
@@ -232,6 +233,15 @@ describe('announce page', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Download the poster' }));
 
 		await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Preparing the image failed'));
+	});
+
+	// jsdom lays nothing out, so the stylesheet is read: a fixed ratio would squash a poster whose
+	// height follows its teams, and the preview would no longer look like the download.
+	it('lets each preview follow its canvas proportions', () => {
+		const source = readFileSync('src/routes/[year=year]/announce/+page.svelte', 'utf8');
+
+		expect(source).not.toMatch(/aspect-ratio/);
+		expect(source).toMatch(/\.preview \{[^}]*height: auto;/);
 	});
 
 	it('says there is nothing to announce yet, with a way to the builder', () => {

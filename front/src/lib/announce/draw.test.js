@@ -119,6 +119,21 @@ describe('drawLayout', () => {
 		expect(drawn('fillText')).toEqual([['fillText', 'Aigles', 5, 9]]);
 	});
 
+	it('draws a dark halo under a gradient text with a halo, then the gradient over it', () => {
+		const { ctx, calls, drawn } = fakeContext();
+
+		drawLayout(ctx, layout([{ ...textItem, gradient: 'sunset', halo: true }]), { images: new Map() });
+
+		expect(drawn('strokeText')).toEqual([['strokeText', 'Aigles', 5, 9]]);
+		const stroke = calls.findIndex(([k]) => k === 'strokeText');
+		const fill = calls.findIndex(([k]) => k === 'fillText');
+		expect(stroke).toBeLessThan(fill);
+		const strokeStyle = calls.findLast(([k, key], i) => i < stroke && k === 'set' && key === 'strokeStyle')[2];
+		expect(strokeStyle).toBe(PALETTE.bg);
+		const fillStyle = calls.findLast(([k, key], i) => i < fill && k === 'set' && key === 'fillStyle')[2];
+		expect(fillStyle).toBeInstanceOf(FakeGradient);
+	});
+
 	it('draws the scene: sky, sun clipped to its round, the disc, the grid clipped below the horizon', () => {
 		const { ctx, drawn } = fakeContext();
 

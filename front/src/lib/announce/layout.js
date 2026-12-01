@@ -124,7 +124,7 @@ export function cardLayout(team, { photos, measure, labels, size = CARD.size }) 
 	items.push(text(size - margin, margin + 40, event, fitText(measure, event, { family: 'display', weight: 500, size: 24, min: 16, maxWidth: size - 2 * margin - 120 }), { family: 'display', weight: 500, color: 'ink', align: 'right' }));
 
 	const name = fitText(measure, team.name.toUpperCase(), { family: 'display', weight: 900, size: 118, min: 60, maxWidth: size - 2 * margin });
-	items.push(text(size / 2, 420, name.text, { size: name.size }, { family: 'display', weight: 900, color: 'ink', align: 'center', gradient: 'sunset' }));
+	items.push(text(size / 2, 420, name.text, { size: name.size }, { family: 'display', weight: 900, color: 'ink', align: 'center', gradient: 'sunset', halo: true }));
 	items.push({ type: 'rect', x: margin - 16, y: panelTop, w: size - 2 * margin + 32, h: size - margin - panelTop + 16, fill: 'panel', stroke: 'lineStrong', radius: 14 });
 
 	const players = orderedPlayers(team.players);
