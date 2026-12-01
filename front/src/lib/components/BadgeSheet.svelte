@@ -282,12 +282,8 @@
 	}
 
 	/* DESIGN.md's chart colours: series A amber below a medal threshold. */
-	.accent {
+	.primary {
 		--tint: var(--primary);
-	}
-
-	.muted {
-		--tint: var(--muted);
 	}
 
 	/* The ticks, taller than the track and ringed, overhang it: its margins keep them clear

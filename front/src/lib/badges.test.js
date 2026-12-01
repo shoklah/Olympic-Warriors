@@ -380,11 +380,12 @@ describe('progressView', () => {
 		expect(ticks(view)).toEqual([[3, true, 'bronze'], [5, false, 'silver'], [10, false, 'gold']]);
 	});
 
-	it('fills in muted before the first tick, with nothing lit', () => {
+	// DESIGN.md's chart colours: amber until the fill reaches a medal threshold.
+	it('fills in amber before the first tick, with nothing lit', () => {
 		const view = progressView(entry('networker', { value: 4 }));
-		expect(view).toMatchObject({ count: 4, target: 5, share: 0.2, fill: 'muted' });
+		expect(view).toMatchObject({ count: 4, target: 5, share: 0.2, fill: 'primary' });
 		expect(view.ticks.every((tick) => !tick.lit)).toBe(true);
-		expect(progressView(entry('veteran'))).toMatchObject({ count: 0, target: 3, share: 0, fill: 'muted' });
+		expect(progressView(entry('veteran'))).toMatchObject({ count: 0, target: 3, share: 0, fill: 'primary' });
 	});
 
 	it("lights a specialist's ticks by its own discipline's count, and names the discipline", () => {
@@ -409,7 +410,7 @@ describe('progressView', () => {
 
 	it("lights no tick for ever-present's short run below its best tier", () => {
 		const view = progressView(entry('ever-present', { value: 1, best: 6 }));
-		expect(view).toMatchObject({ count: 1, target: 8, fill: 'muted', best: 6 });
+		expect(view).toMatchObject({ count: 1, target: 8, fill: 'primary', best: 6 });
 		expect(view.ticks.every((tick) => !tick.lit)).toBe(true);
 	});
 
@@ -419,16 +420,16 @@ describe('progressView', () => {
 		expect(view.ticks.every((tick) => tick.lit)).toBe(true);
 	});
 
-	it('draws a badge without tiers to its fixed target, in its own metal, with no tick', () => {
+	it('draws a badge without tiers to its fixed target, in amber until it reaches it, with no tick', () => {
 		const view = progressView(entry('legend', { value: 1 }));
-		expect(view).toMatchObject({ count: 1, target: 3, share: 1 / 3, topTier: false, ticks: [], fill: 'gold' });
-		expect(progressView(entry('podium-regular', { value: 1, best: 1 })).fill).toBe('silver');
-		expect(progressView(entry('on-the-rise', { value: 1, best: 1 })).fill).toBe('bronze');
+		expect(view).toMatchObject({ count: 1, target: 3, share: 1 / 3, topTier: false, ticks: [], fill: 'primary' });
+		expect(progressView(entry('podium-regular', { value: 1, best: 1 })).fill).toBe('primary');
+		expect(progressView(entry('on-the-rise', { value: 1, best: 1 })).fill).toBe('primary');
 	});
 
-	it('fills every badge without tiers in its catalogue metal', () => {
-		for (const code of Object.keys(PROGRESS_TARGETS)) {
-			expect(progressView(entry(code, { value: 1 })).fill, code).toBe(BADGES[code]);
+	it('fills every badge without tiers in its catalogue metal once the count reaches its target', () => {
+		for (const [code, target] of Object.entries(PROGRESS_TARGETS)) {
+			expect(progressView(entry(code, { value: target })).fill, code).toBe(BADGES[code]);
 		}
 	});
 
@@ -475,8 +476,8 @@ describe('progressView', () => {
 });
 
 describe('fillFor', () => {
-	it("fills in a badge's metal, and in the accent for a plain badge, as its ring is drawn", () => {
+	it("fills in a badge's metal, and in amber for a plain badge, which has no medal", () => {
 		expect(['gold', 'silver', 'bronze'].map(fillFor)).toEqual(['gold', 'silver', 'bronze']);
-		expect(fillFor('plain')).toBe('accent');
+		expect(fillFor('plain')).toBe('primary');
 	});
 });

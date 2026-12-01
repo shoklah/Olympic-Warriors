@@ -185,10 +185,11 @@ export function progressFor(progress, code) {
 }
 
 /**
- * The colour token a badge's metal fills a bar with: the metal itself, or the accent for a
- * plain badge, as Badge.svelte rings it. No code with a progress target is plain today.
+ * The colour token a badge's metal fills a complete bar with (DESIGN.md's chart colours): the
+ * metal itself, or amber for a plain badge, which has no medal. No code with a progress
+ * target is plain today.
  */
-export const fillFor = (metal) => (metal === 'plain' ? 'accent' : metal);
+export const fillFor = (metal) => (metal === 'plain' ? 'primary' : metal);
 
 /** A count from the payload: a whole number from 0, a missing one read as 0. */
 const whole = (n) => Math.max(0, Math.floor(Number(n) || 0));
@@ -207,8 +208,9 @@ const whole = (n) => Math.max(0, Math.floor(Number(n) || 0));
  *   them, so a tick never contradicts its bar; none without tiers;
  * - `topTier`: past the top threshold (ever-present: by its best run) the track is full,
  *   every tick lit, the count is the one reached and `target` null;
- * - `fill`, a colour token: the metal of the highest tick lit (`muted` before the first,
- *   gold at the top tier), or the badge's own metal without tiers (`accent` for a plain one);
+ * - `fill`, a colour token (DESIGN.md's chart colours): amber (`primary`) until the count
+ *   reaches a medal threshold, then the metal of the highest tick lit (gold at the top tier),
+ *   or without tiers the badge's own metal once the count reaches its target (`fillFor`);
  * - `best`, the best run for the « Meilleure série » note, when above the current one and
  *   below the top tier, else null;
  * - `discipline`, `partner` and `year`, which name the candidate the bar follows.
@@ -243,7 +245,7 @@ export function progressView(entry) {
 			share: topTier ? 1 : Math.min(value, top) / top,
 			topTier,
 			ticks,
-			fill: topTier ? 'gold' : (highest?.metal ?? 'muted'),
+			fill: topTier ? 'gold' : (highest?.metal ?? 'primary'),
 			best: note(topTier),
 			...named
 		};
@@ -259,7 +261,7 @@ export function progressView(entry) {
 		share: Math.min(value, target) / target,
 		topTier: false,
 		ticks: [],
-		fill: fillFor(BADGES[code]),
+		fill: value >= target ? fillFor(BADGES[code]) : 'primary',
 		best: note(false),
 		...named
 	};

@@ -220,6 +220,7 @@
 								this={d.latest ? 'a' : 'div'}
 								class="discipline"
 								href={d.latest ? disciplinePath(d.latest.year, d.latest.discipline, true) : undefined}
+								data-slot={d.latest ? 'row' : undefined}
 							>
 								<img src={iconFor(d.name)} alt="" />
 								<span class="name">{disciplineName(locale, d.name)}</span>
@@ -628,6 +629,7 @@
 		text-decoration: none;
 	}
 
+	/* A linked row: the theme's row slot fades the hover in and nudges it when pressed. */
 	a.discipline:hover {
 		background: var(--row-hover);
 	}
