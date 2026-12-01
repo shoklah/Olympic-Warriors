@@ -203,25 +203,32 @@
 		margin: 0.2rem 0 1rem;
 		overflow-wrap: anywhere;
 	}
+	/* The sections' headings in the theme's neon face (h2), still in a working area. */
 	h2 {
-		font-size: 1rem;
-		font-family: var(--font-body);
-		text-transform: none;
-		letter-spacing: 0;
 		margin: 1.5rem 0 0.75rem;
 	}
+	/* The controls are a panel over the scene (DESIGN.md: every form). */
 	.controls {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1rem;
+		gap: 1rem 1.5rem;
 		align-items: center;
 		margin-bottom: 1rem;
+		padding: 0.75rem 1rem;
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
 	}
 	.check {
 		display: flex;
 		gap: 0.5rem;
 		align-items: center;
 	}
+	.check input {
+		accent-color: var(--primary);
+	}
+	/* A field on its panel: a --line-strong edge, amber once focused, inside the cream ring. */
 	select {
 		padding: 0.375rem 0.5rem;
 		background: var(--bg-sunken);
@@ -230,13 +237,21 @@
 		border-radius: var(--radius);
 		font: inherit;
 	}
+	select:hover {
+		border-color: var(--primary);
+	}
+	select:focus-visible {
+		border-color: var(--primary);
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
+	}
 	.preview {
 		display: block;
 		width: 100%;
 		height: auto;
 		margin-bottom: 0.75rem;
 		background: var(--bg-sunken);
-		border: 1px solid var(--line);
+		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
 	}
 	.poster {
@@ -257,40 +272,63 @@
 	.notice.empty {
 		max-width: 40rem;
 	}
+	/* Notices and errors are panels over the scene. */
 	.notice,
 	.error {
 		margin: 0 0 1rem;
 		padding: 0.75rem 1rem;
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
-		background: var(--bg-raised);
+		background: var(--panel);
 	}
 	.error {
 		color: var(--loss);
 		border-color: var(--loss);
 	}
+	/* Over the scene, outside any panel: the scene's dark halo keeps it readable. */
 	.hint {
 		color: var(--muted);
 		font-size: 0.875rem;
 		margin: 0 0 1rem;
+		text-shadow: var(--shadow-on-scene);
 	}
+	/* Controls in DESIGN.md's label type: the outlined pills (on a panel's fill, over the scene)
+	   turn amber on hover, the filled amber button dims. */
 	.submit,
 	.pill,
 	.pill-link {
 		justify-self: start;
-		display: inline-block;
-		padding: 0.625rem 1.25rem;
-		border-radius: 999px;
-		border: 1px solid var(--accent);
-		background: transparent;
-		color: var(--accent);
-		font: inherit;
-		font-weight: 600;
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		padding: 0 1.25rem;
+		border-radius: var(--radius-pill);
+		border: 1px solid var(--line-strong);
+		background: var(--panel);
+		color: var(--text);
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 0.8rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
 		cursor: pointer;
 	}
 	.submit {
-		background: var(--accent);
-		color: var(--bg);
+		border-color: var(--primary);
+		background: var(--primary);
+		color: var(--on-primary);
+	}
+	.submit:hover:not(:disabled) {
+		opacity: 0.8;
+	}
+	:is(.pill, .pill-link):hover:not(:disabled) {
+		color: var(--primary);
+		border-color: var(--primary);
+		text-decoration: none;
+	}
+	:is(.submit, .pill, .pill-link):focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 	button:disabled,
 	button[aria-disabled='true'] {

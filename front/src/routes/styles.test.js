@@ -151,7 +151,17 @@ describe('the Synthwave theme', () => {
 		'routes/register/+page.svelte',
 		'lib/components/PasswordLinkForm.svelte',
 		'lib/components/RegistrationForm.svelte',
-		'lib/components/StepProgress.svelte'
+		'lib/components/StepProgress.svelte',
+		'routes/[year=year]/builder/+page.svelte',
+		'routes/[year=year]/announce/+page.svelte',
+		'lib/components/builder/BuilderApply.svelte',
+		'lib/components/builder/BuilderRequests.svelte',
+		'lib/components/builder/BuilderTeams.svelte',
+		'lib/components/builder/HistoryButtons.svelte',
+		'lib/components/builder/PlayerCard.svelte',
+		'lib/components/builder/PlayerSheet.svelte',
+		'lib/components/builder/RequestIcon.svelte',
+		'lib/components/builder/ToolSwitch.svelte'
 	])(
 		'%s writes no colour of its own',
 		(path) => {

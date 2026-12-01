@@ -364,12 +364,13 @@
 
 	<section>
 		<h2>PlayerCard</h2>
-		<!-- At the team board's column width (BuilderTeams `.board`): a placed card's buttons need it. -->
+		<!-- At the team board's column width (BuilderTeams `.board`): a placed card's buttons need it.
+		     A card is a hairline row of its team's panel, so each variant sits on one. -->
 		<div class="variants">
-			<div class="variant card"><p class="label">not placed</p><ul><PlayerCard player={players[0]} teamCount={0} /></ul></div>
-			<div class="variant card"><p class="label">placed with notes</p><ul><PlayerCard player={players[0]} teamCount={2} index={0} notes={['+ Paul Durand', '− Zoé']} /></ul></div>
-			<div class="variant card"><p class="label">locked</p><ul><PlayerCard player={players[1]} teamCount={2} index={1} locked /></ul></div>
-			<div class="variant card"><p class="label">incomplete, unmet request</p><ul><PlayerCard player={players[4]} teamCount={2} incomplete unmet={['Wanted to be with Léa Martin']} /></ul></div>
+			<div class="variant card panel"><p class="label">not placed</p><ul><PlayerCard player={players[0]} teamCount={0} /></ul></div>
+			<div class="variant card panel"><p class="label">placed with notes</p><ul><PlayerCard player={players[0]} teamCount={2} index={0} notes={['+ Paul Durand', '− Zoé']} /></ul></div>
+			<div class="variant card panel"><p class="label">locked</p><ul><PlayerCard player={players[1]} teamCount={2} index={1} locked /></ul></div>
+			<div class="variant card panel"><p class="label">incomplete, unmet request</p><ul><PlayerCard player={players[4]} teamCount={2} incomplete unmet={['Wanted to be with Léa Martin']} /></ul></div>
 		</div>
 	</section>
 
@@ -447,6 +448,11 @@
 
 	.card {
 		width: min(100%, 17rem);
+	}
+
+	/* A team column's padding (BuilderTeams `.column`), so the row gets the board's width. */
+	.card.panel {
+		padding: 0.75rem 1rem;
 	}
 
 	.panel {

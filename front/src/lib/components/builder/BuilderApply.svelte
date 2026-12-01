@@ -20,6 +20,8 @@
 	$: blocked = busy || saveBlocked || done !== null || teamCount === 0 || unplacedCount > 0 || (registrationOpen && !confirmedOpen);
 </script>
 
+<!-- One panel over the scene, its parts split by space and hairlines (DESIGN.md: every form). -->
+<div class="panel">
 {#if done}
 	<p class="saved" role="status">{t('builder.apply.done')}</p>
 	{#if year}<a class="pill-link quiet-link" href="/{year}/announce">{t('announce.link')}</a>{/if}
@@ -55,21 +57,52 @@
 	{#if error}<p class="error" role="alert">{t(error)}</p>{/if}
 	<button type="button" class="submit" disabled={blocked} on:click={() => dispatch('apply')}>{t('builder.apply.button')}</button>
 {/if}
+</div>
 
 <style>
+	.panel {
+		display: grid;
+		justify-items: start;
+		gap: 1rem;
+		padding: 18px 24px;
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
+	}
+	.panel > * {
+		margin: 0;
+	}
+	/* Outlined, in DESIGN.md's label type: amber on hover. */
 	.pill-link {
-		display: inline-block;
-		margin: 0 0 1rem;
-		padding: 0.5rem 1.25rem;
-		border: 1px solid var(--accent);
-		border-radius: 999px;
-		color: var(--accent);
-		font-weight: 600;
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		padding: 0 1.25rem;
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius-pill);
+		color: var(--text);
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 0.8rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+	.pill-link:hover {
+		color: var(--primary);
+		border-color: var(--primary);
+		text-decoration: none;
+	}
+	.pill-link:focus-visible,
+	.submit:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 	.figures {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.25rem 1.5rem;
+		color: var(--ink);
 	}
 	.check {
 		display: flex;
@@ -78,12 +111,14 @@
 		margin: 0.75rem 0 0;
 		font-weight: 600;
 	}
+	.check input {
+		accent-color: var(--primary);
+	}
+	/* A part of the panel under a hairline, not a box inside it. */
 	.unmet {
-		margin: 0 0 1rem;
-		padding: 0.75rem 1rem;
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		background: var(--bg-raised);
+		justify-self: stretch;
+		padding-top: 0.75rem;
+		border-top: 1px solid var(--line);
 	}
 	.unmet h3 {
 		margin: 0 0 0.5rem;
@@ -105,23 +140,21 @@
 		padding: 0.375rem 0;
 		border-top: 1px solid var(--line);
 	}
+	.notice {
+		color: var(--text);
+	}
+	/* The warning and its tick: an inset block with a --todo rule, like the requests' kinds. */
 	.notice.warning {
-		border-color: var(--todo);
-		border-left-width: 3px;
+		justify-self: stretch;
+		padding: 0.75rem 1rem;
+		background: var(--bg-sunken);
+		border-left: 3px solid var(--todo);
 	}
 	.notice.warning p {
 		margin: 0;
 	}
-	.notice {
-		margin: 0 0 1rem;
-		padding: 0.75rem 1rem;
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		background: var(--bg-raised);
-	}
 	.error,
 	.saved {
-		margin: 0 0 1rem;
 		padding: 0.5rem 0.75rem;
 		border-radius: var(--radius);
 	}
@@ -133,15 +166,23 @@
 		color: var(--win);
 		border: 1px solid var(--win);
 	}
+	/* The filled amber control, in DESIGN.md's label type, dimmed on hover. */
 	.submit {
-		padding: 0.625rem 1.25rem;
-		border-radius: 999px;
-		border: 1px solid var(--accent);
-		background: var(--accent);
-		color: var(--bg);
-		font: inherit;
-		font-weight: 600;
+		min-height: 44px;
+		padding: 0 1.5rem;
+		border-radius: var(--radius-pill);
+		border: 1px solid var(--primary);
+		background: var(--primary);
+		color: var(--on-primary);
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 0.8rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
 		cursor: pointer;
+	}
+	.submit:hover:not(:disabled) {
+		opacity: 0.8;
 	}
 	.submit:disabled {
 		opacity: 0.4;

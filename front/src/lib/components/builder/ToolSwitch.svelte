@@ -35,14 +35,15 @@
 		width: 1px;
 		height: 1px;
 	}
+	/* The score sheet's switch: a --line-strong track, amber (--primary) when on. */
 	.knob {
 		position: relative;
 		flex: none;
 		width: 2rem;
 		height: 1.125rem;
-		border-radius: 999px;
+		border-radius: var(--radius-pill);
 		background: var(--line-strong);
-		transition: background 0.15s;
+		transition: background-color 0.15s;
 	}
 	.knob::after {
 		content: '';
@@ -52,13 +53,18 @@
 		width: 0.875rem;
 		height: 0.875rem;
 		border-radius: 50%;
-		background: var(--bg);
+		background: var(--ink);
 		transition: transform 0.15s;
 	}
+	/* Under the pointer the track takes an amber edge, like an outlined control. */
+	label:hover .knob {
+		box-shadow: 0 0 0 1px var(--primary);
+	}
 	input:checked + .knob {
-		background: var(--accent);
+		background: var(--primary);
 	}
 	input:checked + .knob::after {
 		transform: translateX(0.875rem);
+		background: var(--on-primary);
 	}
 </style>
