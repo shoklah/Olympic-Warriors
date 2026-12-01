@@ -501,11 +501,6 @@
 	.submit:hover {
 		opacity: 0.8;
 	}
-	.pill:focus-visible,
-	.submit:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
 	.nav-buttons {
 		display: flex;
 		flex-wrap: wrap;

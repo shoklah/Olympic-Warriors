@@ -286,11 +286,6 @@
 	.submit:hover {
 		opacity: 0.8;
 	}
-	.submit:focus-visible,
-	.chip:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
 	.grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(26rem, 100%), 1fr));
@@ -423,10 +418,6 @@
 	.ignore:hover {
 		color: var(--primary);
 	}
-	.ignore:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
 	.why {
 		font-size: 0.8125rem;
 		color: var(--muted);
@@ -482,7 +473,6 @@
 	}
 	select:focus-visible {
 		border-color: var(--primary);
-		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}
 	/* Cards side by side share their row's height (the grid stretches them); rows are never

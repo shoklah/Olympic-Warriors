@@ -150,7 +150,7 @@
 		<h2 id="account-email">{t('account.email')}</h2>
 		<form method="POST" action="?/email">
 			<input type="text" name="username" autocomplete="username" value={account.username} readonly hidden />
-			<div class="field">
+			<div class="entry">
 				<label for="email-address">{t('account.email')}</label>
 				<input
 					id="email-address"
@@ -158,17 +158,19 @@
 					name="email"
 					autocomplete="email"
 					value={emailResult?.email ?? account.email}
+					class="field"
 					class:invalid={blamed.emailAddress}
 					{...fieldState(blamed.emailAddress, 'email')}
 				/>
 			</div>
-			<div class="field">
+			<div class="entry">
 				<label for="email-password">{t('account.currentPassword')}</label>
 				<input
 					id="email-password"
 					type="password"
 					name="password"
 					autocomplete="current-password"
+					class="field"
 					class:invalid={blamed.emailPassword}
 					{...fieldState(blamed.emailPassword, 'email')}
 				/>
@@ -187,35 +189,38 @@
 		<form method="POST" action="?/password">
 			<!-- Tells a password manager which account the new password belongs to. -->
 			<input type="text" name="username" autocomplete="username" value={account.username} readonly hidden />
-			<div class="field">
+			<div class="entry">
 				<label for="password-current">{t('account.currentPassword')}</label>
 				<input
 					id="password-current"
 					type="password"
 					name="current"
 					autocomplete="current-password"
+					class="field"
 					class:invalid={blamed.currentPassword}
 					{...fieldState(blamed.currentPassword, 'password')}
 				/>
 			</div>
-			<div class="field">
+			<div class="entry">
 				<label for="password-new">{t('account.newPassword')}</label>
 				<input
 					id="password-new"
 					type="password"
 					name="new"
 					autocomplete="new-password"
+					class="field"
 					class:invalid={blamed.newPassword}
 					{...fieldState(blamed.newPassword, 'password')}
 				/>
 			</div>
-			<div class="field">
+			<div class="entry">
 				<label for="password-confirmation">{t('account.newPasswordConfirmation')}</label>
 				<input
 					id="password-confirmation"
 					type="password"
 					name="confirmation"
 					autocomplete="new-password"
+					class="field"
 					class:invalid={blamed.confirmation}
 					{...fieldState(blamed.confirmation, 'password')}
 				/>
@@ -267,7 +272,7 @@
 			<form method="POST" action="?/deactivate">
 				<p class="text">{t('account.dangerText')}</p>
 				<input type="text" name="username" autocomplete="username" value={account.username} readonly hidden />
-				<div class="field">
+				<div class="entry">
 					<label for="danger-confirmation">{t('account.confirmWord', { word: t('account.confirmWordValue') })}</label>
 					<input
 						id="danger-confirmation"
@@ -276,17 +281,19 @@
 						autocomplete="off"
 						spellcheck="false"
 						placeholder={t('account.confirmWordValue')}
+						class="field"
 						class:invalid={blamed.word}
 						{...fieldState(blamed.word, 'deactivate')}
 					/>
 				</div>
-				<div class="field">
+				<div class="entry">
 					<label for="danger-password">{t('account.currentPassword')}</label>
 					<input
 						id="danger-password"
 						type="password"
 						name="password"
 						autocomplete="current-password"
+						class="field"
 						class:invalid={blamed.deletePassword}
 						{...fieldState(blamed.deletePassword, 'deactivate')}
 					/>
@@ -343,7 +350,7 @@
 		max-width: 30rem;
 	}
 
-	.field {
+	.entry {
 		width: 100%;
 		display: flex;
 		flex-direction: column;
@@ -375,7 +382,6 @@
 	}
 
 	input:focus-visible {
-		outline: none;
 		border-bottom-color: var(--primary);
 	}
 
@@ -430,11 +436,6 @@
 		cursor: pointer;
 	}
 
-	button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
 	/* The filled amber control, dimmed on hover. */
 	.submit {
 		padding: 0 2rem;
@@ -468,11 +469,6 @@
 	.pill:hover {
 		color: var(--primary);
 		border-color: var(--primary);
-	}
-
-	.pill:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	.danger-zone {

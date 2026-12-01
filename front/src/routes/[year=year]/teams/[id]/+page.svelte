@@ -167,11 +167,6 @@
 		text-decoration: none;
 	}
 
-	.chip:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
 	.tiles {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));

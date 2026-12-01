@@ -297,11 +297,6 @@
 		stroke-linejoin: round;
 	}
 
-	.camera:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
 	.who {
 		display: flex;
 		flex-direction: column;
@@ -372,8 +367,6 @@
 	}
 
 	.position:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 		border-radius: 2px;
 	}
 
@@ -414,8 +407,6 @@
 	}
 
 	.tab:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 		border-radius: 2px;
 	}
 
@@ -475,11 +466,6 @@
 
 	.count-card:hover .label {
 		color: var(--primary);
-	}
-
-	.count-card:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	.value {
@@ -587,8 +573,6 @@
 
 	.year:focus-visible,
 	.team:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 		border-radius: 2px;
 	}
 
@@ -644,8 +628,6 @@
 	}
 
 	a.discipline:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 		border-radius: 2px;
 	}
 

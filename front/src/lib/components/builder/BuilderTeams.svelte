@@ -246,7 +246,6 @@
 	}
 	input[type='number']:focus-visible {
 		border-color: var(--primary);
-		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}
 	input:disabled {
@@ -261,13 +260,6 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem;
-	}
-	.submit:focus-visible,
-	.pill:focus-visible,
-	.danger:focus-visible,
-	.head:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 	/* Controls in DESIGN.md's label type: the outlined pill turns amber on hover, the filled
 	   amber button dims. */

@@ -24,6 +24,7 @@
         {t('login.missing')}
     </p>{/if}
     <input name="username" placeholder={t('login.username')} value={form?.username ?? ''}
+           class="field"
            class:missing={form?.missing?.username}
            aria-invalid={form?.missing?.username ? 'true' : undefined}
            aria-describedby={form?.missing?.username ? 'username-error' : undefined} autofocus>
@@ -32,6 +33,7 @@
         {t('login.missing')}
     </p>{/if}
     <input type="password" name="password" placeholder={t('login.password')}
+           class="field"
            class:missing={form?.missing?.password}
            aria-invalid={form?.missing?.password ? 'true' : undefined}
            aria-describedby={form?.missing?.password ? 'password-error' : undefined}>
@@ -105,7 +107,6 @@
     }
 
     input:focus-visible {
-        outline: none;
         border-bottom-color: var(--primary);
     }
 
@@ -133,11 +134,6 @@
 
     button:hover {
         opacity: .8;
-    }
-
-    button:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
     }
 
     @media (max-width: 599.98px) {

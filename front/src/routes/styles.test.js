@@ -250,6 +250,28 @@ describe('component style blocks', () => {
 		expect(hovers.filter((s) => !s.includes(":not([aria-disabled='true'])"))).toEqual([]);
 	});
 
+	// The theme draws the focus ring and a text field's focus once; a component keeps only
+	// what differs. A selector whose focused element is not its subject (`:focus-visible + label`,
+	// `:focus-visible::after`) is not a copy: the theme's rule never reaches that element.
+	it('no component repeats the theme focus ring', () => {
+		const declarations = (body) =>
+			body
+				.replace(/\/\*[\s\S]*?\*\//g, '')
+				.split(';')
+				.map((d) => d.trim().replace(/\s+/g, ' '))
+				.filter(Boolean)
+				.sort()
+				.join('; ');
+		const shared = [rule(':focus-visible', theme), rule('.field:where(:focus-visible)', theme)].map(declarations);
+		const copies = files.flatMap(([path, css]) =>
+			[...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]*:focus-visible[^{};]*)\{([^{}]*)\}/g)]
+				.filter(([, selector]) => selector.split(/,(?![^(]*\))/).some((part) => part.trim().endsWith(':focus-visible')))
+				.filter(([, , body]) => shared.includes(declarations(body)))
+				.map(([, selector]) => `${path}: ${selector.trim().replace(/\s+/g, ' ')}`)
+		);
+		expect(copies).toEqual([]);
+	});
+
 	it.each(files)('%s declares each top-level selector once', (_path, css) => {
 		const selectors = topLevelSelectors(css);
 		expect(selectors.filter((s, i) => selectors.indexOf(s) !== i)).toEqual([]);

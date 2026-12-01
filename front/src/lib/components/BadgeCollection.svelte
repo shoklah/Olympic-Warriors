@@ -490,11 +490,6 @@
 		color: var(--primary);
 	}
 
-	.slot:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
 	.tooltip {
 		position: absolute;
 		left: 50%;
@@ -630,11 +625,6 @@
 
 	.action.primary:not([aria-disabled='true']):hover {
 		opacity: 0.8;
-	}
-
-	.action:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	.action:disabled,

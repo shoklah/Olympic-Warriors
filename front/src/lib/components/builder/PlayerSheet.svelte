@@ -435,7 +435,6 @@
 	}
 	.search:focus-visible {
 		border-color: var(--primary);
-		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}
 	/* Rows of the sheet split by hairlines, not boxes in a box. */
@@ -467,7 +466,6 @@
 		background: var(--row-hover);
 	}
 	.candidates button:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: -2px;
 	}
 	.muted {
@@ -592,10 +590,6 @@
 	.swap button.primary:hover:not(:disabled) {
 		opacity: 0.8;
 	}
-	.swap button.primary:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
 	.swap button.primary:disabled {
 		opacity: 0.4;
 		cursor: not-allowed;
@@ -647,10 +641,6 @@
 	.actions button.ghost:hover {
 		color: var(--primary);
 		border-color: var(--primary);
-	}
-	.actions button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 	.sports .sport {
 		display: block;

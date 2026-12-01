@@ -328,8 +328,6 @@
 	}
 
 	.tab:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 		border-radius: 2px;
 	}
 
@@ -386,7 +384,6 @@
 	}
 
 	.result-row:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: -2px;
 	}
 
@@ -524,12 +521,6 @@
 		margin: 0.2rem 0 0;
 		color: var(--loss);
 		font-size: 0.85rem;
-	}
-
-	button:focus-visible,
-	.result-line input:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	@media (max-width: 599.98px) {

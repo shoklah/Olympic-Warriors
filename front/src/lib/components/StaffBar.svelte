@@ -91,11 +91,6 @@
 		border-color: var(--primary);
 	}
 
-	button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
 	.error {
 		flex-basis: 100%;
 		margin: 0;

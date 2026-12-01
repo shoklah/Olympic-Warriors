@@ -556,7 +556,6 @@
 	/* Focused: the field's own edge turns amber, inside the cream focus ring. */
 	:is(input[type='number'], input[type='text'], input[type='email'], select, textarea):focus-visible {
 		border-color: var(--primary);
-		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}
 	input[type='number'] {
@@ -700,10 +699,6 @@
 	.pill:hover:not(:disabled) {
 		color: var(--primary);
 		border-color: var(--primary);
-	}
-	:is(.submit, .pill):focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 	.pill:disabled {
 		opacity: 0.4;

@@ -236,12 +236,6 @@
 		border-color: var(--primary);
 	}
 
-	button:focus-visible,
-	.stepper input:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
 	@media (min-width: 1000px) {
 		.sheet {
 			left: 50%;

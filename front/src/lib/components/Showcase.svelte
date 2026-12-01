@@ -251,11 +251,6 @@
 		background: var(--row-hover);
 	}
 
-	.interactive button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
 	.hint {
 		margin: 0;
 		font-size: 0.8rem;

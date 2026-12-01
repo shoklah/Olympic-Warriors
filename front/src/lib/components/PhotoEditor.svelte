@@ -564,11 +564,6 @@
 		cursor: grabbing;
 	}
 
-	.crop:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
 	canvas {
 		display: block;
 		width: 100%;
@@ -650,9 +645,7 @@
 		background: var(--row-hover);
 	}
 
-	.file:focus-visible + label,
-	.choose button:focus-visible,
-	.actions button:focus-visible {
+	.file:focus-visible + label {
 		outline: 2px solid var(--accent);
 		outline-offset: 2px;
 	}

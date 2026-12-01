@@ -23,6 +23,7 @@
 		<label class="visually-hidden" for="forgot-email">{t('forgot.email')}</label>
 		<input
 			id="forgot-email"
+			class="field"
 			type="email"
 			name="email"
 			autocomplete="email"
@@ -101,7 +102,6 @@
 	}
 
 	input:focus-visible {
-		outline: none;
 		border-bottom-color: var(--primary);
 	}
 
@@ -129,11 +129,6 @@
 
 	.submit:hover {
 		opacity: 0.8;
-	}
-
-	.submit:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	@media (max-width: 599.98px) {

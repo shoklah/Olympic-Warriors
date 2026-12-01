@@ -93,11 +93,6 @@
 		border-color: var(--primary);
 		text-decoration: none;
 	}
-	.pill-link:focus-visible,
-	.submit:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
 	.figures {
 		display: flex;
 		flex-wrap: wrap;

@@ -234,7 +234,6 @@
 	}
 
 	.row:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: -2px;
 	}
 

@@ -243,7 +243,6 @@
 	}
 	select:focus-visible {
 		border-color: var(--primary);
-		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}
 	/* Each preview keeps its canvas's own proportions (the poster's height follows its teams). */
@@ -321,10 +320,6 @@
 		color: var(--primary);
 		border-color: var(--primary);
 		text-decoration: none;
-	}
-	:is(.submit, .pill, .pill-link):focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 	button:disabled,
 	button[aria-disabled='true'] {

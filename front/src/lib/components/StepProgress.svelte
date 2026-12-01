@@ -117,10 +117,6 @@
 		color: var(--primary);
 		border-color: var(--primary);
 	}
-	.step-name:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
 	/* From 600px a third of the column holds the label type. */
 	@media (min-width: 600px) {
 		.step-name {

@@ -311,7 +311,6 @@
 	}
 
 	.lang button:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: -3px;
 	}
 
@@ -333,11 +332,6 @@
 	/* A filled amber control dims on hover. */
 	.orga button:hover {
 		opacity: 0.8;
-	}
-
-	.orga button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	.who {
@@ -384,7 +378,6 @@
 	}
 
 	.account a.who:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: 2px;
 	}
 
@@ -407,7 +400,6 @@
 	}
 
 	.account a.register:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: 2px;
 	}
 
@@ -441,7 +433,6 @@
 	}
 
 	.login:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: 2px;
 	}
 
@@ -466,11 +457,6 @@
 	.menu-toggle[aria-expanded='true'] {
 		color: var(--primary);
 		border-color: var(--primary);
-	}
-
-	.round:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	.round svg {
@@ -517,13 +503,7 @@
 	}
 
 	a:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: -2px;
-	}
-
-	select:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	nav a[aria-current='page'] {

@@ -106,7 +106,7 @@
 		<!-- Tells a password manager which account the new password belongs to. -->
 		<input type="text" name="username" autocomplete="username" value={data.username} readonly hidden />
 
-		<div class="field">
+		<div class="entry">
 			<label class="visually-hidden" for="{prefix}-password">{t('claim.password')}</label>
 			{#if passwordErrors.length > 0}
 				<div class="error" id="{prefix}-password-errors">
@@ -120,13 +120,14 @@
 				name="password"
 				autocomplete="new-password"
 				placeholder={t('claim.password')}
+				class="field"
 				class:invalid={passwordErrors.length > 0}
 				aria-invalid={passwordErrors.length > 0 ? 'true' : undefined}
 				aria-describedby={passwordDescription}
 			/>
 		</div>
 
-		<div class="field">
+		<div class="entry">
 			<label class="visually-hidden" for="{prefix}-confirmation">{t('claim.confirmation')}</label>
 			{#if confirmationErrors.length > 0}
 				<div class="error" id="{prefix}-confirmation-errors">
@@ -140,6 +141,7 @@
 				name="confirmation"
 				autocomplete="new-password"
 				placeholder={t('claim.confirmation')}
+				class="field"
 				class:invalid={confirmationErrors.length > 0}
 				aria-invalid={confirmationErrors.length > 0 ? 'true' : undefined}
 				aria-describedby={confirmationErrors.length > 0 ? `${prefix}-confirmation-errors` : undefined}
@@ -245,11 +247,6 @@
 		border-color: var(--primary);
 	}
 
-	.copy:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
 	.copy-status {
 		min-height: 1.5em;
 		color: var(--muted);
@@ -262,7 +259,7 @@
 		font-weight: 600;
 	}
 
-	.field {
+	.entry {
 		width: 100%;
 		display: flex;
 		flex-direction: column;
@@ -287,7 +284,6 @@
 	}
 
 	input:focus-visible {
-		outline: none;
 		border-bottom-color: var(--primary);
 	}
 
@@ -315,11 +311,6 @@
 
 	.submit:hover {
 		opacity: 0.8;
-	}
-
-	.submit:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	@media (max-width: 599.98px) {

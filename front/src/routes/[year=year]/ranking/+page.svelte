@@ -103,11 +103,6 @@
 		text-decoration: none;
 	}
 
-	.builder-link:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
 	.rail {
 		margin-bottom: 14px;
 	}
@@ -150,7 +145,6 @@
 	}
 
 	.team-card:focus-visible {
-		outline: 2px solid var(--accent);
 		outline-offset: -2px;
 	}
 
