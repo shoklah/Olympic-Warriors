@@ -72,21 +72,21 @@
 </svelte:head>
 
 {#if invalid}
-	<section class="notice">
+	<section class="notice panel">
 		<h1><span class="title" style="--chars: {longestWord(t(titleKey))}">{t(titleKey)}</span></h1>
 		<p>{t(invalidKey)}</p>
 		<!-- Where a new link comes from, when the visitor can get one alone. -->
 		<slot name="invalid" />
 	</section>
 {:else if data.state === 'throttled'}
-	<section class="notice">
+	<section class="notice panel">
 		<h1><span class="title" style="--chars: {longestWord(t(titleKey))}">{t(titleKey)}</span></h1>
 		<p>{t('login.throttled')}</p>
 	</section>
 {:else}
 	<!-- A plain POST, never use:enhance: the redirect after a submit then reloads the whole page,
 	     so the root layout resolves the organiser and me from the new cookie, as /login does. -->
-	<form method="POST" action="?/{action}">
+	<form method="POST" action="?/{action}" class="panel">
 		<h1><span class="title" style="--chars: {longestWord(greeting)}">{greeting}</span></h1>
 
 		<div class="identity">
@@ -163,10 +163,6 @@
 		margin: 5rem auto;
 		gap: 2rem;
 		padding: 2rem 1.5rem;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 
 	h1,

@@ -109,24 +109,6 @@
 		z-index: 30;
 	}
 
-	.sheet {
-		position: fixed;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		z-index: 31;
-		/* A panel over the page's own text: layered on the page colour, so nothing shows through. */
-		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
-		border: 1px solid var(--line-strong);
-		box-shadow: var(--glow-panel);
-		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-		padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
-		max-height: 90vh;
-		max-height: 90dvh;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-	}
-
 	.line {
 		display: flex;
 		justify-content: space-between;
@@ -207,17 +189,5 @@
 	/* The theme's .button: the save filled amber, cancel outlined with no fill of its own. */
 	.actions .ghost {
 		background: transparent;
-	}
-
-	@media (min-width: 1000px) {
-		.sheet {
-			left: 50%;
-			right: auto;
-			bottom: auto;
-			top: 50%;
-			width: 420px;
-			transform: translate(-50%, -50%);
-			border-radius: var(--radius-lg);
-		}
 	}
 </style>

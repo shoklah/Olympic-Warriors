@@ -175,7 +175,7 @@
 	{#if registered && saved}
 		<p class="notice">{t('register.registeredClosed')}</p>
 		<!-- Closed: what they submitted stays readable (the form is gone). -->
-		<section class="summary" aria-labelledby="register-summary">
+		<section class="summary panel" aria-labelledby="register-summary">
 			<h2 id="register-summary">{t('register.summary.title')}</h2>
 			<dl>
 				{#each registration.skills as skill}
@@ -239,7 +239,7 @@
 		on:go={({ detail }) => goTo(detail)}
 	/>
 
-	<form method="POST" action="?/save" class="registration" bind:this={formElement} on:submit={onSubmit}>
+	<form method="POST" action="?/save" class="registration panel" bind:this={formElement} on:submit={onSubmit}>
 		{#each registration.skills as skill}
 			<input type="hidden" name="skill" value={skill.identifier} />
 		{/each}
@@ -431,7 +431,7 @@
 	</form>
 
 	{#if registered}
-		<form method="POST" action="?/withdraw" class="withdraw" hidden={js && step !== STEPS.length}>
+		<form method="POST" action="?/withdraw" class="withdraw panel" hidden={js && step !== STEPS.length}>
 			<p class="notes">{t('register.withdrawNote')}</p>
 			{#if withdrawResult?.error}
 				<p class="error" id="register-errors" tabindex="-1" role="alert">{t(withdrawResult.error)}</p>
@@ -442,15 +442,11 @@
 {/if}
 
 <style>
-	/* The form, the notices, the summary and the withdrawal are panels over the scene. */
+	/* The form, the summary and the withdrawal are the theme's panels over the scene. */
 	.registration,
 	.summary,
 	.withdraw {
 		padding: 18px 24px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 	.registration {
 		display: grid;

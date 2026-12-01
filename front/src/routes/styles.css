@@ -84,6 +84,45 @@ button:focus:not(:focus-visible) {
 	padding: 0 1.25rem;
 }
 
+/* DESIGN.md's panel padding; its look is the theme's. */
+.panel {
+	padding: 6px 18px;
+}
+
+@media (max-width: 599.98px) {
+	.panel {
+		padding: 4px 12px;
+	}
+}
+
+/* The dialogs' box: a bottom sheet on phones, a centred dialog from 1000px; its look is the
+   theme's. */
+.sheet {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 31;
+	border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+	padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+	max-height: 90vh;
+	max-height: 90dvh;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+@media (min-width: 1000px) {
+	.sheet {
+		left: 50%;
+		right: auto;
+		bottom: auto;
+		top: 50%;
+		width: 420px;
+		transform: translate(-50%, -50%);
+		border-radius: var(--radius-lg);
+	}
+}
+
 .dimmed {
 	opacity: 0.35;
 }

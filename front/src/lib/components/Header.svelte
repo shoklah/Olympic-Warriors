@@ -103,7 +103,7 @@
 		</button>
 		<!-- One set of controls for both layouts: inline in the bar from 600px up
 		     (`display: contents`), a panel under the bar behind the menu button below. -->
-		<div id="header-settings" class="settings" class:open>
+		<div id="header-settings" class="settings panel" class:open>
 			{#if organiser}
 				{#if me}
 					<!-- An organiser has an account page like any player: the same link, beside the
@@ -516,9 +516,9 @@
 			display: none;
 		}
 
-		/* A panel (DESIGN.md): the panel fill, an amber hairline and the soft glow. It opens over
-		   the page's own text rather than the grid, so the fill sits on the page colour: the
-		   heading under it would otherwise show through the panel's 14%. */
+		/* The theme's panel, edge to edge under the bar: its hairline at the bottom only, no
+		   corners. It opens over the page's own text rather than the grid, so the fill sits on
+		   the page colour: the heading under it would otherwise show through the panel's 14%. */
 		.settings.open {
 			display: flex;
 			flex-direction: column;
@@ -527,9 +527,9 @@
 			left: 0;
 			right: 0;
 			padding: 0 16px;
-			background: linear-gradient(var(--panel), var(--panel)), var(--bg);
-			border-bottom: 1px solid var(--line-strong);
-			box-shadow: var(--glow-panel);
+			background: var(--panel-over-text);
+			border-width: 0 0 1px;
+			border-radius: 0;
 		}
 
 		.settings > * {

@@ -14,14 +14,14 @@
 				: t('error.generic');
 </script>
 
-<section>
+<section class="panel">
 	<h1>{$page.status}</h1>
 	<p>{message}</p>
 	<a class="button primary" href="/">{t('error.back')}</a>
 </section>
 
 <style>
-	/* DESIGN.md's error state: the panel, the message in text, the way back in amber. */
+	/* DESIGN.md's error state: the theme's panel, the message in text, the way back in amber. */
 	section {
 		display: flex;
 		flex-direction: column;
@@ -30,10 +30,6 @@
 		width: min(100% - 2rem, 32rem);
 		margin: 6rem auto;
 		padding: 2rem 18px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 		color: var(--text);
 		text-align: center;
 	}

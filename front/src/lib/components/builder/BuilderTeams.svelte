@@ -63,7 +63,7 @@
 	const nameOf = (id) => (byId.has(id) ? fullName(byId.get(id)) : '');
 </script>
 
-<div class="toolbar">
+<div class="toolbar panel">
 	<div class="entry">
 		<label for="per-team">{t('builder.perTeam')}</label>
 		<div class="size">
@@ -99,10 +99,10 @@
 	<span class="sep last" aria-hidden="true"></span>
 	<ToolSwitch checked={showRequests} on:change={(e) => dispatch('showRequests', e.detail)}>{t('builder.showRequests')}</ToolSwitch>
 </div>
-{#if tooFew}<div class="status"><p class="notice error" role="alert">{t('builder.tooFew')}</p></div>{/if}
+{#if tooFew}<div class="status panel"><p class="notice error" role="alert">{t('builder.tooFew')}</p></div>{/if}
 
 {#if proposed}
-	<section class="status" class:met={unmet.length === 0} aria-labelledby="unmet-title">
+	<section class="status panel" class:met={unmet.length === 0} aria-labelledby="unmet-title">
 		<h3 id="unmet-title" class="visually-hidden">{t('builder.unmet')}</h3>
 		{#if unmet.length === 0}
 			<p class="notice good"><span class="chip good">
@@ -135,7 +135,7 @@
 {#if unplaced.length > 0}
 	<div class="trayrow">
 		<section
-			class="column tray"
+			class="column tray panel"
 			class:over={over === 'tray'}
 			aria-label={t('builder.tray')}
 			on:dragover={(e) => dragOver(e, 'tray')}
@@ -154,7 +154,7 @@
 <div class="board">
 	{#each teams as team, i}
 		<section
-			class="column"
+			class="column panel"
 			class:over={over === i}
 			aria-label={t('builder.team', { n: i + 1 })}
 			on:dragover={(e) => dragOver(e, i)}
@@ -197,15 +197,6 @@
 </div>
 
 <style>
-	/* The toolbar, the status card and every drop area are panels over the scene (DESIGN.md). */
-	.toolbar,
-	.status,
-	.column {
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
-	}
 	.toolbar {
 		display: flex;
 		flex-wrap: wrap;

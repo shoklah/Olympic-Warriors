@@ -96,7 +96,7 @@
 	<p class="hint">{t('builder.requests.none')}</p>
 {/if}
 {#if cards.length > 0}
-	<div class="toolbar" bind:this={toolbarEl}>
+	<div class="toolbar panel" bind:this={toolbarEl}>
 		<div class="actions">
 			<HistoryButtons {canUndo} {canRedo} on:undo on:redo />
 			{#if summary.clear > 0}
@@ -106,7 +106,7 @@
 		<span class="sep" aria-hidden="true"></span>
 		<ToolSwitch checked={reviewOnly} on:change={(e) => setReviewOnly(e.detail)}>{t('builder.requests.reviewOnly')}</ToolSwitch>
 	</div>
-	<div class="tally" aria-live="polite">
+	<div class="tally panel" aria-live="polite">
 		<span class="tally-total">{t('builder.requests.count.total', { n: summary.total })}</span>
 		<span class="tag good" class:zero={summary.confirmed === 0}>
 			<RequestIcon name="check" />{t('builder.requests.count.confirmed', { n: summary.confirmed })}
@@ -130,7 +130,7 @@
 	{/if}
 	<ul class="grid">
 		{#each shown as card (card.player.id)}
-			<li class="card">
+			<li class="card panel">
 				<h3 class="who">{fullName(card.player)}</h3>
 				{#each card.rows as row (row.kind)}
 					<section class="kind {row.kind}" aria-label="{fullName(card.player)}: {t(`builder.requests.${row.kind}`)}">
@@ -207,15 +207,6 @@
 		font-size: 0.875rem;
 		margin: 0 0 1rem;
 		text-shadow: var(--shadow-on-scene);
-	}
-	/* The toolbar, the tally and each player's card are panels over the scene (DESIGN.md). */
-	.toolbar,
-	.tally,
-	.card {
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 	.toolbar {
 		display: flex;

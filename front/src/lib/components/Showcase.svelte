@@ -166,7 +166,7 @@
 		max-width: 16rem;
 		padding: 8px 10px;
 		/* A panel over the page's own text: layered on the page colour, so nothing shows through. */
-		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
+		background: var(--panel-over-text);
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
 		text-align: center;

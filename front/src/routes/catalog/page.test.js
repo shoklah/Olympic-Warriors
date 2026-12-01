@@ -139,7 +139,23 @@ describe('catalog page', () => {
 		expect(buttons.filter((b) => b.matches('.button.primary')).length).toBeGreaterThan(0);
 		expect(buttons.filter((b) => b.matches('.button:disabled')).length).toBeGreaterThan(0);
 		expect(buttons.filter((b) => b.matches('.button.primary:disabled')).length).toBeGreaterThan(0);
-		expect(section('Theme rules').getByRole('link')).toHaveClass('button');
+		expect(section('Theme rules').getByRole('link', { name: 'Link' })).toHaveClass('button');
+	});
+
+	// A bottom sheet is fixed to the viewport: the section names `.sheet` and links to each
+	// dialog's own capture rather than holding one.
+	it("shows the theme's panel and links each .sheet dialog", () => {
+		visit();
+
+		const rules = screen.getByRole('heading', { level: 2, name: 'Theme rules' }).closest('section');
+		expect(rules.querySelector('.panel')).not.toBeNull();
+		expect(within(rules).getByText('.sheet')).toBeInTheDocument();
+		const hrefs = within(rules)
+			.getAllByRole('link')
+			.map((link) => link.getAttribute('href'));
+		for (const dialog of ['BadgeSheet', 'ScoreSheet', 'PhotoEditor', 'PlayerSheet']) {
+			expect(hrefs).toContain(`/catalog?open=${dialog}`);
+		}
 	});
 
 	it('keeps the Theme rules section last', () => {

@@ -100,14 +100,14 @@
 	<p class="username">{t('account.username', { name: account.username })}</p>
 
 	{#if registration}
-		<section aria-labelledby="account-registration">
+		<section class="panel" aria-labelledby="account-registration">
 			<h2 id="account-registration">{t('account.section.registration')}</h2>
 			<a class="button pill action" href={registration.href}>{t('account.registrationLink', { year: registration.year })}</a>
 		</section>
 	{/if}
 
 	{#if profile}
-	<section aria-labelledby="account-photo">
+	<section class="panel" aria-labelledby="account-photo">
 		<h2 id="account-photo">{t('account.section.photo')}</h2>
 		<div class="photo">
 			<Avatar photo={profile.photo?.large ?? null} name={profile} />
@@ -129,7 +129,7 @@
 		/>
 	</section>
 
-	<section aria-labelledby="account-showcase">
+	<section class="panel" aria-labelledby="account-showcase">
 		<h2 id="account-showcase">{t('account.section.showcase')}</h2>
 		<BadgeCollection
 			{collection}
@@ -146,7 +146,7 @@
 	     deletion clears it, so the whole page reloads as after /login. An account that can
 	     neither play nor register (an organiser who never played) gets the motion setting alone. -->
 	{#if account.can_register}
-	<section aria-labelledby="account-email" bind:this={sections.email}>
+	<section class="panel" aria-labelledby="account-email" bind:this={sections.email}>
 		<h2 id="account-email">{t('account.email')}</h2>
 		<form method="POST" action="?/email">
 			<input type="text" name="username" autocomplete="username" value={account.username} readonly hidden />
@@ -184,7 +184,7 @@
 		</form>
 	</section>
 
-	<section aria-labelledby="account-password" bind:this={sections.password}>
+	<section class="panel" aria-labelledby="account-password" bind:this={sections.password}>
 		<h2 id="account-password">{t('account.section.password')}</h2>
 		<form method="POST" action="?/password">
 			<!-- Tells a password manager which account the new password belongs to. -->
@@ -240,7 +240,7 @@
 	{/if}
 
 	<!-- A device setting, for every account; the reload carries the new <html data-motion>. -->
-	<section id="motion" aria-labelledby="account-motion" bind:this={sections.motion}>
+	<section id="motion" class="panel" aria-labelledby="account-motion" bind:this={sections.motion}>
 		<h2 id="account-motion">{t('account.motion.title')}</h2>
 		<form method="POST" action="?/motion">
 			<ToolSwitch name="motion" checked={data.motion === 'on'} describedby="motion-hint"
@@ -255,7 +255,7 @@
 	</section>
 
 	{#if account.can_register}
-	<section aria-labelledby="account-session">
+	<section class="panel" aria-labelledby="account-session">
 		<h2 id="account-session">{t('account.section.session')}</h2>
 		<form method="POST" action="/logout">
 			<input type="hidden" name="redirectTo" value="/" />
@@ -267,7 +267,7 @@
 	<!-- An organiser's account is never deleted from here (the API refuses it too): an
 	     organiser who plays gets every section above, not this one. -->
 	{#if account.can_register && !account.is_staff}
-		<section class="danger-zone" aria-labelledby="account-danger" bind:this={sections.deactivate}>
+		<section class="danger-zone panel" aria-labelledby="account-danger" bind:this={sections.deactivate}>
 			<h2 id="account-danger">{t('account.delete')}</h2>
 			<form method="POST" action="?/deactivate">
 				<p class="text">{t('account.dangerText')}</p>
@@ -319,14 +319,10 @@
 		overflow-wrap: anywhere;
 	}
 
-	/* Each section is a panel over the scene (DESIGN.md: every form). */
+	/* Each section is the theme's panel over the scene (DESIGN.md: every form). */
 	section {
 		margin: 0 0 1rem;
 		padding: 16px 18px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 
 	h2 {

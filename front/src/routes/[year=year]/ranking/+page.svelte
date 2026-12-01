@@ -31,10 +31,10 @@
 	</div>
 
 	{#if teams.length === 0}
-		<p class="empty" data-slot="push">{t('ranking.empty')}</p>
+		<p class="empty panel" data-slot="push">{t('ranking.empty')}</p>
 	{:else}
 		<!-- The only list of teams: the podium and the rosters in one card each. -->
-		<div class="list" data-slot="push">
+		<div class="list panel" data-slot="push">
 			{#each teams as team, i}
 				<a
 					class="team-card"
@@ -92,15 +92,10 @@
 		margin-bottom: 14px;
 	}
 
-	/* DESIGN.md's panel: near-opaque over the grid, so the rows read like flat text. */
+	/* The theme's panel: near-opaque over the grid, so the rows read like flat text. */
 	.list,
 	.empty {
 		margin: 0 0 2rem;
-		padding: 6px 18px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 
 	.list {
@@ -196,10 +191,6 @@
 	}
 
 	@media (max-width: 599.98px) {
-		.list {
-			padding: 4px 12px;
-		}
-
 		.empty {
 			padding: 14px 12px;
 		}

@@ -290,23 +290,6 @@
 		background: var(--scrim);
 		z-index: 30;
 	}
-	.sheet {
-		position: fixed;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		z-index: 31;
-		/* A panel over the page's own text: layered on the page colour, so nothing shows through. */
-		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
-		border: 1px solid var(--line-strong);
-		box-shadow: var(--glow-panel);
-		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-		padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
-		max-height: 90vh;
-		max-height: 90dvh;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-	}
 	/* The title is the player's name: Jost in its own case like every name (DESIGN.md), not the
 	   neon face of the other dialogs. */
 	h2 {
@@ -416,7 +399,7 @@
 		gap: 0.5rem;
 		margin: 1rem -1rem calc(-1rem - env(safe-area-inset-bottom));
 		padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
-		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
+		background: var(--panel-over-text);
 		border-top: 1px solid var(--line);
 	}
 	/* A field on the panel: a --line-strong edge, amber once focused, inside the cream ring. */
@@ -623,15 +606,6 @@
 		}
 		.sheet.wide {
 			width: 560px;
-		}
-		.sheet {
-			left: 50%;
-			right: auto;
-			bottom: auto;
-			top: 50%;
-			width: 420px;
-			transform: translate(-50%, -50%);
-			border-radius: var(--radius-lg);
 		}
 	}
 </style>

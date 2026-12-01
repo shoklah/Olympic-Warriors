@@ -427,6 +427,16 @@
 			<div class="variant"><p class="label">disabled</p><button type="button" class="button" disabled>Disabled</button></div>
 			<div class="variant"><p class="label">.button.primary disabled</p><button type="button" class="button primary" disabled>Disabled</button></div>
 			<div class="variant"><p class="label">a.button</p><a class="button" href="/catalog">Link</a></div>
+			<div class="variant"><p class="label">.panel</p><div class="panel"><p>DESIGN.md's panel: 6px 18px, 4px 12px below 600px.</p></div></div>
+			<div class="variant">
+				<p class="label">.sheet</p>
+				<ul data-sveltekit-reload>
+					<li><a href="/catalog?open=BadgeSheet">BadgeSheet</a></li>
+					<li><a href="/catalog?open=ScoreSheet">ScoreSheet</a></li>
+					<li><a href="/catalog?open=PhotoEditor">PhotoEditor</a></li>
+					<li><a href="/catalog?open=PlayerSheet">PlayerSheet</a></li>
+				</ul>
+			</div>
 		</div>
 	</section>
 </div>
@@ -470,12 +480,9 @@
 		padding: 0.75rem 1rem;
 	}
 
-	.panel {
+	/* The GameRow section's panel, roomier than the theme's. */
+	.column.panel {
 		padding: 18px 22px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 
 	.card ul {

@@ -8,14 +8,14 @@
 </script>
 
 {#if form?.sent}
-	<section class="notice">
+	<section class="notice panel">
 		<h1><span class="title" style="--chars: {longestWord(t('forgot.title'))}">{t('forgot.title')}</span></h1>
 		<p role="status">{t('forgot.sent')}</p>
 		<a class="quiet-link" href="/login">{t('forgot.back')}</a>
 	</section>
 {:else}
 	<!-- A plain POST, like the login form. -->
-	<form method="POST" action="?/request">
+	<form method="POST" action="?/request" class="panel">
 		<h1><span class="title" style="--chars: {longestWord(t('forgot.title'))}">{t('forgot.title')}</span></h1>
 
 		{#if form?.error}<p class="error" id="forgot-error" role="alert">{t(form.error)}</p>{/if}
@@ -38,7 +38,7 @@
 {/if}
 
 <style>
-	/* A panel over the scene (DESIGN.md: every form), the confirmation too. */
+	/* The theme's panel over the scene (DESIGN.md: every form), the confirmation too. */
 	form,
 	.notice {
 		width: min(30rem, 100% - 2rem);
@@ -48,10 +48,6 @@
 		margin: 5rem auto;
 		gap: 2rem;
 		padding: 2rem 1.5rem;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 
 	h1,

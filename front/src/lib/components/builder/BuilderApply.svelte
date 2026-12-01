@@ -65,10 +65,6 @@
 		justify-items: start;
 		gap: 1rem;
 		padding: 18px 24px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 	.panel > * {
 		margin: 0;

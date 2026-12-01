@@ -9,7 +9,7 @@
 </script>
 
 <!-- A plain POST: the redirect reloads the page so the root layout resolves the organiser and me from the new cookie. -->
-<form method="POST" action="?/login">
+<form method="POST" action="?/login" class="panel">
 
     <h1><span class="title" style="--chars: {longestWord(t('login.title'))}">{t('login.title')}</span></h1>
 
@@ -74,7 +74,7 @@
         text-align: center;
     }
 
-    /* A panel over the scene (DESIGN.md: every form). */
+    /* The theme's panel over the scene (DESIGN.md: every form). */
     form {
         width: min(30rem, 100% - 2rem);
         display: flex;
@@ -83,10 +83,6 @@
         margin: 5rem auto;
         gap: 2rem;
         padding: 2rem 1.5rem;
-        background: var(--panel);
-        border: 1px solid var(--line-strong);
-        border-radius: var(--radius);
-        box-shadow: var(--glow-panel);
     }
 
     input {

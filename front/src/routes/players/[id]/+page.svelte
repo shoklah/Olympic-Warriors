@@ -99,7 +99,7 @@
 		{/if}
 	</div>
 
-	<nav class="tabs" aria-label={t('profile.tabs')}>
+	<nav class="tabs panel" aria-label={t('profile.tabs')}>
 		<a
 			class="tab"
 			data-slot="tab"
@@ -143,11 +143,11 @@
 	{:else}
 		<div data-slot="push">
 			<div class="figures">
-				<div class="figure" data-testid="average-rank">
+				<div class="figure panel" data-testid="average-rank">
 					<span class="label">{t('profile.averageRank')}</span>
 					<span class="num value">{formatAverage(profile.average_rank, locale)}</span>
 				</div>
-				<div class="figure" data-testid="best-discipline">
+				<div class="figure panel" data-testid="best-discipline">
 					<span class="label">{t('profile.bestDiscipline', { n: Math.max(best.count, 1) })}</span>
 					{#if best.count > 0}
 						<ul class="best-list" role="list">
@@ -163,7 +163,7 @@
 						<span class="num value">—</span>
 					{/if}
 				</div>
-				<a class="figure count-card" href="?tab=badges" data-sveltekit-noscroll data-testid="badge-count">
+				<a class="figure count-card panel" href="?tab=badges" data-sveltekit-noscroll data-testid="badge-count">
 					<span class="label">{t('profile.badges')}</span>
 					<span class="value"
 						><span class="num">{collection.earned}</span> <span class="num total">/ {collection.total}</span></span
@@ -185,7 +185,7 @@
 			{/if}
 
 			<h2>{t('profile.editions')}</h2>
-			<ul class="editions" role="list">
+			<ul class="editions panel" role="list">
 				{#each profile.editions as edition}
 					{@const status = editionStatus(edition, startOf(edition.year), today)}
 					<li class="edition" data-testid="edition-row">
@@ -211,7 +211,7 @@
 
 			{#if disciplines.length > 0}
 				<h2>{t('profile.byDiscipline')}</h2>
-				<ul class="disciplines" role="list">
+				<ul class="disciplines panel" role="list">
 					{#each disciplines as d}
 						<!-- The row links to the discipline's all-time table, on the page of the edition
 						     where this person last placed in it (a plain row from a server without `latest`). -->
@@ -376,10 +376,6 @@
 		gap: 2rem;
 		margin: 0 0 1.4rem;
 		padding: 0 18px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 
 	/* DESIGN.md's tabs: Orbitron labels; the current one gold, underlined and glowing. */
@@ -441,17 +437,13 @@
 		}
 	}
 
-	/* Each figure on DESIGN.md's panel; the badge count is a link, amber on hover. */
+	/* Each figure on the theme's panel; the badge count is a link, amber on hover. */
 	.figure {
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
 		min-width: 0;
 		padding: 10px 12px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 
 	.count-card {
@@ -539,15 +531,10 @@
 		color: var(--ink);
 	}
 
-	/* DESIGN.md's panel: each list is one, its rows split by hairlines. */
+	/* The theme's panel: each list is one, its rows split by hairlines. */
 	.editions,
 	.disciplines {
 		margin: 0 0 2rem;
-		padding: 6px 18px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 		list-style: none;
 	}
 
@@ -645,11 +632,6 @@
 		.tabs {
 			gap: 1.4rem;
 			padding: 0 12px;
-		}
-
-		.editions,
-		.disciplines {
-			padding: 4px 12px;
 		}
 	}
 

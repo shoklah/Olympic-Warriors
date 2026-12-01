@@ -283,7 +283,7 @@
 
 {#if heading}<h2 class="visually-hidden">{t('profile.badges')}</h2>{/if}
 
-<div class="progress">
+<div class="progress panel">
 	<p>{t('badge.progress', { n: collection.earned, total: collection.total })}</p>
 	<div class="bar" aria-hidden="true"><div class="fill" style="width: {pct}%"></div></div>
 </div>
@@ -291,7 +291,7 @@
 <!-- Nothing to choose from without an earned badge. -->
 {#if editable && collection.earned > 0}
 	{#if selecting}
-		<div class="picker-intro">
+		<div class="picker-intro panel">
 			<!-- Focused when the mode starts, only to be read out: not a control. -->
 			<p tabindex="-1" bind:this={introEl}>{t('showcase.intro', { max: SHOWCASE_SIZE })}</p>
 			{#if showcase && !showcase.auto}
@@ -312,7 +312,7 @@
 {/if}
 
 {#each collection.families as family (family.key)}
-	<section class="family">
+	<section class="family panel">
 		<h3 class="label">
 			{t(`badge.family.${family.key}`)}
 			<!-- "3/5" reads as a fraction or a date to a screen reader: hide it and say the
@@ -412,17 +412,6 @@
 <BadgeSheet slot={activeSlot} open={activeSlot !== null} {badgeStats} {progress} on:close={closeSheet} />
 
 <style>
-	/* DESIGN.md's panel under the count, the intro and each family: over a phone's sun bands
-	   and the grid, bare text and medallions are unreadable. */
-	.progress,
-	.picker-intro,
-	.family {
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
-	}
-
 	.progress {
 		display: flex;
 		flex-wrap: wrap;
@@ -512,7 +501,7 @@
 	.tooltip-box {
 		display: block;
 		padding: 8px 10px;
-		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
+		background: var(--panel-over-text);
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
 		text-align: center;
@@ -681,7 +670,7 @@
 		gap: 8px;
 		margin: 0 0 1.6rem;
 		padding: 10px 12px;
-		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
+		background: var(--panel-over-text);
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius-lg);
 		box-shadow: 0 8px 0 8px var(--bg);

@@ -152,7 +152,7 @@
 		<p class="notice empty">{t('announce.empty')}</p>
 		<a class="button pill-link" href="/{year}/builder">{t('builder.link')}</a>
 	{:else}
-		<div class="controls">
+		<div class="controls panel">
 			<label class="check" for="announce-photos">
 				<input id="announce-photos" type="checkbox" checked={photos} on:change={setPhotos} />
 				{t('announce.photos')}
@@ -216,10 +216,6 @@
 		align-items: center;
 		margin-bottom: 1rem;
 		padding: 0.75rem 1rem;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 	.check {
 		display: flex;

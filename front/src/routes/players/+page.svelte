@@ -31,7 +31,7 @@
 	<p class="subtitle">{t('players.subtitle')}</p>
 
 	{#if ranked.length > 0}
-		<ol class="list" role="list">
+		<ol class="list panel" role="list">
 			{#each ranked as player, i}
 				{@const { shown, more } = shownPlaces(player.places)}
 				<li>
@@ -79,7 +79,7 @@
 
 	{#if waiting.length > 0}
 		<h2>{t('players.notRanked')}</h2>
-		<ul class="list" role="list">
+		<ul class="list panel" role="list">
 			{#each waiting as player}
 				{@const showcase = showcaseLabel(player.showcase, locale)}
 				<li>
@@ -115,16 +115,11 @@
 		margin: 1.6rem 0 0.6rem;
 	}
 
-	/* DESIGN.md's panel: one per list, near-opaque over the grid, its rows split by hairlines. */
+	/* The theme's panel: one per list, near-opaque over the grid, its rows split by hairlines. */
 	.list {
 		display: flex;
 		flex-direction: column;
 		margin: 0 0 2rem;
-		padding: 6px 18px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 		list-style: none;
 	}
 
@@ -210,10 +205,6 @@
 	   MedalRank's fit is sized for, so a rank up to three digits stays inside the row (which
 	   has no side padding of its own inside the panel). */
 	@media (max-width: 599.98px) {
-		.list {
-			padding: 4px 12px;
-		}
-
 		.row {
 			grid-template-columns: 36px auto minmax(0, 1fr) auto;
 			column-gap: 10px;

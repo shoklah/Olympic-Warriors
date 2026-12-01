@@ -79,7 +79,7 @@
 	</div>
 
 	{#if data.games.length > 0}
-		<section class="games" data-slot="push">
+		<section class="games panel" data-slot="push">
 			<h2>{t('team.games')}</h2>
 			{#each data.games as discipline}
 				<h3 class="label">{disciplineName(locale, discipline.disciplineName)}</h3>
@@ -233,10 +233,6 @@
 	.games {
 		margin: 1.6rem 0 2rem;
 		padding: 18px 22px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 
 	.games h2 {

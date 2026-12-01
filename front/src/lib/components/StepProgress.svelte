@@ -20,7 +20,7 @@
 	$: text = typeof ofText === 'function' ? ofText(step, total) : ofText;
 </script>
 
-<nav class="progress" {hidden} aria-label={label}>
+<nav class="progress panel" {hidden} aria-label={label}>
 	<p class="progress-text num">{text}</p>
 	<div
 		class="bar"
@@ -59,10 +59,6 @@
 	.progress {
 		margin: 0 0 1.25rem;
 		padding: 12px 18px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 	.progress-text {
 		margin: 0 0 0.5rem;

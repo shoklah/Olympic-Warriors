@@ -44,6 +44,9 @@
 	--bg-raised: #110a12;     /* rows, cards, tiles */
 	--bg-sunken: #05030a;     /* inset blocks */
 	--panel: rgba(7, 4, 10, 0.86); /* opaque enough to read over the grid */
+	/* A panel over the page's own text (a dialog, a menu, a tooltip): layered on the page
+	   colour, so nothing shows through. */
+	--panel-over-text: linear-gradient(var(--panel), var(--panel)), var(--bg);
 	--scrim: rgba(0, 0, 0, 0.6);   /* modal backdrop */
 	--tabbar-fill: rgba(7, 4, 10, 0.92); /* the phone tab bar, a touch more opaque than a panel */
 	--line: rgba(255, 150, 60, 0.22);
@@ -201,6 +204,22 @@ h2 {
 .button:where(:disabled, [aria-disabled='true']) {
 	opacity: 0.4;
 	cursor: not-allowed;
+}
+
+/* DESIGN.md's panel: a near-opaque fill, an amber hairline and a soft glow over the grid (its
+   padding in styles.css). A component keeps only what differs. */
+.panel {
+	background: var(--panel);
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius);
+	box-shadow: var(--glow-panel);
+}
+
+/* A dialog (its bottom-sheet box in styles.css) is a panel over the page's own text. */
+.sheet {
+	background: var(--panel-over-text);
+	border: 1px solid var(--line-strong);
+	box-shadow: var(--glow-panel);
 }
 
 @media (max-width: 599.98px) {

@@ -95,7 +95,7 @@
 		/>
 	</div>
 
-	<nav class="tabs" aria-label={t('discipline.tabs')}>
+	<nav class="tabs panel" aria-label={t('discipline.tabs')}>
 		<a
 			class="tab"
 			data-slot="tab"
@@ -128,7 +128,7 @@
 
 		{#if editable && !hasRounds}
 			<!-- The organiser's entry form replaces the list: one line per team, one form each. -->
-			<div id="entries" data-slot="push">
+			<div id="entries" class="panel" data-slot="push">
 				{#each data.entries as entry (entry.id)}
 					<form method="POST" action="?/result" class="result-line" data-testid="result-line" use:enhance={keepValues}>
 						<input type="hidden" name="result" value={entry.id} />
@@ -164,9 +164,9 @@
 				{/each}
 			</div>
 		{:else if data.results === null}
-			<p class="not-revealed" data-slot="push">{t('discipline.notRevealed')}</p>
+			<p class="not-revealed panel" data-slot="push">{t('discipline.notRevealed')}</p>
 		{:else}
-			<div id="results" data-slot="push">
+			<div id="results" class="panel" data-slot="push">
 				{#each data.results as result, i}
 					{@const difference =
 						hasRounds && result.result_type === 'PTS' && result.points_difference !== null
@@ -204,7 +204,7 @@
 		{/if}
 
 		{#if rounds.length > 0}
-			<section class="schedule" data-slot="push">
+			<section class="schedule panel" data-slot="push">
 				<h2>{t('discipline.schedule')}</h2>
 				{#each rounds as round}
 					{@const count = roundCount(round)}
@@ -297,10 +297,6 @@
 		gap: 2rem;
 		margin: 0 0 1rem;
 		padding: 0 18px;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
 	}
 
 	/* DESIGN.md's tabs: Orbitron labels; the current one gold, underlined and glowing. */
@@ -331,23 +327,12 @@
 		border-radius: 2px;
 	}
 
-	/* DESIGN.md's panel: the results, the organiser's entries, the empty state, the schedule. */
-	#results,
-	#entries,
-	.not-revealed,
-	.schedule {
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--glow-panel);
-	}
-
+	/* The theme's panel: the results, the organiser's entries, the empty state, the schedule. */
 	#results,
 	#entries {
 		display: flex;
 		flex-direction: column;
 		margin: 0 0 2rem;
-		padding: 6px 18px;
 	}
 
 	.not-revealed {
@@ -516,11 +501,6 @@
 		.tabs {
 			gap: 1.4rem;
 			padding: 0 12px;
-		}
-
-		#results,
-		#entries {
-			padding: 4px 12px;
 		}
 
 		.not-revealed,

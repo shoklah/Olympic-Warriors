@@ -319,6 +319,18 @@ describe('component style blocks', () => {
 		expect(copies).toEqual([]);
 	});
 
+	// The panel's glow and the panel-over-text fill are written once, in the theme: a component
+	// takes `.panel` (or `var(--panel-over-text)`) and keeps only what differs.
+	it('the panel recipe lives in the theme', () => {
+		expect(rule('.panel', theme)).toMatch(/box-shadow:\s*var\(--glow-panel\);/);
+		expect(synthwave['--panel-over-text']).toBe('linear-gradient(var(--panel), var(--panel)), var(--bg)');
+		const copies = readdirSync('src', { recursive: true })
+			.map((path) => path.replaceAll('\\', '/'))
+			.filter((path) => path.endsWith('.svelte'))
+			.filter((path) => /var\(--glow-panel\)|linear-gradient\(var\(--panel\), var\(--panel\)\)/.test(readFileSync(`src/${path}`, 'utf8')));
+		expect(copies).toEqual([]);
+	});
+
 	// `.field` is the theme's text-field class only; a label-and-input wrapper is `.entry`.
 	it('puts the theme field class on inputs only', () => {
 		const others = readdirSync('src', { recursive: true })
