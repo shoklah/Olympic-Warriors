@@ -419,7 +419,6 @@
 		border-color: var(--loss);
 	}
 
-	/* DESIGN.md's label type, on the loss colour's edge. */
 	/* The theme's .button, squarer and wider, in the loss colour (its hover a loss fill). */
 	.danger {
 		padding: 0 2rem;

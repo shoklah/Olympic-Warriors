@@ -47,7 +47,7 @@ One rule per file, by the DESIGN.md contract (a theme may change look and motion
 ## Owner decisions
 
 1. **The focus ring reaches more elements.** A global `:focus-visible` ring also lands on the focusable elements that have no rule today. Those show the browser's default ring now and would show the theme's accent ring. It only shows on keyboard focus, which the screenshots don't capture. **Recommended: accept.** The plan lists those elements.
-2. **The hub sun stays 480px.** Its own layer bounds the repaint, but the sun still exceeds DESIGN.md's 400px floor. Shrinking it would change the approved hero. **Recommended:** keep it, note it in DESIGN.md as the floor's one exception, and leave it on the pending real-phone check, as F153 already does.
+2. **The hub sun stays 480px.** `contain: paint` keeps its repaint inside its own box (cost unmeasured), but the sun still exceeds DESIGN.md's 400px floor. Shrinking it would change the approved hero. **Recommended:** keep it, note it in DESIGN.md as the floor's one exception, and leave it on the pending real-phone check, as F153 already does.
 3. **`/players` rows past the 12th** appear at once on arrival instead of sliding in. This is motion only; the static page is the same. **Recommended: accept.**
 4. **The announce images' grid** drawn as one path draws its glow once where lines cross, not twice. The crossings change by a few pixels at most, in the downloaded images only. **Recommended: accept.** The diff for those screens is checked with a small tolerance (see Verification).
 
