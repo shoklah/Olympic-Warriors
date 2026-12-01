@@ -434,7 +434,7 @@
 		margin: 0 0 0.6rem;
 	}
 
-	/* DESIGN.md's round header, tracked over an amber hairline; amber, gold being the medals'. */
+	/* DESIGN.md's round header: Orbitron 900 gold, tracked, over an amber hairline. */
 	.round-header {
 		display: flex;
 		align-items: baseline;
@@ -452,7 +452,7 @@
 		font-size: 0.95rem;
 		letter-spacing: 0.18em;
 		text-transform: uppercase;
-		color: var(--primary);
+		color: var(--gold);
 	}
 
 	.round-header .todo {

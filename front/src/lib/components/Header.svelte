@@ -331,8 +331,9 @@
 		cursor: pointer;
 	}
 
+	/* A filled amber control dims on hover. */
 	.orga button:hover {
-		border-color: var(--gold);
+		opacity: 0.8;
 	}
 
 	.orga button:focus-visible {

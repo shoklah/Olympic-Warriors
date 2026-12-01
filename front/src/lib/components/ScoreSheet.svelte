@@ -267,9 +267,9 @@
 		cursor: pointer;
 	}
 
-	.actions button:hover {
-		background: var(--ink);
-		border-color: var(--ink);
+	/* A filled amber control dims on hover. */
+	.actions button:not(.ghost):hover {
+		opacity: 0.8;
 	}
 
 	.actions .ghost {
@@ -279,7 +279,6 @@
 	}
 
 	.actions .ghost:hover {
-		background: transparent;
 		color: var(--primary);
 		border-color: var(--primary);
 	}
