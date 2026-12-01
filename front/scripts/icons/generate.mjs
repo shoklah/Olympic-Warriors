@@ -17,7 +17,7 @@ const ghost = (s, color, dx, dy, opacity) =>
 // The drawing sits once in <defs>; each layer draws it through <use>, inheriting its wrapping <g>.
 const neon = (s) =>
 	`<svg viewBox="-8 -8 80 80" xmlns="http://www.w3.org/2000/svg"><defs>${BLUR}<g id="s">${s}</g></defs>` +
-	`<g style="mix-blend-mode:screen">${ghost(USE, '#5cc8ff', -3.2, -1.9, 0.9)}${ghost(USE, '#ff7b1c', 3.5, 2.2, 0.95)}</g>` +
+	`<g style="mix-blend-mode:screen">${ghost(USE, '#5cc8ff', -1.9, -1.1, 0.9)}${ghost(USE, '#ff7b1c', 2.1, 1.3, 0.95)}</g>` +
 	`${tube(USE, '#ff9a3c', 6, 0.6)}${line(USE, '#fff7dc', 1.8)}</svg>\n`;
 
 const plain = (s) => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${line(s, 'white', 4)}</svg>\n`;
