@@ -7,16 +7,18 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import drawings from './drawings.mjs';
 
 const base = 'fill="none" stroke-linecap="round" stroke-linejoin="round"';
-const BLUR = '<defs><filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>';
+const BLUR = '<filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.2"/></filter>';
+const USE = '<use href="#s"/>';
 const tube = (s, color, width, opacity) => `<g ${base} stroke="${color}" stroke-width="${width}" opacity="${opacity}" filter="url(#glow)">${s}</g>`;
 const line = (s, color, width) => `<g ${base} stroke="${color}" stroke-width="${width}">${s}</g>`;
 const ghost = (s, color, dx, dy, opacity) =>
 	`<g transform="translate(${dx} ${dy})" opacity="${opacity}">${tube(s, color, 6, 0.7)}${line(s, color, 2.4)}</g>`;
 
+// The drawing sits once in <defs>; each layer draws it through <use>, inheriting its wrapping <g>.
 const neon = (s) =>
-	`<svg viewBox="-8 -8 80 80" xmlns="http://www.w3.org/2000/svg">${BLUR}` +
-	`<g style="mix-blend-mode:screen">${ghost(s, '#5cc8ff', -3.2, -1.9, 0.9)}${ghost(s, '#ff7b1c', 3.5, 2.2, 0.95)}</g>` +
-	`${tube(s, '#ff9a3c', 6, 0.6)}${line(s, '#fff7dc', 1.8)}</svg>\n`;
+	`<svg viewBox="-8 -8 80 80" xmlns="http://www.w3.org/2000/svg"><defs>${BLUR}<g id="s">${s}</g></defs>` +
+	`<g style="mix-blend-mode:screen">${ghost(USE, '#5cc8ff', -3.2, -1.9, 0.9)}${ghost(USE, '#ff7b1c', 3.5, 2.2, 0.95)}</g>` +
+	`${tube(USE, '#ff9a3c', 6, 0.6)}${line(USE, '#fff7dc', 1.8)}</svg>\n`;
 
 const plain = (s) => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${line(s, 'white', 4)}</svg>\n`;
 
