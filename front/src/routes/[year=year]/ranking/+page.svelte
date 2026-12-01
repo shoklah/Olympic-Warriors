@@ -173,13 +173,6 @@
 		white-space: nowrap;
 	}
 
-	/* The theme's ranked-row rules colour the value; a zero stays muted in the winner's row too,
-	   which the theme's gold rule (0,2,0) would otherwise light. */
-	.team-card .pts.zero {
-		color: var(--muted);
-		text-shadow: none;
-	}
-
 	@media (max-width: 599.98px) {
 		.empty {
 			padding: 14px 12px;

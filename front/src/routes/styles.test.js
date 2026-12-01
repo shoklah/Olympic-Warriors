@@ -193,6 +193,9 @@ const rule = (selector, source = css) => {
 	return source.slice(source.indexOf('{', at) + 1, source.indexOf('}', at));
 };
 
+/** The winner's value: the one shared selector at 0,2,0. */
+const GOLD_VALUE = '.ranked-row:where(.gold) .ranked-value:where(:not(.zero))';
+
 /** Every selector of `source`, at-rules' inner rules included, one per comma-separated part. */
 const ruleSelectors = (source) =>
 	[...source.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]+)\{/g)]
@@ -292,9 +295,17 @@ describe('component style blocks', () => {
 			.filter((s) => /^\.(button|panel|meter|sheet|field|ranked-value)\b/.test(s) || s.includes('.ranked-value'));
 		expect(shared.some((s) => s.startsWith('.button'))).toBe(true);
 		for (const selector of shared) {
-			const expected = selector === '.ranked-row:where(.gold) .ranked-value' ? [0, 2, 0] : [0, 1, 0];
+			const expected = selector === GOLD_VALUE ? [0, 2, 0] : [0, 1, 0];
 			expect(specificity(selector), selector).toEqual(expected);
 		}
+	});
+
+	// A zero stays muted in the winner's row too: the gold rule never reaches a `.zero` value,
+	// so the shared zero rule needs no scoped copy.
+	it('the gold value skips a zero', () => {
+		expect(ruleSelectors(theme)).toContain(GOLD_VALUE);
+		expect(GOLD_VALUE).toMatch(/:where\(:not\(\.zero\)\)$/);
+		expect(rule('.ranked-value:where(.zero)', theme)).toMatch(/text-shadow:\s*none;/);
 	});
 
 	// The theme draws the focus ring and a text field's focus once; a component keeps only
@@ -335,7 +346,7 @@ describe('component style blocks', () => {
 	// the winner's gold glow and the muted zero are written once, in the theme.
 	it('the ranked-row recipe lives in the theme', () => {
 		expect(rule('.ranked-row:where(:hover)', theme)).toMatch(/background:\s*var\(--row-hover\);/);
-		expect(rule('.ranked-row:where(.gold) .ranked-value', theme)).toMatch(/text-shadow:\s*var\(--glow-value\);/);
+		expect(rule(GOLD_VALUE, theme)).toMatch(/text-shadow:\s*var\(--glow-value\);/);
 		const svelte = readdirSync('src', { recursive: true })
 			.map((path) => path.replaceAll('\\', '/'))
 			.filter((path) => path.endsWith('.svelte'));
@@ -348,6 +359,7 @@ describe('component style blocks', () => {
 		expect(svelte).toEqual(expect.arrayContaining(ranked));
 		expect(svelte.filter((path) => readFileSync(`src/${path}`, 'utf8').includes('var(--glow-value)'))).toEqual([]);
 		expect(ranked.filter((path) => readFileSync(`src/${path}`, 'utf8').includes('var(--row-hover)'))).toEqual([]);
+		expect(ranked.filter((path) => /\.zero\s*\{/.test(readFileSync(`src/${path}`, 'utf8')))).toEqual([]);
 	});
 
 	// `.field` is the theme's text-field class only; a label-and-input wrapper is `.entry`.

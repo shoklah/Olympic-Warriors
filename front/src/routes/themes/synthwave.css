@@ -235,7 +235,8 @@ h2 {
 }
 
 /* A list of result rows (`.ranked-row`, its figure `.ranked-value`): the hover, the value in
-   ink, the winner's (`.gold`) gold and glowing, a zero (`.zero`) muted and never glowing. */
+   ink, the winner's (`.gold`) gold and glowing, a zero (`.zero`) muted and never glowing, in
+   the winner's row too. */
 .ranked-row:where(:hover) {
 	background: var(--row-hover);
 	text-decoration: none;
@@ -250,7 +251,7 @@ h2 {
 	text-shadow: none;
 }
 
-.ranked-row:where(.gold) .ranked-value {
+.ranked-row:where(.gold) .ranked-value:where(:not(.zero)) {
 	color: var(--gold);
 	text-shadow: var(--glow-value);
 }

@@ -390,13 +390,6 @@
 		line-height: 1;
 	}
 
-	/* The theme's ranked-row rules colour the value; a zero stays muted in the winner's row too,
-	   which the theme's gold rule (0,2,0) would otherwise light. */
-	.result-row .value.zero {
-		color: var(--muted);
-		text-shadow: none;
-	}
-
 	.schedule {
 		margin: 3rem 0 2rem;
 		padding: 18px 22px;
