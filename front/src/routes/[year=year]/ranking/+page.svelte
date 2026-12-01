@@ -116,7 +116,6 @@
 	.list,
 	.empty {
 		margin: 0 0 2rem;
-		padding: 6px 18px;
 		background: var(--panel);
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
@@ -124,6 +123,8 @@
 	}
 
 	.list {
+		--row-bleed: 18px;
+		padding: 6px var(--row-bleed);
 		display: flex;
 		flex-direction: column;
 	}
@@ -218,7 +219,8 @@
 
 	@media (max-width: 599.98px) {
 		.list {
-			padding: 4px 12px;
+			--row-bleed: 12px;
+			padding-block: 4px;
 		}
 
 		.empty {
