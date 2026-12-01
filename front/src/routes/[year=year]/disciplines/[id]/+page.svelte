@@ -9,6 +9,7 @@
 	import MedalRank from '$lib/components/MedalRank.svelte';
 	import GameRow from '$lib/components/GameRow.svelte';
 	import ScoreSheet from '$lib/components/ScoreSheet.svelte';
+	import SectionTabs from '$lib/components/SectionTabs.svelte';
 	import StaffBar from '$lib/components/StaffBar.svelte';
 
 	export let data;
@@ -83,7 +84,7 @@
 
 	<h1>
 		<img src={iconFor(data.discipline.name)} alt="" />
-		<span class="title" style="--chars: {chars}">{name}</span>
+		<span class="title fit-title" style="--chars: {chars}">{name}</span>
 	</h1>
 
 	<div class="rail" data-rail>
@@ -95,24 +96,13 @@
 		/>
 	</div>
 
-	<nav class="tabs panel" aria-label={t('discipline.tabs')}>
-		<a
-			class="tab"
-			data-slot="tab"
-			href={disciplinePath(year, data.discipline.id)}
-			data-sveltekit-noscroll
-			data-sveltekit-keepfocus
-			aria-current={allTime ? undefined : 'page'}>{t('discipline.tab.edition', { year })}</a
-		>
-		<a
-			class="tab"
-			data-slot="tab"
-			href={disciplinePath(year, data.discipline.id, true)}
-			data-sveltekit-noscroll
-			data-sveltekit-keepfocus
-			aria-current={allTime ? 'page' : undefined}>{t('discipline.tab.allTime')}</a
-		>
-	</nav>
+	<SectionTabs
+		label={t('discipline.tabs')}
+		tabs={[
+			{ href: disciplinePath(year, data.discipline.id), label: t('discipline.tab.edition', { year }), current: !allTime },
+			{ href: disciplinePath(year, data.discipline.id, true), label: t('discipline.tab.allTime'), current: allTime }
+		]}
+	/>
 
 	{#if allTime}
 		<AllTimeTable table={data.allTime} />
@@ -280,51 +270,13 @@
 		box-shadow: var(--glow-ring);
 	}
 
-	/* Orbitron 900 takes up to about 0.85em a letter: past the column the name shrinks until its
-	   longest word (--chars, from the script) fits. */
+	/* Past the column the name (.fit-title) shrinks until its longest word fits. */
 	.title {
 		min-width: 0;
-		font-size: min(1em, 100cqi / var(--chars) / 0.85);
 	}
 
 	.rail {
 		margin-bottom: 14px;
-	}
-
-	/* The tabs sit on a panel: on a phone their row crosses the sun's lit bands. */
-	.tabs {
-		display: flex;
-		gap: 2rem;
-		margin: 0 0 1rem;
-		padding: 0 18px;
-	}
-
-	/* DESIGN.md's tabs: Orbitron labels; the current one gold, underlined and glowing. */
-	.tab {
-		padding: 0.9em 0.1em 0.75em;
-		border-bottom: 2px solid transparent;
-		color: var(--muted);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.85rem;
-		text-transform: uppercase;
-		letter-spacing: 0.15em;
-		text-decoration: none;
-	}
-
-	.tab:hover {
-		color: var(--primary);
-		text-decoration: none;
-	}
-
-	.tab[aria-current='page'] {
-		color: var(--gold);
-		border-bottom-color: var(--gold);
-		text-shadow: var(--glow-current);
-	}
-
-	.tab:focus-visible {
-		border-radius: 2px;
 	}
 
 	/* The theme's panel: the results, the organiser's entries, the empty state, the schedule. */
@@ -479,11 +431,6 @@
 			height: 48px;
 			width: 48px;
 			padding: 8px;
-		}
-
-		.tabs {
-			gap: 1.4rem;
-			padding: 0 12px;
 		}
 
 		.not-revealed,

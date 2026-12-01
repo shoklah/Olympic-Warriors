@@ -25,6 +25,7 @@
 	import RegistrationForm from '$lib/components/RegistrationForm.svelte';
 	import Scene from '$lib/components/Scene.svelte';
 	import ScoreSheet from '$lib/components/ScoreSheet.svelte';
+	import SectionTabs from '$lib/components/SectionTabs.svelte';
 	import Showcase from '$lib/components/Showcase.svelte';
 	import StaffBar from '$lib/components/StaffBar.svelte';
 	import StepProgress from '$lib/components/StepProgress.svelte';
@@ -282,6 +283,24 @@
 			<button type="button" class="pill" on:click={show('ScoreSheet-error')}>With an error</button>
 		</div>
 		<ScoreSheet {game} roundNumber={1} open={open === 'ScoreSheet' || open === 'ScoreSheet-error'} error={open === 'ScoreSheet-error' ? 'orga.error.failed' : null} on:close={hide} />
+	</section>
+
+	<section>
+		<h2>SectionTabs</h2>
+		<div class="variants">
+			{#each [['first current', true], ['second current', false]] as [label, first]}
+				<div class="variant">
+					<p class="label">{label}</p>
+					<SectionTabs
+						label="Sections ({label})"
+						tabs={[
+							{ href: '/catalog', label: 'Profile', current: first },
+							{ href: '/catalog', label: 'Badges', current: !first }
+						]}
+					/>
+				</div>
+			{/each}
+		</div>
 	</section>
 
 	<section>

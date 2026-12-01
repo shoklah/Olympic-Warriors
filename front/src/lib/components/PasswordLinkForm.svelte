@@ -73,21 +73,21 @@
 
 {#if invalid}
 	<section class="notice panel">
-		<h1><span class="title" style="--chars: {longestWord(t(titleKey))}">{t(titleKey)}</span></h1>
+		<h1><span class="title fit-title" style="--chars: {longestWord(t(titleKey))}">{t(titleKey)}</span></h1>
 		<p>{t(invalidKey)}</p>
 		<!-- Where a new link comes from, when the visitor can get one alone. -->
 		<slot name="invalid" />
 	</section>
 {:else if data.state === 'throttled'}
 	<section class="notice panel">
-		<h1><span class="title" style="--chars: {longestWord(t(titleKey))}">{t(titleKey)}</span></h1>
+		<h1><span class="title fit-title" style="--chars: {longestWord(t(titleKey))}">{t(titleKey)}</span></h1>
 		<p>{t('login.throttled')}</p>
 	</section>
 {:else}
 	<!-- A plain POST, never use:enhance: the redirect after a submit then reloads the whole page,
 	     so the root layout resolves the organiser and me from the new cookie, as /login does. -->
 	<form method="POST" action="?/{action}" class="panel">
-		<h1><span class="title" style="--chars: {longestWord(greeting)}">{greeting}</span></h1>
+		<h1><span class="title fit-title" style="--chars: {longestWord(greeting)}">{greeting}</span></h1>
 
 		<div class="identity">
 			<div class="identifier">
@@ -177,8 +177,7 @@
 		text-align: center;
 	}
 
-	/* The title shrinks until its longest word (--chars) fits the panel, as the discipline page's
-	   does: Orbitron 900 takes up to about 0.85em a letter. */
+	/* The title (.fit-title) shrinks until its longest word fits the panel. */
 	h1 {
 		width: 100%;
 		container-type: inline-size;
@@ -187,7 +186,6 @@
 	.title {
 		/* A block of its own: its lines then take its own size, not the h1's taller strut. */
 		display: block;
-		font-size: min(1em, 100cqi / var(--chars) / 0.85);
 	}
 
 	.notice p {

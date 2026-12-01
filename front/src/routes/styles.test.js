@@ -362,6 +362,17 @@ describe('component style blocks', () => {
 		expect(ranked.filter((path) => /\.zero\s*\{/.test(readFileSync(`src/${path}`, 'utf8')))).toEqual([]);
 	});
 
+	// A title shrinking to its longest word (`--chars`) takes `.fit-title`: the formula is written
+	// once, in styles.css.
+	it('the fitted title lives in styles.css', () => {
+		expect(rule('.fit-title')).toMatch(/font-size:\s*min\(1em, 100cqi \/ var\(--chars\) \/ 0\.85\);/);
+		const copies = readdirSync('src', { recursive: true })
+			.map((path) => path.replaceAll('\\', '/'))
+			.filter((path) => path.endsWith('.svelte'))
+			.filter((path) => readFileSync(`src/${path}`, 'utf8').includes('var(--chars)'));
+		expect(copies).toEqual([]);
+	});
+
 	// `.field` is the theme's text-field class only; a label-and-input wrapper is `.entry`.
 	it('puts the theme field class on inputs only', () => {
 		const others = readdirSync('src', { recursive: true })

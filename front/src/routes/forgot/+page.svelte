@@ -9,14 +9,14 @@
 
 {#if form?.sent}
 	<section class="notice panel">
-		<h1><span class="title" style="--chars: {longestWord(t('forgot.title'))}">{t('forgot.title')}</span></h1>
+		<h1><span class="title fit-title" style="--chars: {longestWord(t('forgot.title'))}">{t('forgot.title')}</span></h1>
 		<p role="status">{t('forgot.sent')}</p>
 		<a class="quiet-link" href="/login">{t('forgot.back')}</a>
 	</section>
 {:else}
 	<!-- A plain POST, like the login form. -->
 	<form method="POST" action="?/request" class="panel">
-		<h1><span class="title" style="--chars: {longestWord(t('forgot.title'))}">{t('forgot.title')}</span></h1>
+		<h1><span class="title fit-title" style="--chars: {longestWord(t('forgot.title'))}">{t('forgot.title')}</span></h1>
 
 		{#if form?.error}<p class="error" id="forgot-error" role="alert">{t(form.error)}</p>{/if}
 
@@ -56,8 +56,7 @@
 		text-align: center;
 	}
 
-	/* The title shrinks until its longest word (--chars) fits the panel, as the discipline page's
-	   does: Orbitron 900 takes up to about 0.85em a letter. */
+	/* The title (.fit-title) shrinks until its longest word fits the panel. */
 	h1 {
 		width: 100%;
 		container-type: inline-size;
@@ -66,7 +65,6 @@
 	.title {
 		/* A block of its own: its lines then take its own size, not the h1's taller strut. */
 		display: block;
-		font-size: min(1em, 100cqi / var(--chars) / 0.85);
 	}
 
 	.notice p {

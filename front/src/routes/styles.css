@@ -135,6 +135,12 @@ button:focus:not(:focus-visible) {
 	}
 }
 
+/* A title that shrinks until its longest word (--chars, from `longestWord`) fits its
+   `container-type: inline-size` heading: Orbitron 900 takes up to about 0.85em a letter. */
+.fit-title {
+	font-size: min(1em, 100cqi / var(--chars) / 0.85);
+}
+
 .dimmed {
 	opacity: 0.35;
 }

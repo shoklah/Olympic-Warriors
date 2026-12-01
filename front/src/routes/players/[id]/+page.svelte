@@ -6,6 +6,7 @@
 	import MedalRank from '$lib/components/MedalRank.svelte';
 	import PhotoEditor from '$lib/components/PhotoEditor.svelte';
 	import PlaceList from '$lib/components/PlaceList.svelte';
+	import SectionTabs from '$lib/components/SectionTabs.svelte';
 	import Showcase from '$lib/components/Showcase.svelte';
 	import { badgeCollection } from '$lib/badges';
 	import { disciplinePath } from '$lib/edition';
@@ -99,24 +100,14 @@
 		{/if}
 	</div>
 
-	<nav class="tabs panel" aria-label={t('profile.tabs')}>
-		<a
-			class="tab"
-			data-slot="tab"
-			href="?"
-			data-sveltekit-noscroll
-			data-sveltekit-keepfocus
-			aria-current={tab === 'profile' ? 'page' : undefined}>{t('profile.tab.profile')}</a
-		>
-		<a
-			class="tab"
-			data-slot="tab"
-			href="?tab=badges"
-			data-sveltekit-noscroll
-			data-sveltekit-keepfocus
-			aria-current={tab === 'badges' ? 'page' : undefined}>{t('profile.tab.badges')}</a
-		>
-	</nav>
+	<SectionTabs
+		label={t('profile.tabs')}
+		tabs={[
+			{ href: '?', label: t('profile.tab.profile'), current: tab === 'profile' },
+			{ href: '?tab=badges', label: t('profile.tab.badges'), current: tab === 'badges' }
+		]}
+		--tabs-gap="1.4rem"
+	/>
 
 	{#if owner}
 		<PhotoEditor
@@ -370,42 +361,6 @@
 		border-radius: 2px;
 	}
 
-	/* The tabs sit on a panel: on a phone their row crosses the sun's lit bands. */
-	.tabs {
-		display: flex;
-		gap: 2rem;
-		margin: 0 0 1.4rem;
-		padding: 0 18px;
-	}
-
-	/* DESIGN.md's tabs: Orbitron labels; the current one gold, underlined and glowing. */
-	.tab {
-		padding: 0.9em 0.1em 0.75em;
-		border-bottom: 2px solid transparent;
-		color: var(--muted);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.85rem;
-		text-transform: uppercase;
-		letter-spacing: 0.15em;
-		text-decoration: none;
-	}
-
-	.tab:hover {
-		color: var(--primary);
-		text-decoration: none;
-	}
-
-	.tab[aria-current='page'] {
-		color: var(--gold);
-		border-bottom-color: var(--gold);
-		text-shadow: var(--glow-current);
-	}
-
-	.tab:focus-visible {
-		border-radius: 2px;
-	}
-
 	.figures {
 		display: grid;
 		/* The three cards share the column's whole width: capped, they left a blank strip. */
@@ -616,13 +571,6 @@
 	.discipline .name {
 		min-width: 0;
 		overflow-wrap: anywhere;
-	}
-
-	@media (max-width: 599.98px) {
-		.tabs {
-			gap: 1.4rem;
-			padding: 0 12px;
-		}
 	}
 
 </style>
