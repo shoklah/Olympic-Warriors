@@ -162,9 +162,10 @@
 
 	<section>
 		<h2>EditionHub</h2>
-		<!-- On demand: the hub is a whole screen. -->
+		<!-- On demand: the hub is a whole screen, over the large scene it is drawn on (the frame
+		     holds the fixed title and icons as it holds the scene). -->
 		<button type="button" class="pill" on:click={show('EditionHub')}>Show</button>
-		{#if open === 'EditionHub'}<EditionHub {summary} {editions} />{/if}
+		{#if open === 'EditionHub'}<div class="scene-frame hub"><Scene variant="large" /><EditionHub {summary} {editions} /></div>{/if}
 	</section>
 
 	<section>
@@ -448,6 +449,11 @@
 		height: 100vh;
 		border: 1px solid var(--line-strong);
 		contain: paint;
+	}
+
+	.scene-frame.hub {
+		height: auto;
+		min-height: 100vh;
 	}
 
 	.tabbar-frame {

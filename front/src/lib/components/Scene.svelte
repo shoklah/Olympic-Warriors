@@ -64,16 +64,16 @@
 	}
 
 	/* The hub's hero: a bigger sun sitting on a lower horizon, offset right by 0.16 of its size;
-	   the disc centred on the page, its centre 0.08 of the sun above the sun's centre. */
+	   the disc centred on the page, its centre 0.08 of the sun above the sun's centre.
+	   Its sizes are the theme's --hub-* tokens, which EditionHub also reads to place the title. */
 	.scene[data-variant='large'] {
-		--sun: 480px;
-		--head: 68px;
-		--horizon: calc(var(--head) + 62vh);
+		--sun: var(--hub-sun);
+		--horizon: var(--hub-horizon);
 		--sun-x: calc(50% + var(--sun) * 0.16 - var(--sun) / 2);
 		--sun-y: calc(var(--horizon) - var(--sun));
-		--disc: 432px;
+		--disc: var(--hub-disc);
 		--disc-x: calc(50% - var(--disc) / 2);
-		--disc-y: calc(var(--sun-y) + var(--sun) / 2 - var(--sun) * 0.08 - var(--disc) / 2);
+		--disc-y: calc(var(--hub-disc-mid) - var(--disc) / 2);
 		--glow: calc(var(--sun) * 1.1);
 		--glow-x: calc(50% + var(--sun) * 0.16);
 		--glow-y: calc(var(--sun-y) + var(--sun) * 0.45);
@@ -95,13 +95,6 @@
 			--glow-x: calc(50% + 70px);
 			--glow-y: 200px;
 			--dusk: 160px;
-		}
-
-		.scene[data-variant='large'] {
-			--sun: 258px;
-			--head: 64px;
-			--horizon: calc(var(--head) + 50svh);
-			--disc: 232px;
 		}
 	}
 

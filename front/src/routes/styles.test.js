@@ -107,12 +107,14 @@ describe('the Synthwave theme', () => {
 			'--glow-panel': '0 0 0 1px rgba(255, 123, 28, 0.25), 0 0 40px rgba(255, 123, 28, 0.18)',
 			'--glow-current': '0 0 10px rgba(255, 180, 60, 0.7)',
 			'--glow-tabbar': '0 -6px 20px rgba(255, 123, 28, 0.15)',
-			'--tabbar-fill': 'rgba(7, 4, 10, 0.92)'
+			'--tabbar-fill': 'rgba(7, 4, 10, 0.92)',
+			'--tile-fill': 'rgba(7, 4, 10, 0.8)',
+			'--glow-tile': '0 0 18px rgba(255, 170, 60, 0.9)'
 		});
 	});
 
 	// The shell reads those tokens rather than writing the values out.
-	it.each(['lib/components/Header.svelte', 'lib/components/TabBar.svelte', 'routes/+error.svelte'])(
+	it.each(['lib/components/Header.svelte', 'lib/components/TabBar.svelte', 'routes/+error.svelte', 'lib/components/EditionHub.svelte'])(
 		'%s writes no colour of its own',
 		(path) => {
 			expect(readFileSync(`src/${path}`, 'utf8')).not.toMatch(/rgba?\(|#[0-9a-f]{3,8}\b/i);

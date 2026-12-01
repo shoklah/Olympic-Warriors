@@ -66,6 +66,16 @@
 	--glow-panel: 0 0 0 1px rgba(255, 123, 28, 0.25), 0 0 40px rgba(255, 123, 28, 0.18);
 	--glow-current: 0 0 10px rgba(255, 180, 60, 0.7);
 	--glow-tabbar: 0 -6px 20px rgba(255, 123, 28, 0.15);
+	/* The tile (DESIGN.md's components): its fill, and the current one's glow. */
+	--tile-fill: rgba(7, 4, 10, 0.8);
+	--glow-tile: 0 0 18px rgba(255, 170, 60, 0.9);
+	/* The hub: its filled and outlined buttons, the countdown's figures, the title over the disc,
+	   and the dark halo keeping text readable over the scene. */
+	--glow-button: 0 0 18px rgba(255, 170, 60, 0.7);
+	--glow-button-outline: 0 0 12px rgba(255, 150, 60, 0.35);
+	--glow-figure: 0 0 14px rgba(255, 200, 90, 0.8);
+	--glow-title: drop-shadow(0 0 10px rgba(255, 210, 120, 0.55));
+	--shadow-on-scene: 0 0 10px rgba(0, 0, 0, 0.9);
 	--radius: 6px;  --radius-lg: 10px;  --radius-pill: 999px;
 	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);        /* long, smooth landings */
 	--ease-switch-off: cubic-bezier(0.5, 0, 0.75, 0); /* the page leaving only */
@@ -73,6 +83,15 @@
 	--dur-enter: 600ms;
 	--stagger: 70ms;
 	--dur-ignite: 800ms;
+	/* The hub's hero, one source for the scene's large variant (sun, disc) and EditionHub (the
+	   title centred in the disc, the icons, the space above the content): the header bar's
+	   height, the horizon, the sun and disc sizes, and the disc's centre, 0.08 of the sun above
+	   the sun's centre. */
+	--head: 68px;
+	--hub-horizon: calc(var(--head) + 62vh);
+	--hub-sun: 480px;
+	--hub-disc: 432px;
+	--hub-disc-mid: calc(var(--hub-horizon) - var(--hub-sun) * 0.58);
 }
 
 /* The type treatment of DESIGN.md: headings, labels and figures. */
@@ -123,6 +142,14 @@ h2 {
 }
 
 @media (max-width: 599.98px) {
+	/* The phone's header bar and hub hero (see :root). */
+	:root {
+		--head: 64px;
+		--hub-horizon: calc(var(--head) + 50svh);
+		--hub-sun: 258px;
+		--hub-disc: 232px;
+	}
+
 	/* The approved prototype's phone size: « Classement » fits the 343px column. */
 	h1 {
 		font-size: 2.5rem;

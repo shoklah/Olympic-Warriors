@@ -51,6 +51,17 @@ describe('EditionHub', () => {
 		expect(screen.getByRole('link', { name: '2025' })).not.toHaveAttribute('aria-current');
 	});
 
+	// The title is drawn over the scene's disc but stays out of its aria-hidden: a named image.
+	it('names the title image', () => {
+		vi.setSystemTime(new Date('2026-09-19T08:00:00Z'));
+		renderWith(EditionHub, { summary, editions });
+
+		expect(screen.getByRole('img', { name: 'OLYMPIC WARRIORS' })).toHaveAttribute(
+			'src',
+			expect.stringMatching(/title\.svg$/)
+		);
+	});
+
 	it('hides the edition pills when there is a single edition', () => {
 		vi.setSystemTime(new Date('2026-09-19T08:00:00Z'));
 		renderWith(EditionHub, { summary, editions: [editions[0]] });
