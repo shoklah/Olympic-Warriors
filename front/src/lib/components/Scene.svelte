@@ -1,5 +1,5 @@
 <script>
-	import { sunBands } from '$lib/scene';
+	import { SITE_GRID, SITE_SUN_STOPS, SKY, sunBands } from '$lib/scene';
 
 	/** 'standard' on every page, 'large' as the hub's hero. */
 	export let variant = 'standard';
@@ -9,17 +9,24 @@
 
 <!-- The Synthwave scene (DESIGN.md): every layer fixed to the screen behind the content,
      which scrolls over it. Decoration only: hidden, inert, nothing to focus. -->
-<div class="scene" data-variant={variant} aria-hidden="true">
+<div
+	class="scene"
+	data-variant={variant}
+	aria-hidden="true"
+	style:--sky-top={SKY.top}
+	style:--sky-dusk={SKY.dusk}
+	style:--sky-horizon={SKY.horizon}
+	style:--grid-line={SITE_GRID}
+>
 	<div class="sky" />
 	<div class="grid" data-slot="grid" />
 	<div class="fade" />
 	<svg class="sun" viewBox="0 0 100 100">
 		<defs>
 			<linearGradient id="scene-sun-fill" x1="0" y1="0" x2="0" y2="1">
-				<stop offset="0" stop-color="#fff3c4" />
-				<stop offset="0.3" stop-color="#ffd166" />
-				<stop offset="0.62" stop-color="#ff9a3c" />
-				<stop offset="1" stop-color="#ff6a1c" />
+				{#each SITE_SUN_STOPS as [offset, colour]}
+					<stop {offset} stop-color={colour} />
+				{/each}
 			</linearGradient>
 			<!-- Black rects cut the band gaps; --y0/--h0 drift to --y1/--h1 under motion. -->
 			<mask id="scene-sun-bands">
@@ -113,7 +120,7 @@
 		inset: 0;
 		z-index: -2;
 		background: radial-gradient(var(--glow) circle at var(--glow-x) var(--glow-y), rgba(255, 130, 40, var(--glow-alpha)), transparent 70%) no-repeat,
-			linear-gradient(#050208 0, #12060e var(--dusk), #3c1508 var(--horizon), var(--bg) var(--horizon)) no-repeat, var(--bg);
+			linear-gradient(var(--sky-top) 0, var(--sky-dusk) var(--dusk), var(--sky-horizon) var(--horizon), var(--bg) var(--horizon)) no-repeat, var(--bg);
 	}
 
 	.grid {
@@ -123,8 +130,8 @@
 		height: 900px;
 		transform-origin: 50% 0;
 		transform: perspective(300px) rotateX(60deg);
-		background: linear-gradient(90deg, rgba(255, 140, 40, 0.75) 2px, transparent 2px) 50% 0 / 70px 70px,
-			linear-gradient(rgba(255, 140, 40, 0.75) 2px, transparent 2px) 0 0 / 70px 70px;
+		background: linear-gradient(90deg, var(--grid-line) 2px, transparent 2px) 50% 0 / 70px 70px,
+			linear-gradient(var(--grid-line) 2px, transparent 2px) 0 0 / 70px 70px;
 		mask-image: linear-gradient(transparent, #000 15%);
 	}
 

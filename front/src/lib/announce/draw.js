@@ -1,5 +1,5 @@
 import { initials } from '$lib/avatar.js';
-import { sunBands } from '$lib/scene.js';
+import { IMAGE_GRID, IMAGE_SUN_STOPS, IMAGE_SUNSET_STOPS, SKY, sunBands } from '$lib/scene.js';
 import { fontString } from './layout.js';
 import { PALETTE } from './palette.js';
 
@@ -28,7 +28,7 @@ function linear(ctx, [x0, y0, x1, y1], stops) {
  * then the glowing grid on the ground down to `bottom` and the fade at the horizon.
  */
 function drawScene(ctx, { width, horizon, sun, disc, glow }, bottom) {
-	ctx.fillStyle = linear(ctx, [0, 0, 0, horizon], [[0, '#050208'], [0.45, '#12060e'], [1, '#3c1508']]);
+	ctx.fillStyle = linear(ctx, [0, 0, 0, horizon], [[0, SKY.top], [0.45, SKY.dusk], [1, SKY.horizon]]);
 	ctx.fillRect(0, 0, width, horizon);
 
 	const halo = ctx.createRadialGradient(glow.cx, glow.cy, 0, glow.cx, glow.cy, glow.r);
@@ -43,7 +43,7 @@ function drawScene(ctx, { width, horizon, sun, disc, glow }, bottom) {
 	ctx.beginPath();
 	ctx.arc(sun.cx, top + sun.d / 2, sun.d / 2, 0, Math.PI * 2);
 	ctx.clip();
-	ctx.fillStyle = linear(ctx, [0, top, 0, horizon], [[0, '#fff3c4'], [0.35, PALETTE.gold], [0.7, '#ff9a3c'], [1, '#ff6a1c']]);
+	ctx.fillStyle = linear(ctx, [0, top, 0, horizon], IMAGE_SUN_STOPS);
 	let from = 0;
 	for (const { y, h } of sunBands()) {
 		ctx.fillRect(sun.cx - sun.d / 2, top + from * sun.d, sun.d, (y - from) * sun.d);
@@ -74,7 +74,7 @@ function drawScene(ctx, { width, horizon, sun, disc, glow }, bottom) {
 	ctx.beginPath();
 	ctx.rect(0, horizon, width, depth);
 	ctx.clip();
-	ctx.strokeStyle = 'rgba(255, 123, 28, 0.75)';
+	ctx.strokeStyle = IMAGE_GRID;
 	ctx.lineWidth = 2;
 	ctx.shadowColor = PALETTE.hot;
 	ctx.shadowBlur = 6;
@@ -140,7 +140,7 @@ function drawText(ctx, item) {
 		ctx.restore();
 	}
 	if (item.gradient === 'sunset') {
-		ctx.fillStyle = linear(ctx, [0, item.y - item.size, 0, item.y], [[0, '#fffbe8'], [0.45, PALETTE.gold], [1, '#ff8a2a']]);
+		ctx.fillStyle = linear(ctx, [0, item.y - item.size, 0, item.y], IMAGE_SUNSET_STOPS);
 		ctx.shadowColor = 'rgba(255, 130, 40, 0.8)';
 		ctx.shadowBlur = item.size * 0.3;
 	} else {
