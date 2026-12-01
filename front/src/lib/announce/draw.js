@@ -78,23 +78,43 @@ function drawScene(ctx, { width, horizon, sun, disc, glow }, bottom) {
 	ctx.lineWidth = 2;
 	ctx.shadowColor = PALETTE.hot;
 	ctx.shadowBlur = 6;
+	ctx.beginPath();
 	for (let i = -24; i <= 24; i++) {
-		ctx.beginPath();
 		ctx.moveTo(cx + i * 14, horizon);
 		ctx.lineTo(cx + i * (width / 7), bottom + depth * 0.4);
-		ctx.stroke();
 	}
 	for (let k = 1; k < 40; k++) {
 		const y = horizon + depth * Math.pow(k / 14, 1.9);
 		if (y > bottom) break;
-		ctx.beginPath();
 		ctx.moveTo(0, y);
 		ctx.lineTo(width, y);
-		ctx.stroke();
 	}
+	ctx.stroke();
 	ctx.restore();
 	ctx.fillStyle = linear(ctx, [0, horizon, 0, horizon + 140], [[0, 'rgba(7, 4, 10, 1)'], [1, 'rgba(7, 4, 10, 0)']]);
 	ctx.fillRect(0, horizon, width, 140);
+}
+
+/** The scenes already drawn, by everything `drawScene` reads: the cards of one image share one. */
+const sceneCache = new Map();
+
+/** Empty the scene cache (the tests start each from none). */
+export function clearSceneCache() {
+	sceneCache.clear();
+}
+
+/** The scene drawn once into its own canvas of the image's size, then reused. */
+function cachedScene({ width, horizon, sun, disc, glow }, bottom) {
+	const key = JSON.stringify({ width, horizon, sun, disc, glow, bottom });
+	let canvas = sceneCache.get(key);
+	if (!canvas) {
+		canvas = document.createElement('canvas');
+		canvas.width = width;
+		canvas.height = bottom;
+		drawScene(canvas.getContext('2d'), { width, horizon, sun, disc, glow }, bottom);
+		sceneCache.set(key, canvas);
+	}
+	return canvas;
 }
 
 /** A rect; a panel (`fill: 'panel'`) glows round its edge like the site's (`--glow-panel`). */
@@ -194,7 +214,7 @@ function drawAvatar(ctx, item, images) {
  */
 export function drawLayout(ctx, layout, { images }) {
 	for (const item of layout.items) {
-		if (item.type === 'scene') drawScene(ctx, item, layout.height);
+		if (item.type === 'scene') ctx.drawImage(cachedScene(item, layout.height), 0, 0);
 		else if (item.type === 'rect') drawRect(ctx, item);
 		else if (item.type === 'text') drawText(ctx, item);
 		else if (item.type === 'avatar') drawAvatar(ctx, item, images);
