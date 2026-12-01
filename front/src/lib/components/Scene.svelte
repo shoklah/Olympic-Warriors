@@ -144,13 +144,12 @@
 		background: linear-gradient(var(--bg) 0 22%, transparent);
 	}
 
-	/* Its own layer, its repaint kept inside it: the hub's 480px sun repaints its bands every frame. */
+	/* Its repaint kept inside it: the hub's 480px sun repaints its bands every frame. */
 	.sun {
 		left: var(--sun-x);
 		top: var(--sun-y);
 		width: var(--sun);
 		height: var(--sun);
-		will-change: transform;
 		contain: paint;
 	}
 
