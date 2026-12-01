@@ -10,6 +10,9 @@
 	const locale = useLocale();
 	const t = useT();
 
+	// Past these rows the list is below the fold: they appear without the entrance.
+	const ENTER_ROWS = 12;
+
 	$: ranked = data.players.filter((player) => player.position !== null);
 	$: waiting = data.players.filter((player) => player.position === null);
 
@@ -40,8 +43,8 @@
 						class:bronze={player.position === 3}
 						href="/players/{player.id}"
 						data-testid="player-row"
-						data-slot="list-enter row{player.position === 1 ? ' winner' : ''}"
-						style="--i: {i}"
+						data-slot="{i < ENTER_ROWS ? 'list-enter ' : ''}row{player.position === 1 ? ' winner' : ''}"
+						style={i < ENTER_ROWS ? `--i: ${i}` : undefined}
 					>
 						<span class="position"><MedalRank rank={player.position} /></span>
 						<span class="avatar-cell"><Avatar photo={player.photo ?? null} name={player} size="2rem" lazy /></span>
@@ -64,7 +67,7 @@
 						</span>
 						<span class="visually-hidden">{spoken(player)}</span>
 						<span class="average" data-testid="average" aria-hidden="true">
-							<span class="num value" data-slot="figure">{formatAverage(player.average_rank, locale)}</span>
+							<span class="num value" data-slot={i < ENTER_ROWS ? 'figure' : undefined}>{formatAverage(player.average_rank, locale)}</span>
 							<span class="label long">{t('players.averageRank')}</span>
 							<span class="label short">{t('players.averageRankShort')}</span>
 						</span>
