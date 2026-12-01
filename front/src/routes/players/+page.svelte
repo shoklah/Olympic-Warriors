@@ -117,7 +117,8 @@
 		display: flex;
 		flex-direction: column;
 		margin: 0 0 2rem;
-		padding: 6px 18px;
+		--row-bleed: 18px;
+		padding: 6px var(--row-bleed);
 		background: var(--panel);
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
@@ -208,7 +209,8 @@
 	   has no side padding of its own inside the panel). */
 	@media (max-width: 599.98px) {
 		.list {
-			padding: 4px 12px;
+			--row-bleed: 12px;
+			padding-block: 4px;
 		}
 
 		.row {

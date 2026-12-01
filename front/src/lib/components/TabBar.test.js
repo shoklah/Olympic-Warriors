@@ -65,6 +65,21 @@ describe('TabBar', () => {
 		expect(photos).not.toHaveAttribute('aria-current');
 	});
 
+	it('draws a distinct hidden line icon for each item', () => {
+		renderWith(TabBar, {
+			year: 2026,
+			pathname: '/2026/ranking',
+			photosUrl: 'https://photos.example/2026'
+		});
+
+		const drawings = ['Ranking', 'Disciplines', 'Players', 'Photos'].map((name) => {
+			const icon = screen.getByRole('link', { name }).querySelector('svg');
+			expect(icon).toHaveAttribute('aria-hidden', 'true');
+			return icon.querySelector('path').getAttribute('d');
+		});
+		expect(new Set(drawings).size).toBe(4);
+	});
+
 	it('has no photos item by default', () => {
 		renderWith(TabBar, { year: 2026, pathname: '/2026/ranking' });
 

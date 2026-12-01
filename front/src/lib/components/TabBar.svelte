@@ -15,14 +15,39 @@
 
 	$: current = Number(year);
 	$: visible = year !== null && year !== undefined && !Number.isNaN(current);
+	// Each icon a line drawing on a 24px grid, stroked like the header's icons.
 	$: items = visible
 		? [
-				// A team page is reached from the ranking, so it lights that item.
-				{ name: t('nav.ranking'), url: `/${current}/ranking`, also: `/${current}/teams` },
-				{ name: t('nav.disciplines'), url: `/${current}/disciplines` },
-				// Spans every edition, so it points outside the year segment.
-				{ name: t('nav.players'), url: '/players' },
-				...(photosUrl ? [{ name: t('nav.photos'), url: photosUrl, external: true }] : [])
+				// A podium. A team page is reached from the ranking, so it lights that item.
+				{
+					name: t('nav.ranking'),
+					icon: 'M3 21h18M4 21v-9h5M9 21V4h6v17M15 15h5v6',
+					url: `/${current}/ranking`,
+					also: `/${current}/teams`
+				},
+				// A stopwatch.
+				{
+					name: t('nav.disciplines'),
+					icon: 'M5 14a7 7 0 1 0 14 0a7 7 0 1 0-14 0M12 14l3-3M10 3h4M12 3v4',
+					url: `/${current}/disciplines`
+				},
+				// Two people. Spans every edition, so it points outside the year segment.
+				{
+					name: t('nav.players'),
+					icon: 'M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M2 21v-1a7 7 0 0 1 14 0v1M16 3.1a4 4 0 0 1 0 7.8M22 21v-1a5 5 0 0 0-4-4.9',
+					url: '/players'
+				},
+				// The profile's « Changer ma photo » camera, its lens as a path.
+				...(photosUrl
+					? [
+							{
+								name: t('nav.photos'),
+								icon: 'M4 8.5A1.5 1.5 0 0 1 5.5 7h2.3l1.4-2h5.6l1.4 2h2.3A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5zM8.8 12.5a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0',
+								url: photosUrl,
+								external: true
+							}
+						]
+					: [])
 			]
 		: [];
 </script>
@@ -30,23 +55,19 @@
 {#if visible}
 	<nav class="tabbar" aria-label={t('nav.sections')}>
 		{#each items as item}
-			{#if item.external}
-				<a href={item.url} target="_blank" rel="noopener" data-slot="tab">
-					<span class="icon" aria-hidden="true"></span>
-					<span class="name">{item.name}</span>
-				</a>
-			{:else}
-				<a
-					href={item.url}
-					data-slot="tab"
-					aria-current={[item.url, item.also].some((u) => u && pathname.startsWith(u))
-						? 'page'
-						: undefined}
-				>
-					<span class="icon" aria-hidden="true"></span>
-					<span class="name">{item.name}</span>
-				</a>
-			{/if}
+			<a
+				href={item.url}
+				target={item.external ? '_blank' : undefined}
+				rel={item.external ? 'noopener' : undefined}
+				data-slot="tab"
+				aria-current={!item.external &&
+				[item.url, item.also].some((u) => u && pathname.startsWith(u))
+					? 'page'
+					: undefined}
+			>
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>
+				<span class="name">{item.name}</span>
+			</a>
 		{/each}
 	</nav>
 {/if}
@@ -98,14 +119,17 @@
 	}
 
 	a[aria-current='page'] .icon {
-		box-shadow: var(--glow-current);
+		filter: drop-shadow(var(--glow-current));
 	}
 
 	.icon {
-		width: 18px;
-		height: 18px;
-		border: 2px solid currentColor;
-		border-radius: 3px;
+		width: 22px;
+		height: 22px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 
 	.name {
