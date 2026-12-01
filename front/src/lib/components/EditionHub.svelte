@@ -121,8 +121,14 @@
 		filter: var(--glow-title);
 	}
 
-	/* Two columns either side of the sun, from under the header to the horizon; even icons
-	   zig-zag out by 80px, never more than the columns' inset minus the 1rem page gutter. */
+	/* Two columns either side of the sun, from under the header to the horizon, every icon
+	   clear of the sun and the disc. --strip runs from the sun's right edge (its centre is 0.16
+	   of its size right of the page's, so 0.66 of it) to the screen's; the disc's left edge is
+	   nearer the centre, so the left column, mirroring the right one, is clearer still.
+	   An icon is today's size times 80/64 (the neon icons keep a margin round their 64-unit
+	   drawing for the glow), capped so a long column fits the hero and the icon fits the strip.
+	   The columns sit 20vw in, or nearer the edge so the inner side keeps 0.5rem off the sun;
+	   even icons zig-zag out by 80px, never more than the inset minus the 1rem page gutter. */
 	.sportcolumn {
 		position: fixed;
 		z-index: 0;
@@ -131,8 +137,15 @@
 		display: flex;
 		flex-direction: column;
 		justify-content: space-around;
-		--inset: 20vw;
-		--zigzag: min(80px, var(--inset) - 1rem);
+		--strip: calc(50vw - var(--hub-sun) * 0.66);
+		--icon: min(
+			100px * 80 / 64,
+			10vw * 80 / 64,
+			(var(--hub-horizon) - var(--head)) / (var(--count) + 0.5),
+			var(--strip) - 1.5rem
+		);
+		--inset: max(0.5rem, min(20vw, var(--strip) - var(--icon) - 0.5rem));
+		--zigzag: max(0px, min(80px, var(--inset) - 1rem));
 	}
 
 	.sportcolumn.left {
@@ -151,16 +164,145 @@
 		transform: translate(var(--zigzag), 0);
 	}
 
-	/* Today's size, capped so a long column fits the hero, times 80/64: the neon icons keep a
-	   margin round their 64-unit drawing for the glow. */
 	.sportcolumn img {
-		width: calc(min(100px, 10vw, (var(--hub-horizon) - var(--head)) / (var(--count) + 0.5)) * 80 / 64);
+		width: var(--icon);
+	}
+
+	/* Below 760px the strip beside the 480px sun is too narrow for an icon (and a phone's sun
+	   leaves none): one row of small icons just under the horizon, split in two halves either
+	   side of the page's centre, with room kept for it under the horizon. */
+	@media (max-width: 759.98px) {
+		.hero {
+			height: calc(var(--hub-horizon) - var(--head) + 58px);
+		}
+
+		.sportcolumn {
+			top: calc(var(--hub-horizon) + 8px);
+			height: 40px;
+			flex-direction: row;
+			justify-content: space-evenly;
+			align-items: center;
+			--zigzag: 0px;
+		}
+
+		.sportcolumn.left {
+			left: 0.5rem;
+			right: calc(50% + 0.25rem);
+		}
+
+		.sportcolumn.right {
+			right: 0.5rem;
+			left: calc(50% + 0.25rem);
+		}
+
+		.sportcolumn img {
+			width: min(40px, (50vw - 0.75rem) / var(--count));
+		}
 	}
 
 	/* Everything below scrolls over the fixed scene, title and icons. */
 	.where,
 	#countdown,
 	.actions,
+	.editions {
+		position: relative;
+		z-index: 2;
+	}
+
+	.where {
+		text-align: center;
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 0.95rem;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		color: var(--ink);
+		text-shadow: var(--shadow-on-scene);
+		margin: 1.4rem 1rem 1rem;
+	}
+
+	#countdown,
+	.actions {
+		display: flex;
+		justify-content: center;
+		margin: 1rem 0;
+	}
+
+	/* A panel; each figure in a fixed-width box, since Orbitron has no tabular figures. */
+	#countdown {
+		width: fit-content;
+		margin: 1rem auto;
+		gap: 1.2rem;
+		padding: 14px 22px;
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
+	}
+
+	#countdown .label {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		width: 5.2rem;
+		font-size: 0.7rem;
+		letter-spacing: 0.15em;
+		/* As the approved mockup: the units in their own case. */
+		text-transform: none;
+	}
+
+	#countdown .num {
+		font-family: var(--font-display);
+		font-weight: 900;
+		font-size: 2.6rem;
+		line-height: 1.2;
+		color: var(--gold);
+		text-shadow: var(--glow-figure);
+	}
+
+	.actions {
+		flex-wrap: wrap;
+		gap: 1rem;
+		padding: 0 1rem;
+	}
+
+	/* The controls' label type (CLAUDE.md), with the spec's exceptions for the hub: the main
+	   call filled amber in Orbitron 900 with a glow, the other one on a panel with an amber
+	   outline. Hover dims the filled one, as the error page's, and fills the outlined one amber. */
+	.actions a {
+		font-family: var(--font-display);
+		font-weight: 900;
+		font-size: 1rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		text-align: center;
+		padding: 0.95rem 2.2rem;
+		border-radius: var(--radius);
+		background: var(--primary);
+		color: var(--on-primary);
+		box-shadow: var(--glow-button);
+		text-decoration: none;
+	}
+
+	.actions a:hover,
+	.actions a:focus-visible {
+		opacity: 0.85;
+	}
+
+	.actions a.secondary {
+		font-weight: 500;
+		background: var(--panel);
+		color: var(--primary);
+		box-shadow: inset 0 0 0 1px var(--primary), var(--glow-button-outline);
+	}
+
+	.actions a.secondary:hover,
+	.actions a.secondary:focus-visible {
+		opacity: 1;
+		background: var(--primary);
+		color: var(--on-primary);
+	}
+
 	.editions {
 		position: relative;
 		z-index: 2;
@@ -292,36 +434,6 @@
 	}
 
 	@media (max-width: 599.98px) {
-		/* Room under the horizon for the icon row. */
-		.hero {
-			height: calc(var(--hub-horizon) - var(--head) + 58px);
-		}
-
-		/* One row of small icons just under the horizon, split in two halves either side of
-		   the page's centre. */
-		.sportcolumn {
-			top: calc(var(--hub-horizon) + 8px);
-			height: 40px;
-			flex-direction: row;
-			justify-content: space-evenly;
-			align-items: center;
-			--zigzag: 0px;
-		}
-
-		.sportcolumn.left {
-			left: 0.5rem;
-			right: calc(50% + 0.25rem);
-		}
-
-		.sportcolumn.right {
-			right: 0.5rem;
-			left: calc(50% + 0.25rem);
-		}
-
-		.sportcolumn img {
-			width: min(40px, (50vw - 0.75rem) / var(--count));
-		}
-
 		.where {
 			font-size: 0.75rem;
 			letter-spacing: 0.12em;
@@ -345,7 +457,6 @@
 
 		.actions a {
 			font-size: 0.75rem;
-			letter-spacing: 0.1em;
 			padding: 0.8rem 1.2rem;
 		}
 	}
