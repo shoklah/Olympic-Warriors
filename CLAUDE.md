@@ -172,6 +172,8 @@ Tests sit next to what they cover (`src/lib/*.test.js` for the helpers, `page.te
 - Tab rows sit on a panel (the discipline page's « Palmarès » tabs): over a phone's sun bands bare tab labels are unreadable.
 - Gold is for what DESIGN.md names: medals, the current tab (`tab-current`) and tile (`tile-current`), played scores (`--glow-score`) and round headers; other headings are amber (`--primary`).
 - Names break between words only: a title whose longest word may outgrow the column (the discipline page's `h1`) gets that word's length as `--chars` from the script and shrinks to `min(1em, 100cqi / var(--chars) / 0.85)` inside its `container-type: inline-size` heading.
+- The dialogs (`BadgeSheet`, `PhotoEditor`, `ScoreSheet`) and the badge tooltips are panels over the page's text (`--panel` on `--bg`, `--line-strong` edge); a dialog's `h2` sits at Monoton's 1.8rem floor.
+- Progress bars take DESIGN.md's chart colours: a `--bg-sunken` track with a `--line` edge, an amber `--primary` fill, a medal's colour once the fill reaches that medal's threshold.
 - `DisciplineRail` tiles show the icon alone and carry the shown name as their `title` (the tooltip under a pointer) beside the same `aria-label`.
 
 ## Knowledge graph

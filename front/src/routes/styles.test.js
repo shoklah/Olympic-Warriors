@@ -133,7 +133,15 @@ describe('the Synthwave theme', () => {
 		'lib/components/AllTimeTable.svelte',
 		'lib/components/PlaceList.svelte',
 		'lib/components/StaffBar.svelte',
-		'lib/components/ScoreSheet.svelte'
+		'lib/components/ScoreSheet.svelte',
+		'routes/players/+page.svelte',
+		'routes/players/[id]/+page.svelte',
+		'lib/components/Avatar.svelte',
+		'lib/components/Showcase.svelte',
+		'lib/components/Badge.svelte',
+		'lib/components/BadgeCollection.svelte',
+		'lib/components/BadgeSheet.svelte',
+		'lib/components/PhotoEditor.svelte'
 	])(
 		'%s writes no colour of its own',
 		(path) => {

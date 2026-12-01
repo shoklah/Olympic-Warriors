@@ -102,6 +102,7 @@
 	<nav class="tabs" aria-label={t('profile.tabs')}>
 		<a
 			class="tab"
+			data-slot="tab"
 			href="?"
 			data-sveltekit-noscroll
 			data-sveltekit-keepfocus
@@ -109,6 +110,7 @@
 		>
 		<a
 			class="tab"
+			data-slot="tab"
 			href="?tab=badges"
 			data-sveltekit-noscroll
 			data-sveltekit-keepfocus
@@ -127,102 +129,107 @@
 		/>
 	{/if}
 
+	<!-- Each tab's content is its own block, pushed sideways with the title on a ?tab switch. -->
 	{#if tab === 'badges'}
-		<BadgeCollection
-			{collection}
-			badgeStats={profile.badge_stats ?? null}
-			progress={profile.progress ?? []}
-			editable={owner}
-			showcase={profile.showcase ?? null}
-		/>
-	{:else}
-		<div class="figures">
-			<div class="figure" data-testid="average-rank">
-				<span class="label">{t('profile.averageRank')}</span>
-				<span class="num value">{formatAverage(profile.average_rank, locale)}</span>
-			</div>
-			<div class="figure" data-testid="best-discipline">
-				<span class="label">{t('profile.bestDiscipline', { n: Math.max(best.count, 1) })}</span>
-				{#if best.count > 0}
-					<ul class="best-list" role="list">
-						{#each best.shown as d}
-							<li class="best"><img src={iconFor(d.name)} alt="" />{disciplineName(locale, d.name)}</li>
-						{/each}
-					</ul>
-					{#if best.more > 0}
-						<span class="num more" aria-hidden="true">{t('players.more', { n: best.more })}</span>
-						<span class="visually-hidden">{t('profile.moreDisciplines', { n: best.more })}</span>
-					{/if}
-				{:else}
-					<span class="num value">—</span>
-				{/if}
-			</div>
-			<a class="figure count-card" href="?tab=badges" data-sveltekit-noscroll data-testid="badge-count">
-				<span class="label">{t('profile.badges')}</span>
-				<span class="value"
-					><span class="num">{collection.earned}</span> <span class="num total">/ {collection.total}</span></span
-				>
-				<span class="bar" aria-hidden="true"
-					><span style="width: {(100 * collection.earned) / collection.total}%"></span></span
-				>
-				<span class="visually-hidden">{t('profile.seeCollection')}</span>
-			</a>
+		<div data-slot="push">
+			<BadgeCollection
+				{collection}
+				badgeStats={profile.badge_stats ?? null}
+				progress={profile.progress ?? []}
+				editable={owner}
+				showcase={profile.showcase ?? null}
+			/>
 		</div>
-
-		<p class="counts">
-			<!-- Two counts, two items: joined by a dot they read as one figure. -->
-			<span>{t('players.editions', { n: profile.editions.length })}</span>
-			<span>{t('profile.counted', { n: profile.counted })}</span>
-		</p>
-		{#if profile.counted === 0}
-			<p class="counts">{t('profile.noRankedEdition')}</p>
-		{/if}
-
-		<h2>{t('profile.editions')}</h2>
-		<ul class="editions" role="list">
-			{#each profile.editions as edition}
-				{@const status = editionStatus(edition, startOf(edition.year), today)}
-				<li class="edition" data-testid="edition-row">
-					<a class="year num quiet-link" href="/{edition.year}">{edition.year}</a>
-					{#if edition.team}
-						<a class="team quiet-link" href="/{edition.year}/teams/{edition.team.id}">{edition.team.name}</a>
+	{:else}
+		<div data-slot="push">
+			<div class="figures">
+				<div class="figure" data-testid="average-rank">
+					<span class="label">{t('profile.averageRank')}</span>
+					<span class="num value">{formatAverage(profile.average_rank, locale)}</span>
+				</div>
+				<div class="figure" data-testid="best-discipline">
+					<span class="label">{t('profile.bestDiscipline', { n: Math.max(best.count, 1) })}</span>
+					{#if best.count > 0}
+						<ul class="best-list" role="list">
+							{#each best.shown as d}
+								<li class="best"><img src={iconFor(d.name)} alt="" />{disciplineName(locale, d.name)}</li>
+							{/each}
+						</ul>
+						{#if best.more > 0}
+							<span class="num more" aria-hidden="true">{t('players.more', { n: best.more })}</span>
+							<span class="visually-hidden">{t('profile.moreDisciplines', { n: best.more })}</span>
+						{/if}
 					{:else}
-						<span class="team muted">{t('profile.noTeam')}</span>
+						<span class="num value">—</span>
 					{/if}
-					{#if status === 'ranked'}
-						<span class="rank">
-							<MedalRank rank={edition.rank} />
-							<span class="num of">/ {edition.teams}</span>
-						</span>
-					{:else if status === 'inProgress' || status === 'upcoming'}
-						<span class="tag label">{t(`profile.${status}`)}</span>
-					{:else}
-						<span class="rank muted">—</span>
-					{/if}
-				</li>
-			{/each}
-		</ul>
+				</div>
+				<a class="figure count-card" href="?tab=badges" data-sveltekit-noscroll data-testid="badge-count">
+					<span class="label">{t('profile.badges')}</span>
+					<span class="value"
+						><span class="num">{collection.earned}</span> <span class="num total">/ {collection.total}</span></span
+					>
+					<span class="bar" aria-hidden="true"
+						><span style="width: {(100 * collection.earned) / collection.total}%"></span></span
+					>
+					<span class="visually-hidden">{t('profile.seeCollection')}</span>
+				</a>
+			</div>
 
-		{#if disciplines.length > 0}
-			<h2>{t('profile.byDiscipline')}</h2>
-			<ul class="disciplines" role="list">
-				{#each disciplines as d}
-					<!-- The row links to the discipline's all-time table, on the page of the edition
-					     where this person last placed in it (a plain row from a server without `latest`). -->
-					<li data-testid="discipline-row">
-						<svelte:element
-							this={d.latest ? 'a' : 'div'}
-							class="discipline"
-							href={d.latest ? disciplinePath(d.latest.year, d.latest.discipline, true) : undefined}
-						>
-							<img src={iconFor(d.name)} alt="" />
-							<span class="name">{disciplineName(locale, d.name)}</span>
-							<PlaceList places={d.places} />
-						</svelte:element>
+			<p class="counts">
+				<!-- Two counts, two items: joined by a dot they read as one figure. -->
+				<span>{t('players.editions', { n: profile.editions.length })}</span>
+				<span>{t('profile.counted', { n: profile.counted })}</span>
+			</p>
+			{#if profile.counted === 0}
+				<p class="counts">{t('profile.noRankedEdition')}</p>
+			{/if}
+
+			<h2>{t('profile.editions')}</h2>
+			<ul class="editions" role="list">
+				{#each profile.editions as edition}
+					{@const status = editionStatus(edition, startOf(edition.year), today)}
+					<li class="edition" data-testid="edition-row">
+						<a class="year num quiet-link" href="/{edition.year}">{edition.year}</a>
+						{#if edition.team}
+							<a class="team quiet-link" href="/{edition.year}/teams/{edition.team.id}">{edition.team.name}</a>
+						{:else}
+							<span class="team muted">{t('profile.noTeam')}</span>
+						{/if}
+						{#if status === 'ranked'}
+							<span class="rank">
+								<MedalRank rank={edition.rank} />
+								<span class="num of">/ {edition.teams}</span>
+							</span>
+						{:else if status === 'inProgress' || status === 'upcoming'}
+							<span class="tag label">{t(`profile.${status}`)}</span>
+						{:else}
+							<span class="rank muted">—</span>
+						{/if}
 					</li>
 				{/each}
 			</ul>
-		{/if}
+
+			{#if disciplines.length > 0}
+				<h2>{t('profile.byDiscipline')}</h2>
+				<ul class="disciplines" role="list">
+					{#each disciplines as d}
+						<!-- The row links to the discipline's all-time table, on the page of the edition
+						     where this person last placed in it (a plain row from a server without `latest`). -->
+						<li data-testid="discipline-row">
+							<svelte:element
+								this={d.latest ? 'a' : 'div'}
+								class="discipline"
+								href={d.latest ? disciplinePath(d.latest.year, d.latest.discipline, true) : undefined}
+							>
+								<img src={iconFor(d.name)} alt="" />
+								<span class="name">{disciplineName(locale, d.name)}</span>
+								<PlaceList places={d.places} />
+							</svelte:element>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</div>
 	{/if}
 </div>
 
@@ -257,7 +264,8 @@
 		flex: none;
 	}
 
-	/* On the avatar's lower right, ringed in the page colour so it reads over any photo. */
+	/* On the avatar's lower right, ringed in the page colour so it reads over any photo: a
+	   filled amber control, dimmed on hover. */
 	.camera {
 		position: absolute;
 		right: -6px;
@@ -269,9 +277,13 @@
 		padding: 0;
 		border: 3px solid var(--bg);
 		border-radius: 50%;
-		background: var(--accent);
-		color: var(--bg);
+		background: var(--primary);
+		color: var(--on-primary);
 		cursor: pointer;
+	}
+
+	.camera:hover {
+		opacity: 0.8;
 	}
 
 	.camera svg {
@@ -355,7 +367,7 @@
 	}
 
 	.position:hover .label {
-		color: var(--accent);
+		color: var(--primary);
 	}
 
 	.position:focus-visible {
@@ -364,31 +376,40 @@
 		border-radius: 2px;
 	}
 
+	/* The tabs sit on a panel: on a phone their row crosses the sun's lit bands. */
 	.tabs {
 		display: flex;
-		gap: 1.4rem;
+		gap: 2rem;
 		margin: 0 0 1.4rem;
-		border-bottom: 1px solid var(--line);
+		padding: 0 18px;
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
 	}
 
+	/* DESIGN.md's tabs: Orbitron labels; the current one gold, underlined and glowing. */
 	.tab {
-		padding: 0.3em 0.1em 0.6em;
+		padding: 0.9em 0.1em 0.75em;
 		border-bottom: 2px solid transparent;
 		color: var(--muted);
 		font-family: var(--font-display);
-		font-size: 1.1rem;
+		font-weight: 500;
+		font-size: 0.85rem;
 		text-transform: uppercase;
-		letter-spacing: 0.1em;
+		letter-spacing: 0.15em;
 		text-decoration: none;
 	}
 
 	.tab:hover {
-		color: var(--accent);
+		color: var(--primary);
+		text-decoration: none;
 	}
 
 	.tab[aria-current='page'] {
-		color: var(--accent);
-		border-bottom-color: var(--accent);
+		color: var(--gold);
+		border-bottom-color: var(--gold);
+		text-shadow: var(--glow-current);
 	}
 
 	.tab:focus-visible {
@@ -428,15 +449,17 @@
 		}
 	}
 
+	/* Each figure on DESIGN.md's panel; the badge count is a link, amber on hover. */
 	.figure {
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
 		min-width: 0;
 		padding: 10px 12px;
-		background: var(--bg-raised);
-		border: 1px solid var(--line);
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
 	}
 
 	.count-card {
@@ -445,11 +468,12 @@
 	}
 
 	.count-card:hover {
-		border-color: var(--accent);
+		border-color: var(--primary);
+		text-decoration: none;
 	}
 
 	.count-card:hover .label {
-		color: var(--accent);
+		color: var(--primary);
 	}
 
 	.count-card:focus-visible {
@@ -469,17 +493,19 @@
 		color: var(--muted);
 	}
 
+	/* DESIGN.md's chart colours: an amber fill on a sunken track with a hairline edge. */
 	.count-card .bar {
-		height: 4px;
+		height: 6px;
+		border: 1px solid var(--line);
 		border-radius: var(--radius-pill);
-		background: var(--line);
+		background: var(--bg-sunken);
 		overflow: hidden;
 	}
 
 	.count-card .bar span {
 		display: block;
 		height: 100%;
-		background: var(--accent);
+		background: var(--primary);
 	}
 
 	.best-list {
@@ -526,10 +552,15 @@
 		color: var(--ink);
 	}
 
-	.editions {
+	/* DESIGN.md's panel: each list is one, its rows split by hairlines. */
+	.editions,
+	.disciplines {
 		margin: 0 0 2rem;
-		padding: 0;
-		border-bottom: 1px solid var(--line);
+		padding: 6px 18px;
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
 		list-style: none;
 	}
 
@@ -539,7 +570,11 @@
 		align-items: center;
 		gap: 12px;
 		--medal-size: 1.5rem;
-		padding: 10px 0;
+		padding: 12px 0;
+	}
+
+	.edition + .edition,
+	.disciplines li + li {
 		border-top: 1px solid var(--line);
 	}
 
@@ -583,25 +618,18 @@
 		white-space: nowrap;
 	}
 
-	.disciplines {
-		margin: 0 0 2rem;
-		padding: 0;
-		border-bottom: 1px solid var(--line);
-		list-style: none;
-	}
-
-	.disciplines li {
-		border-top: 1px solid var(--line);
-	}
-
 	.discipline {
 		display: grid;
 		grid-template-columns: 20px minmax(7rem, 1fr) auto;
 		align-items: center;
 		gap: 12px;
-		padding: 10px 0;
+		padding: 12px 0;
 		color: var(--text);
 		text-decoration: none;
+	}
+
+	a.discipline:hover {
+		background: var(--row-hover);
 	}
 
 	/* A whole-row link among plain rows: the name takes the quiet-link underline. */
@@ -627,6 +655,18 @@
 	.discipline .name {
 		min-width: 0;
 		overflow-wrap: anywhere;
+	}
+
+	@media (max-width: 599.98px) {
+		.tabs {
+			gap: 1.4rem;
+			padding: 0 12px;
+		}
+
+		.editions,
+		.disciplines {
+			padding: 4px 12px;
+		}
 	}
 
 </style>

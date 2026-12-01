@@ -511,8 +511,10 @@
 		right: 0;
 		bottom: 0;
 		z-index: 31;
-		background: var(--bg-raised);
-		border: 1px solid var(--line);
+		/* A panel over the page's own text: layered on the page colour, so nothing shows through. */
+		background: linear-gradient(var(--panel), var(--panel)), var(--bg);
+		border: 1px solid var(--line-strong);
+		box-shadow: var(--glow-panel);
 		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 		padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
 		max-height: 90vh;
@@ -522,8 +524,10 @@
 		text-align: center;
 	}
 
+	/* The neon face at its 1.8rem floor, as in BadgeSheet. */
 	h2 {
 		margin: 0 0 0.6rem;
+		font-size: 1.8rem;
 	}
 
 	.notice {
@@ -598,7 +602,7 @@
 	.zoom input {
 		width: min(200px, 60%);
 		min-height: 36px;
-		accent-color: var(--accent);
+		accent-color: var(--primary);
 	}
 
 	.choose {
@@ -609,27 +613,41 @@
 		margin-bottom: 0.6rem;
 	}
 
-	/* The label is the button: the file input itself stays focusable but unseen. */
+	/* The label is the button: the file input itself stays focusable but unseen. Controls in
+	   the label type, outlined on a line-strong edge and amber on hover; the removal keeps the
+	   loss colour (never amber) and only takes the row hover's fill. */
 	.choose label,
 	.choose button,
 	.actions button {
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		padding: 0 1.2rem;
-		border: 1px solid var(--accent);
-		border-radius: var(--radius);
+		padding: 0 1.25rem;
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius-pill);
 		background: transparent;
-		color: var(--accent);
+		color: var(--text);
 		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.1em;
+		font-weight: 500;
+		font-size: 0.8rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
 		cursor: pointer;
+	}
+
+	.file:not(:disabled) + label:hover,
+	.actions .ghost:not(:disabled):hover {
+		color: var(--primary);
+		border-color: var(--primary);
 	}
 
 	.choose .remove {
 		color: var(--loss);
 		border-color: var(--loss);
+	}
+
+	.choose .remove:not([aria-disabled='true']):hover {
+		background: var(--row-hover);
 	}
 
 	.file:focus-visible + label,
@@ -676,10 +694,15 @@
 		margin-top: 0.6rem;
 	}
 
-	/* Save is the one filled button. */
+	/* Save is the one filled button, amber, dimmed on hover. */
 	.actions button:not(.ghost) {
-		background: var(--accent);
-		color: var(--bg);
+		background: var(--primary);
+		border-color: var(--primary);
+		color: var(--on-primary);
+	}
+
+	.actions button:not(.ghost):not(:disabled):not([aria-disabled='true']):hover {
+		opacity: 0.8;
 	}
 
 	@media (min-width: 1000px) {

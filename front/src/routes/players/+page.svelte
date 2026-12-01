@@ -112,13 +112,21 @@
 		margin: 1.6rem 0 0.6rem;
 	}
 
+	/* DESIGN.md's panel: one per list, near-opaque over the grid, its rows split by hairlines. */
 	.list {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
-		margin: 0 0 1.6rem;
-		padding: 0;
+		margin: 0 0 2rem;
+		padding: 6px 18px;
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
 		list-style: none;
+	}
+
+	.list li + li {
+		border-top: 1px solid var(--line);
 	}
 
 	.row {
@@ -127,16 +135,9 @@
 		align-items: center;
 		gap: 12px;
 		--medal-size: 1.9rem;
-		padding: 10px 12px;
-		background: var(--bg-raised);
-		border: 1px solid var(--line);
-		border-left: 4px solid var(--line-strong);
-		border-radius: var(--radius);
+		padding: 14px 0;
 		color: var(--text);
 		text-decoration: none;
-		transition:
-			transform 0.2s ease,
-			background 0.2s ease;
 	}
 
 	/* The ranked row names its cells: the name, the showcase (when there is one) and the
@@ -202,11 +203,16 @@
 		grid-template-columns: auto minmax(0, 1fr) auto;
 	}
 
-	/* On a phone the position hugs the avatar: a column two digits wide (a third overflows
-	   into the row's padding), the number set against its right edge. */
+	/* On a phone the position hugs the avatar, set against its column's right edge: the 36px
+	   MedalRank's fit is sized for, so a rank up to three digits stays inside the row (which
+	   has no side padding of its own inside the panel). */
 	@media (max-width: 599.98px) {
+		.list {
+			padding: 4px 12px;
+		}
+
 		.row {
-			grid-template-columns: 28px auto minmax(0, 1fr) auto;
+			grid-template-columns: 36px auto minmax(0, 1fr) auto;
 			column-gap: 10px;
 		}
 
@@ -216,12 +222,11 @@
 	}
 
 	/* Lifted above the rows below, whose badges are positioned: a showcase tooltip hangs
-	   over them. */
+	   over them. The theme's row slot fades the hover in and nudges a pressed row. */
 	.row:hover {
 		position: relative;
 		z-index: 1;
-		background: var(--line);
-		transform: translateY(-2px);
+		background: var(--row-hover);
 		text-decoration: none;
 	}
 
@@ -230,22 +235,19 @@
 		outline-offset: -2px;
 	}
 
-	.row.gold {
-		border-left-color: var(--gold);
-	}
-
-	.row.silver {
-		border-left-color: var(--silver);
-	}
-
-	.row.bronze {
-		border-left-color: var(--bronze);
-	}
-
+	/* Names in Jost, in their own case (DESIGN.md's typography). */
 	.name {
 		min-width: 0;
-		font-weight: 600;
+		font-weight: 500;
+		font-size: 1.15rem;
+		color: var(--ink);
 		overflow-wrap: anywhere;
+	}
+
+	@media (max-width: 599.98px) {
+		.name {
+			font-size: 1rem;
+		}
 	}
 
 	/* The name, then the showcase on its own line below 600px. From 600px the showcase stays
@@ -321,6 +323,13 @@
 		font-size: 1.6rem;
 		line-height: 1;
 		letter-spacing: 0.06em;
+		color: var(--ink);
+	}
+
+	/* The leader's figure is gold and glows, as a result list's winner value. */
+	.row.gold .average .value {
+		color: var(--gold);
+		text-shadow: var(--glow-value);
 	}
 
 	.average .label {
