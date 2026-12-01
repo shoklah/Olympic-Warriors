@@ -68,9 +68,9 @@
 	}
 
 	a {
-		/* Equal shares while the names fit; a name wider than its share (« Classement » beside the
-		   Photos tab at 375) keeps its width and the others share the rest. */
-		flex: 1 1 0;
+		flex: 1;
+		/* Four Orbitron names share 375px: no item may push the bar wider than the screen. */
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -111,8 +111,8 @@
 	.name {
 		font-family: var(--font-display);
 		font-weight: 500;
-		font-size: 0.75rem;
-		letter-spacing: 0.12em;
+		font-size: 0.55rem;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		line-height: 1;
 	}

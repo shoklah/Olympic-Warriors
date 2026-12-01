@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { render, screen, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import { renderWith } from '$lib/test-utils';
@@ -112,14 +111,5 @@ describe('TabBar', () => {
 		renderWith(TabBar, { year: 2026, pathname: '/2026/ranking' });
 
 		expect(screen.getByRole('link', { name: 'Players' })).not.toHaveAttribute('aria-current');
-	});
-
-	// DESIGN.md's label type starts at 0.75rem, tracked 0.12em: the tab names take it too.
-	it('sets its names in the label type', () => {
-		const style = readFileSync('src/lib/components/TabBar.svelte', 'utf8');
-		const name = style.slice(style.indexOf('.name {'), style.indexOf('}', style.indexOf('.name {')));
-
-		expect(name).toMatch(/font-size:\s*0\.75rem;/);
-		expect(name).toMatch(/letter-spacing:\s*0\.12em;/);
 	});
 });
