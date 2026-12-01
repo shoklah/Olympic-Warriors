@@ -113,8 +113,9 @@ Above the horizon line the page fades from black through maroon to a burnt `#3c1
 - **Orbitron** (500, 900) for headings, ranks, the countdown, navigation, tabs and labels, uppercased by CSS (the markup keeps sentence case and accents). It has no tabular figures (its `1` is half the width of its other digits), so it never sets a column of numbers.
 - **Figures in columns** (values, differences, times, scores) are **Jost 600 with `tabular-nums`**, in their usual colours and glows (owner, 2026-11-30).
 - **Jost** (variable) for team and player names, prose and forms: Orbitron is too wide and too square for long names on a 375px screen.
-- **Monoton** for `h2` only (« Programme », « Palmarès »), never below 1.8rem, never for anything a reader must parse quickly.
-- `h1` (the discipline or page name) is Orbitron 900 italic, skewed -8°, filled with a sunset gradient (`#fffbe8 → #ffd166 → #ff8a2a → #ffcf8a`) with an orange drop-shadow glow. Every stop meets 7:1 on `bg`. Below 600px it is 2.5rem, the approved prototype's phone size: the clamp's 2.8rem floor broke one-word French titles (« Classement ») mid-word in the 343px column at 375.
+- **Monoton** for `h2` only (« Programme », « Palmarès »), never below 1.8rem, never for anything a reader must parse quickly; its words are spaced 0.3em apart, since its own space runs them together (« PARÉPREUVE »).
+- `h1` and `h2` carry a dark `bg` rim under their glow at every width: the fixed sun's crescent can sit behind a heading, on a phone and behind a long title on a wide screen.
+- `h1` (the discipline or page name) is Orbitron 900 italic, skewed -8°, filled with a sunset gradient (`#fffbe8 → #ffd166 → #ff8a2a → #ffcf8a`) with an orange drop-shadow glow. Every stop meets 7:1 on `bg`. Below 600px it is 2.5rem, the approved prototype's phone size: the clamp's 2.8rem floor broke one-word French titles (« Classement ») mid-word in the 343px column at 375. This is the session's call, awaiting the owner's check on a phone.
 
 All three are OFL fonts from Google Fonts, self-hosted as woff2 under `front/static/fonts/` with `font-display: swap`; Orbitron 900 and Jost are preloaded.
 
@@ -165,7 +166,6 @@ Motion is part of the style, not decoration added on top. All of it sits behind 
 | `--dur-press` | 150ms |
 | `--dur-enter` | 600ms |
 | `--stagger` | 70ms per item |
-| `--dur-ignite` | 700 to 900ms, stepped |
 
 **Slots** (shared components expose them; a theme fills them):
 
@@ -185,7 +185,7 @@ Rows enter by sliding, not scaling, the section change's exit eases in, and the 
 
 **Motion setting.** Motion is on unless the device asks for reduced motion (`prefers-reduced-motion: reduce`) or a logged-in person turns it off on `/account` (owner, 2026-11-30: not in the header). The choice is a `motion` cookie for a year, per device, since stutter belongs to a phone and not to a person, written as `<html data-motion="off">` by `hooks.server.js` (no flash). A visitor who is not logged in relies on the device setting alone. With motion off every slot is skipped and the page shows its final state: the grid still, everything visible, the winner's glow steady. The theme looks the same, it just does not move. A test checks that each theme's animations sit behind that gate.
 
-**Performance floor.** Only the grid moves across a large area, as a composited transform. The sun's bands and the gold glow repaint, both under 400px. No backdrop blur, no WebGL, no animated filters. Ambient animations pause with the tab. Measured on the prototype: 375px, 4× CPU slowdown, scrolling the discipline page: 0 frames over 20ms. The owner checked the grid on an iPhone 16e and an iPhone SE 2nd gen. The export's phone gate was skipped (owner, 2026-12-01: « Skip, continue ») and replaced by the session's own measure on the site's fixtures: 375px, 4× CPU slowdown, frame times sampled with `requestAnimationFrame` while scrolling the discipline page (motion on and off) and `/players`: 0 frames over 20ms. The real-phone check (the page change and the SE's overall smoothness, on the iPhone SE 2nd gen and 16e) is still pending.
+**Performance floor.** Only the grid moves across a large area, as a composited transform. The sun's bands and the gold glow repaint, both under 400px. No backdrop blur, no WebGL, no animated filters. Ambient animations pause with the tab. Measured on the prototype: 375px, 4× CPU slowdown, scrolling the discipline page: 0 frames over 20ms. The owner checked the grid on an iPhone 16e and an iPhone SE 2nd gen. The export's phone gate was skipped (owner, 2026-12-01: « Skip, continue ») and replaced by the session's own measure on the site's fixtures: 375px, 4× CPU slowdown, frame times sampled with `requestAnimationFrame` while scrolling the discipline page (motion on and off) and `/players`: 0 frames over 20ms. The hub's sun is 480px wide, over the 400px floor, and repaints its banded mask on every frame as its bands drift. The real-phone check (the page change, the hub's sun and the SE's overall smoothness, on the iPhone SE 2nd gen and 16e) is still pending.
 
 ## Dark mode
 
