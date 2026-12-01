@@ -204,7 +204,7 @@
 		{/if}
 
 		<div class="actions">
-			<button type="button" on:click={close}>{t('badge.close')}</button>
+			<button type="button" class="button primary" on:click={close}>{t('badge.close')}</button>
 		</div>
 	</div>
 {/if}
@@ -410,26 +410,6 @@
 	.actions {
 		display: flex;
 		justify-content: center;
-	}
-
-	/* A control in the label type, filled amber and dimmed on hover. */
-	.actions button {
-		min-height: 44px;
-		padding: 0 1.25rem;
-		border-radius: var(--radius-pill);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		background: var(--primary);
-		color: var(--on-primary);
-		border: 1px solid var(--primary);
-		cursor: pointer;
-	}
-
-	.actions button:hover {
-		opacity: 0.8;
 	}
 
 	@media (min-width: 1000px) {

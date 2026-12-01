@@ -17,7 +17,7 @@
 <section>
 	<h1>{$page.status}</h1>
 	<p>{message}</p>
-	<a href="/">{t('error.back')}</a>
+	<a class="button primary" href="/">{t('error.back')}</a>
 </section>
 
 <style>
@@ -46,28 +46,18 @@
 		margin: 0;
 	}
 
-	/* The way back, a filled amber button in the controls' label type. */
+	/* The way back, the theme's .button.primary: squarer, taller and wider, with no edge; it
+	   dims on keyboard focus as on hover. */
 	a {
-		background: var(--primary);
-		color: var(--on-primary);
-		font-family: var(--font-display);
-		font-weight: 500;
 		font-size: 0.85rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
 		padding: 0.9rem 2rem;
+		border: none;
 		border-radius: var(--radius);
-		text-decoration: none;
 		transition: opacity 0.2s;
 	}
 
-	a:hover,
 	a:focus-visible {
 		opacity: 0.8;
-		text-decoration: none;
-	}
-
-	a:focus-visible {
 		outline-color: var(--ink);
 	}
 </style>

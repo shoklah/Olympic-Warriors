@@ -418,6 +418,15 @@
 			<div class="variant"><ToolSwitch>Off</ToolSwitch></div>
 		</div>
 	</section>
+
+	<section>
+		<h2>Theme rules</h2>
+		<div class="variants">
+			<div class="variant"><p class="label">.button</p><button type="button" class="button">Outlined</button></div>
+			<div class="variant"><p class="label">.button.primary</p><button type="button" class="button primary">Filled</button></div>
+			<div class="variant"><p class="label">disabled</p><button type="button" class="button" disabled>Disabled</button></div>
+		</div>
+	</section>
 </div>
 
 <style>

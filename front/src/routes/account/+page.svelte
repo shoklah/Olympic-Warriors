@@ -102,7 +102,7 @@
 	{#if registration}
 		<section aria-labelledby="account-registration">
 			<h2 id="account-registration">{t('account.section.registration')}</h2>
-			<a class="pill action" href={registration.href}>{t('account.registrationLink', { year: registration.year })}</a>
+			<a class="button pill action" href={registration.href}>{t('account.registrationLink', { year: registration.year })}</a>
 		</section>
 	{/if}
 
@@ -113,7 +113,7 @@
 			<Avatar photo={profile.photo?.large ?? null} name={profile} />
 			<button
 				type="button"
-				class="pill"
+				class="button pill"
 				aria-haspopup="dialog"
 				bind:this={camera}
 				on:click={() => (editing = true)}>{t('account.photoEdit')}</button
@@ -180,7 +180,7 @@
 			{:else if emailResult?.ok}
 				<p class="saved" id="email-message" tabindex="-1" role="status">{t('account.saved')}</p>
 			{/if}
-			<button class="submit">{t('account.saveEmail')}</button>
+			<button class="button primary submit">{t('account.saveEmail')}</button>
 		</form>
 	</section>
 
@@ -234,7 +234,7 @@
 			{:else if passwordResult?.ok}
 				<p class="saved" id="password-message" tabindex="-1" role="status">{t('account.saved')}</p>
 			{/if}
-			<button class="submit">{t('account.savePassword')}</button>
+			<button class="button primary submit">{t('account.savePassword')}</button>
 		</form>
 	</section>
 	{/if}
@@ -250,7 +250,7 @@
 			{#if motionSaved}
 				<p class="saved" id="motion-message" tabindex="-1" role="status">{t('account.saved')}</p>
 			{/if}
-			<button class="submit">{t('account.motion.save')}</button>
+			<button class="button primary submit">{t('account.motion.save')}</button>
 		</form>
 	</section>
 
@@ -259,7 +259,7 @@
 		<h2 id="account-session">{t('account.section.session')}</h2>
 		<form method="POST" action="/logout">
 			<input type="hidden" name="redirectTo" value="/" />
-			<button class="pill">{t('account.logout')}</button>
+			<button class="button pill">{t('account.logout')}</button>
 		</form>
 	</section>
 	{/if}
@@ -424,40 +424,17 @@
 		font-size: 0.9rem;
 	}
 
-	/* Controls in DESIGN.md's label type. */
-	button,
-	.pill {
-		min-height: 44px;
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		cursor: pointer;
-	}
-
-	/* The filled amber control, dimmed on hover. */
+	/* The theme's .button.primary, squarer and wider, with no edge. */
 	.submit {
 		padding: 0 2rem;
-		background: var(--primary);
-		color: var(--on-primary);
 		border: none;
 		border-radius: var(--radius);
 	}
 
-	.submit:hover {
-		opacity: 0.8;
-	}
-
-	/* Outlined like the header's pills: amber on hover. */
+	/* The theme's .button, quiet like the header's pills: muted on no fill, amber on hover. */
 	.pill {
-		display: inline-flex;
-		align-items: center;
-		text-decoration: none;
 		padding: 0 1.1em;
 		background: transparent;
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius-pill);
 		color: var(--muted);
 	}
 
@@ -468,14 +445,21 @@
 
 	.pill:hover {
 		color: var(--primary);
-		border-color: var(--primary);
 	}
 
 	.danger-zone {
 		border-color: var(--loss);
 	}
 
+	/* DESIGN.md's label type, on the loss colour's edge. */
 	.danger {
+		min-height: 44px;
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
+		cursor: pointer;
 		padding: 0 2rem;
 		background: transparent;
 		border: 1px solid var(--loss);

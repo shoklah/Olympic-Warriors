@@ -463,7 +463,7 @@
 					     disabled button drops focus to <body> while the request runs. -->
 					<button
 						type="button"
-						class="remove"
+						class="button remove"
 						aria-disabled={busy !== null ? 'true' : undefined}
 						on:click={remove}>{t('photo.remove')}</button
 					>
@@ -481,12 +481,13 @@
 		{/if}
 
 		<div class="actions">
-			<button type="button" class="ghost" disabled={busy !== null} on:click={dismiss}
+			<button type="button" class="button ghost" disabled={busy !== null} on:click={dismiss}
 				>{t(locked ? 'photo.close' : 'photo.cancel')}</button
 			>
 			{#if !locked}
 				<button
 					type="button"
+					class="button primary"
 					disabled={!source}
 					aria-disabled={busy !== null ? 'true' : undefined}
 					on:click={save}>{t('photo.save')}</button
@@ -608,12 +609,12 @@
 		margin-bottom: 0.6rem;
 	}
 
-	/* The label is the button: the file input itself stays focusable but unseen. Controls in
-	   the label type, outlined on a line-strong edge and amber on hover; the removal keeps the
-	   loss colour (never amber) and only takes the row hover's fill. */
-	.choose label,
-	.choose button,
-	.actions button {
+	/* The label is the button: the file input itself stays focusable but unseen. It draws the
+	   theme's outlined .button itself, since its hover and disabled states follow the input's.
+	   The other controls are the theme's .button and .button.primary, the outlined ones with
+	   no fill of their own; the removal keeps the loss colour (never amber) and only takes the
+	   row hover's fill. */
+	.choose label {
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
@@ -630,8 +631,12 @@
 		cursor: pointer;
 	}
 
-	.file:not(:disabled) + label:hover,
-	.actions .ghost:not(:disabled):hover {
+	.choose button,
+	.actions .ghost {
+		background: transparent;
+	}
+
+	.file:not(:disabled) + label:hover {
 		color: var(--primary);
 		border-color: var(--primary);
 	}
@@ -685,17 +690,6 @@
 		justify-content: flex-end;
 		gap: 0.6rem;
 		margin-top: 0.6rem;
-	}
-
-	/* Save is the one filled button, amber, dimmed on hover. */
-	.actions button:not(.ghost) {
-		background: var(--primary);
-		border-color: var(--primary);
-		color: var(--on-primary);
-	}
-
-	.actions button:not(.ghost):not(:disabled):not([aria-disabled='true']):hover {
-		opacity: 0.8;
 	}
 
 	@media (min-width: 1000px) {

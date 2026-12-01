@@ -20,10 +20,10 @@
 	<h1>{t('ranking.title')}</h1>
 
 	{#if data.editable && teams.length === 0}
-		<a class="builder-link" href="/{year}/builder" data-slot="push">{t('builder.link')}</a>
+		<a class="button builder-link" href="/{year}/builder" data-slot="push">{t('builder.link')}</a>
 	{/if}
 	{#if data.editable && teams.length > 0}
-		<a class="builder-link" href="/{year}/announce" data-slot="push">{t('announce.link')}</a>
+		<a class="button builder-link" href="/{year}/announce" data-slot="push">{t('announce.link')}</a>
 	{/if}
 
 	<div class="rail" data-rail>
@@ -78,29 +78,14 @@
 		margin: 0 0 0.8rem;
 	}
 
-	/* An organiser's way on, a pill in the controls' label type like the header's login. */
+	/* An organiser's way on, the theme's .button, muted like the header's login. */
 	.builder-link {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
 		margin: 0 0 0.8rem;
-		padding: 0 1.25rem;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius-pill);
 		color: var(--muted);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		text-decoration: none;
 	}
 
 	.builder-link:hover {
 		color: var(--primary);
-		border-color: var(--primary);
-		text-decoration: none;
 	}
 
 	.rail {

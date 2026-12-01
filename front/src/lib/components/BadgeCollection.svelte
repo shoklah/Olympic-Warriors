@@ -298,14 +298,14 @@
 				<!-- No codes: the action puts [], back to the rarest badges. aria-disabled rather
 				     than disabled while saving, so the focused button keeps focus. -->
 				<form method="POST" action="?/showcase" use:enhance={submit}>
-					<button type="submit" class="action" aria-disabled={busy ? 'true' : undefined}
+					<button type="submit" class="button action" aria-disabled={busy ? 'true' : undefined}
 						>{t('showcase.automatic')}</button
 					>
 				</form>
 			{/if}
 		</div>
 	{:else}
-		<button type="button" class="action choose" bind:this={chooseButton} on:click={startSelecting}
+		<button type="button" class="button action choose" bind:this={chooseButton} on:click={startSelecting}
 			>{t('showcase.choose')}</button
 		>
 	{/if}
@@ -397,12 +397,12 @@
 				<span class="visually-hidden">{t('showcase.picked', { n: picks.length, max: SHOWCASE_SIZE })}</span>
 			{/if}
 		</p>
-		<button type="button" class="action" disabled={busy} on:click={cancel}>{t('showcase.cancel')}</button>
+		<button type="button" class="button action" disabled={busy} on:click={cancel}>{t('showcase.cancel')}</button>
 		<form method="POST" action="?/showcase" use:enhance={submit}>
 			{#each picks as code (code)}
 				<input type="hidden" name="codes" value={code} />
 			{/each}
-			<button type="submit" class="action primary" aria-disabled={busy ? 'true' : undefined}
+			<button type="submit" class="button action primary" aria-disabled={busy ? 'true' : undefined}
 				>{t('showcase.save')}</button
 			>
 		</form>
@@ -592,39 +592,10 @@
 
 	/* --- Showcase selection. */
 
-	/* Controls in the label type: outlined on a line-strong edge and amber on hover, Save
-	   filled amber and dimmed on hover. */
+	/* The theme's .button and .button.primary, centred when the picker stretches them, and
+	   fainter when disabled. */
 	.action {
-		display: inline-flex;
-		align-items: center;
 		justify-content: center;
-		min-height: 44px;
-		padding: 0 1.25rem;
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius-pill);
-		background: var(--panel);
-		color: var(--text);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		cursor: pointer;
-	}
-
-	.action:not(.primary):not(:disabled):not([aria-disabled='true']):hover {
-		color: var(--primary);
-		border-color: var(--primary);
-	}
-
-	.action.primary {
-		background: var(--primary);
-		border-color: var(--primary);
-		color: var(--on-primary);
-	}
-
-	.action.primary:not([aria-disabled='true']):hover {
-		opacity: 0.8;
 	}
 
 	.action:disabled,

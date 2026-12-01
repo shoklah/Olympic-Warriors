@@ -87,11 +87,11 @@
 	<div class="actions">
 		<HistoryButtons {canUndo} {canRedo} on:undo on:redo />
 		{#if !proposed}
-			<button type="button" class="submit" disabled={players.length === 0} on:click={() => dispatch('propose')}>{t('builder.propose')}</button>
+			<button type="button" class="button primary submit" disabled={players.length === 0} on:click={() => dispatch('propose')}>{t('builder.propose')}</button>
 		{:else}
-			<button type="button" class="submit" on:click={() => dispatch('reroll')}>{t('builder.reroll')}</button>
+			<button type="button" class="button primary submit" on:click={() => dispatch('reroll')}>{t('builder.reroll')}</button>
 			{#if unplaced.length > 0}
-				<button type="button" class="pill" on:click={() => dispatch('placeNew')}>{t('builder.placeNew')}</button>
+				<button type="button" class="button pill" on:click={() => dispatch('placeNew')}>{t('builder.placeNew')}</button>
 			{/if}
 			<button type="button" class="danger" on:click={() => dispatch('reset')}>{t('builder.reset')}</button>
 		{/if}
@@ -261,10 +261,20 @@
 		align-items: center;
 		gap: 0.5rem;
 	}
-	/* Controls in DESIGN.md's label type: the outlined pill turns amber on hover, the filled
-	   amber button dims. */
+	/* The theme's .button and .button.primary at the toolbars' smaller size, the outlined pill
+	   with no fill of its own, their labels centred when a phone's grid stretches them. */
 	.submit,
-	.pill,
+	.pill {
+		justify-content: center;
+		min-height: 2.25rem;
+		padding: 0.375rem 1.125rem;
+		font-size: 0.75rem;
+	}
+	.pill {
+		background: transparent;
+	}
+	/* The risky one reads as such, in DESIGN.md's label type: no fill, the loss colour (a loss
+	   never turns amber). */
 	.danger {
 		min-height: 2.25rem;
 		font-family: var(--font-display);
@@ -273,34 +283,6 @@
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
 		cursor: pointer;
-	}
-	.submit,
-	.pill {
-		padding: 0.375rem 1.125rem;
-		border-radius: var(--radius-pill);
-		border: 1px solid var(--line-strong);
-		background: transparent;
-		color: var(--text);
-	}
-	.submit {
-		border-color: var(--primary);
-		background: var(--primary);
-		color: var(--on-primary);
-	}
-	.submit:hover:not(:disabled) {
-		opacity: 0.8;
-	}
-	.pill:hover:not(:disabled) {
-		color: var(--primary);
-		border-color: var(--primary);
-	}
-	.submit:disabled,
-	.pill:disabled {
-		opacity: 0.4;
-		cursor: not-allowed;
-	}
-	/* The risky one reads as such: no fill, the loss colour (a loss never turns amber). */
-	.danger {
 		padding: 0 0.5rem;
 		border: 0;
 		background: none;

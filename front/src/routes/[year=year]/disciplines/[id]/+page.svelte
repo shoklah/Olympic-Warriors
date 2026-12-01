@@ -156,7 +156,7 @@
 								value={entry.points ?? ''}
 							/>
 						{/if}
-						<button aria-describedby="entry-label-{entry.id}">{t('orga.save')}</button>
+						<button class="button" aria-describedby="entry-label-{entry.id}">{t('orga.save')}</button>
 						{#if errorFor('result', entry.id)}
 							<p class="error" role="alert">{t(errorFor('result', entry.id))}</p>
 						{/if}
@@ -216,7 +216,7 @@
 						{:else if closable}
 							<form method="POST" action="?/close" use:enhance>
 								<input type="hidden" name="round" value={round.id} />
-								<button class="close">{t('orga.closeRound')}</button>
+								<button class="button close">{t('orga.closeRound')}</button>
 							</form>
 						{:else}
 							<span class="label" class:todo={count.left > 0}>
@@ -490,27 +490,10 @@
 		padding: 0 0.6rem;
 	}
 
-	/* Controls in the label type, on a line-strong edge, amber on hover. */
+	/* The theme's .button, with no fill of its own on the panel. */
 	.result-line button,
 	.close {
-		min-height: 44px;
-		padding: 0 1.25rem;
-		border-radius: var(--radius-pill);
 		background: transparent;
-		color: var(--text);
-		border: 1px solid var(--line-strong);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		cursor: pointer;
-	}
-
-	.result-line button:hover,
-	.close:hover {
-		color: var(--primary);
-		border-color: var(--primary);
 	}
 
 	.result-line .error {

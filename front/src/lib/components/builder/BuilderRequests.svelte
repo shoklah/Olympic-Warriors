@@ -100,7 +100,7 @@
 		<div class="actions">
 			<HistoryButtons {canUndo} {canRedo} on:undo on:redo />
 			{#if summary.clear > 0}
-				<button type="button" class="submit" on:click={confirmClear}>{t('builder.requests.confirmClear', { n: summary.clear })}</button>
+				<button type="button" class="button primary submit" on:click={confirmClear}>{t('builder.requests.confirmClear', { n: summary.clear })}</button>
 			{/if}
 		</div>
 		<span class="sep" aria-hidden="true"></span>
@@ -268,23 +268,13 @@
 	.tag.zero {
 		font-weight: 400;
 	}
-	/* The filled amber control, in DESIGN.md's label type, dimmed on hover. */
+	/* The theme's .button.primary at the toolbars' smaller size, its label centred when a phone's
+	   grid stretches it. */
 	.submit {
+		justify-content: center;
 		min-height: 2.25rem;
 		padding: 0.375rem 1.125rem;
-		border-radius: var(--radius-pill);
-		border: 1px solid var(--primary);
-		background: var(--primary);
-		color: var(--on-primary);
-		font-family: var(--font-display);
-		font-weight: 500;
 		font-size: 0.75rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		cursor: pointer;
-	}
-	.submit:hover {
-		opacity: 0.8;
 	}
 	.grid {
 		display: grid;

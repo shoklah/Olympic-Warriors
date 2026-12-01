@@ -189,7 +189,7 @@
 		<div class="swap">
 			<button
 				type="button"
-				class="primary"
+				class="button primary"
 				disabled={swapReason !== null}
 				aria-describedby={swapReason ? 'swap-reason' : undefined}
 				on:click={() => dispatch('swap', { a: player.id, b: other.id })}
@@ -273,12 +273,12 @@
 
 		<div class="actions">
 			{#if comparing}
-				<button type="button" class="ghost" data-compare-action on:click={openPicker}>{t('builder.compare.change')}</button>
-				<button type="button" class="ghost" on:click={() => dispatch('uncompare')}>{t('builder.compare.close')}</button>
+				<button type="button" class="button ghost" data-compare-action on:click={openPicker}>{t('builder.compare.change')}</button>
+				<button type="button" class="button ghost" on:click={() => dispatch('uncompare')}>{t('builder.compare.close')}</button>
 			{:else if !picking}
-				<button type="button" class="ghost" data-compare-action on:click={openPicker}>{t('builder.compare.open')}</button>
+				<button type="button" class="button ghost" data-compare-action on:click={openPicker}>{t('builder.compare.open')}</button>
 			{/if}
-			<button type="button" on:click={close}>{t('builder.preview.close')}</button>
+			<button type="button" class="button primary" on:click={close}>{t('builder.preview.close')}</button>
 		</div>
 	</div>
 {/if}
@@ -572,27 +572,9 @@
 		gap: 0.375rem;
 		margin-top: 1rem;
 	}
+	/* The theme's .button.primary at the builder's smaller label, like the toolbars behind the sheet. */
 	.swap button.primary {
-		/* The builder's pill buttons, like the toolbars behind the sheet. */
-		min-height: 44px;
-		padding: 0 1.25rem;
-		border-radius: var(--radius-pill);
-		font-family: var(--font-display);
-		font-weight: 500;
 		font-size: 0.75rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		background: var(--primary);
-		color: var(--on-primary);
-		border: 1px solid var(--primary);
-		cursor: pointer;
-	}
-	.swap button.primary:hover:not(:disabled) {
-		opacity: 0.8;
-	}
-	.swap button.primary:disabled {
-		opacity: 0.4;
-		cursor: not-allowed;
 	}
 	.reason {
 		margin: 0;
@@ -614,33 +596,13 @@
 	.effect li.bad {
 		color: var(--loss);
 	}
-	/* The builder's pill buttons in DESIGN.md's label type: « Fermer » filled amber and dimmed
-	   on hover, the compare buttons outlined and amber on hover. */
+	/* The theme's .button and .button.primary at the builder's smaller label: « Fermer » filled
+	   amber, the compare buttons outlined with no fill of their own. */
 	.actions button {
-		min-height: 44px;
-		padding: 0 1.25rem;
-		border-radius: var(--radius-pill);
-		font-family: var(--font-display);
-		font-weight: 500;
 		font-size: 0.75rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		background: var(--primary);
-		color: var(--on-primary);
-		border: 1px solid var(--primary);
-		cursor: pointer;
-	}
-	.actions button:not(.ghost):hover {
-		opacity: 0.8;
 	}
 	.actions button.ghost {
 		background: transparent;
-		color: var(--text);
-		border-color: var(--line-strong);
-	}
-	.actions button.ghost:hover {
-		color: var(--primary);
-		border-color: var(--primary);
 	}
 	.sports .sport {
 		display: block;

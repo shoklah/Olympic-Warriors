@@ -109,7 +109,7 @@
 					<!-- An organiser has an account page like any player: the same link, beside the
 					     ORGA pill (its own row in the phone menu), never inside it. -->
 					<div class="account">
-						{#if canRegister}<a class="register" href="/register">{t('nav.register')}</a>{/if}
+						{#if canRegister}<a class="button register" href="/register">{t('nav.register')}</a>{/if}
 						<a class="who" href="/account" aria-label={accountName}>
 							<Avatar photo={smallPhoto} name={me} size="1.5rem" />
 							<span class="name">{me.first_name || t('account.title')}</span>
@@ -120,7 +120,7 @@
 				<form method="POST" action="/logout" class="orga">
 					<input type="hidden" name="redirectTo" value={here} />
 					<!-- The accessible name must contain the visible text (WCAG 2.5.3). -->
-					<button aria-label="{t('orga.pill')} · {t('orga.logout')}">
+					<button class="button primary" aria-label="{t('orga.pill')} · {t('orga.logout')}">
 						<span class="who">
 							<span class="pill">{t('orga.pill')}</span>
 						</span>
@@ -130,7 +130,7 @@
 			{:else if me}
 				<!-- A logged-in player: the way to their account page, and the way out beside it. -->
 				<div class="account">
-					{#if canRegister}<a class="register" href="/register">{t('nav.register')}</a>{/if}
+					{#if canRegister}<a class="button register" href="/register">{t('nav.register')}</a>{/if}
 					<a class="who" href="/account" aria-label={accountName}>
 						<Avatar photo={smallPhoto} name={me} size="1.5rem" />
 						<span class="name">{me.first_name || t('account.title')}</span>
@@ -149,7 +149,7 @@
 				</div>
 			{:else}
 				<!-- Same slot as the pills: a visitor gets the way in, anyone logged in the way out. -->
-				<a class="login" href="/login">{t('header.login')}</a>
+				<a class="button login" href="/login">{t('header.login')}</a>
 			{/if}
 			<!-- A plain POST (no use:enhance): the redirect reloads the page in the new language. -->
 			<form method="POST" action="/lang" class="lang" aria-label={t('header.language')}>
@@ -223,9 +223,6 @@
 	   line-strong hairline; hover lights them amber. Each sets its own box. */
 	select,
 	.lang button,
-	.orga button,
-	.account a.register,
-	.login,
 	.menu-label,
 	.account .logout {
 		font-family: var(--font-display);
@@ -318,20 +315,9 @@
 		margin: 0;
 	}
 
-	/* The organiser's mode, on: the one filled control of the bar. */
+	/* The organiser's mode, on: the one filled control of the bar (the theme's .button.primary). */
 	.orga button {
-		min-height: 44px;
 		padding: 0 1em;
-		background: var(--primary);
-		color: var(--on-primary);
-		border: 1px solid var(--primary);
-		border-radius: var(--radius-pill);
-		cursor: pointer;
-	}
-
-	/* A filled amber control dims on hover. */
-	.orga button:hover {
-		opacity: 0.8;
 	}
 
 	.who {
@@ -381,22 +367,16 @@
 		outline-offset: 2px;
 	}
 
+	/* The theme's .button, quiet: muted on no fill, amber on hover. */
 	.account a.register {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
 		padding: 0 1em;
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius-pill);
+		background: transparent;
 		color: var(--muted);
-		text-decoration: none;
 		white-space: nowrap;
 	}
 
 	.account a.register:hover {
 		color: var(--primary);
-		border-color: var(--primary);
-		text-decoration: none;
 	}
 
 	.account a.register:focus-visible {
@@ -415,21 +395,15 @@
 		display: flex;
 	}
 
+	/* The theme's .button, quiet: muted on no fill, amber on hover. */
 	.login {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
 		padding: 0 1em;
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius-pill);
+		background: transparent;
 		color: var(--muted);
-		text-decoration: none;
 	}
 
 	.login:hover {
 		color: var(--primary);
-		border-color: var(--primary);
-		text-decoration: none;
 	}
 
 	.login:focus-visible {

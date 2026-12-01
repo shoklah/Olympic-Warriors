@@ -32,7 +32,7 @@
 			aria-describedby={form?.error ? 'forgot-error' : undefined}
 		/>
 
-		<button class="submit">{t('forgot.submit')}</button>
+		<button class="button primary submit">{t('forgot.submit')}</button>
 		<a class="quiet-link" href="/login">{t('forgot.back')}</a>
 	</form>
 {/if}
@@ -110,25 +110,13 @@
 		border-bottom-color: var(--loss);
 	}
 
-	/* The filled amber control: DESIGN.md's label type, dims on hover. */
+	/* The theme's .button.primary, squarer and wider, with no edge. */
 	.submit {
-		background: var(--primary);
-		color: var(--on-primary);
-		font-family: var(--font-display);
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		min-height: 44px;
 		padding: 0 2rem;
 		border: none;
 		border-radius: var(--radius);
 		font-size: 0.85rem;
-		cursor: pointer;
 		transition: opacity 0.2s;
-	}
-
-	.submit:hover {
-		opacity: 0.8;
 	}
 
 	@media (max-width: 599.98px) {

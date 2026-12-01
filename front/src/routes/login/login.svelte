@@ -40,7 +40,7 @@
 
     <input type="hidden" name="next" value={next}>
 
-    <button>{t('login.submit')}</button>
+    <button class="button primary">{t('login.submit')}</button>
     <a class="quiet-link" href="/forgot">{t('login.forgot')}</a>
 </form>
 
@@ -115,25 +115,13 @@
         border-bottom-color: var(--loss);
     }
 
-    /* The filled amber control: DESIGN.md's label type, dims on hover. */
+    /* The theme's .button.primary, squarer and wider, with no edge. */
     button {
-        background: var(--primary);
-        color: var(--on-primary);
-        font-family: var(--font-display);
-        font-weight: 500;
-        text-transform: uppercase;
-        letter-spacing: .12em;
-        min-height: 44px;
         padding: 0 2rem;
         border: none;
         border-radius: var(--radius);
         font-size: .85rem;
-        cursor: pointer;
         transition: opacity 0.2s;
-    }
-
-    button:hover {
-        opacity: .8;
     }
 
     @media (max-width: 599.98px) {

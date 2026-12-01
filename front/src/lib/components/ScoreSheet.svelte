@@ -94,8 +94,8 @@
 			{/if}
 
 			<div class="actions">
-				<button type="button" class="ghost" on:click={close}>{t('orga.cancel')}</button>
-				<button type="submit">{t('orga.save')}</button>
+				<button type="button" class="button ghost" on:click={close}>{t('orga.cancel')}</button>
+				<button type="submit" class="button primary">{t('orga.save')}</button>
 			</div>
 		</form>
 	</div>
@@ -204,36 +204,9 @@
 		gap: 0.6rem;
 	}
 
-	/* Controls in the label type: the save filled amber, cancel on a line-strong edge. */
-	.actions button {
-		min-height: 44px;
-		padding: 0 1.25rem;
-		border-radius: var(--radius-pill);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		background: var(--primary);
-		color: var(--on-primary);
-		border: 1px solid var(--primary);
-		cursor: pointer;
-	}
-
-	/* A filled amber control dims on hover. */
-	.actions button:not(.ghost):hover {
-		opacity: 0.8;
-	}
-
+	/* The theme's .button: the save filled amber, cancel outlined with no fill of its own. */
 	.actions .ghost {
 		background: transparent;
-		color: var(--text);
-		border-color: var(--line-strong);
-	}
-
-	.actions .ghost:hover {
-		color: var(--primary);
-		border-color: var(--primary);
 	}
 
 	@media (min-width: 1000px) {

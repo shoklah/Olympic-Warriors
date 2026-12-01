@@ -130,6 +130,16 @@ describe('catalog page', () => {
 		expect(section('TabBar').getByRole('link', { name: 'Photos' })).toBeInTheDocument();
 	});
 
+	it("shows the theme's button: outlined, filled and disabled", () => {
+		visit();
+
+		const buttons = section('Theme rules').getAllByRole('button');
+		const plain = buttons.filter((b) => b.matches('.button:not(.primary):not(:disabled)'));
+		expect(plain.length).toBeGreaterThan(0);
+		expect(buttons.filter((b) => b.matches('.button.primary')).length).toBeGreaterThan(0);
+		expect(buttons.filter((b) => b.matches('.button:disabled')).length).toBeGreaterThan(0);
+	});
+
 	it('shows the BuilderTeams too-few error', () => {
 		visit();
 

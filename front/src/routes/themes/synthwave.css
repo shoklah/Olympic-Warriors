@@ -167,6 +167,42 @@ h2 {
 	border-bottom-color: var(--primary);
 }
 
+/* The controls' look (DESIGN.md's label type, its box in styles.css): `.button` is the outlined
+   pill, amber on hover; `.button.primary` the filled amber one, dimmed on hover. Every state sits
+   in :where(), so each rule stays at 0,1,0 and a component's own rule wins. */
+.button {
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius-pill);
+	background: var(--panel);
+	color: var(--text);
+	font-family: var(--font-display);
+	font-weight: 500;
+	font-size: 0.8rem;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+.button:where(.primary) {
+	border-color: var(--primary);
+	background: var(--primary);
+	color: var(--on-primary);
+}
+
+.button:where(:not(.primary)):where(:hover:not(:disabled, [aria-disabled='true'])) {
+	color: var(--primary);
+	border-color: var(--primary);
+}
+
+.button:where(.primary):where(:hover:not(:disabled, [aria-disabled='true'])) {
+	opacity: 0.8;
+}
+
+.button:where(:disabled, [aria-disabled='true']) {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
 @media (max-width: 599.98px) {
 	/* The phone's header bar and hub hero (see :root). */
 	:root {

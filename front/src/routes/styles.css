@@ -38,7 +38,8 @@ a {
 	text-decoration: none;
 }
 
-a:hover {
+/* A link drawn as a button (`.button`) never underlines. */
+a:where(:not(.button)):hover {
 	text-decoration: underline;
 }
 
@@ -73,6 +74,14 @@ button:focus:not(:focus-visible) {
 	text-decoration-color: var(--accent);
 	text-decoration-thickness: 1px;
 	text-underline-offset: 0.22em;
+}
+
+/* The controls' box; their look is the theme's (themes/synthwave.css). */
+.button {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 1.25rem;
 }
 
 .dimmed {

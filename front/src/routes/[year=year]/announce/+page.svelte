@@ -150,7 +150,7 @@
 
 	{#if teams.length === 0}
 		<p class="notice empty">{t('announce.empty')}</p>
-		<a class="pill-link" href="/{year}/builder">{t('builder.link')}</a>
+		<a class="button pill-link" href="/{year}/builder">{t('builder.link')}</a>
 	{:else}
 		<div class="controls">
 			<label class="check" for="announce-photos">
@@ -164,7 +164,7 @@
 					<option value="en">English</option>
 				</select>
 			</label>
-			<button type="button" class="submit" disabled={waiting} aria-disabled={busy ? 'true' : undefined} on:click={downloadAll}>{t('announce.all')}</button>
+			<button type="button" class="button primary submit" disabled={waiting} aria-disabled={busy ? 'true' : undefined} on:click={downloadAll}>{t('announce.all')}</button>
 		</div>
 		{#if photos}<p class="hint" role="note">{t('announce.photos.notice')}</p>{/if}
 		{#if failed}<p class="error" role="alert">{t('announce.failed')}</p>{/if}
@@ -174,7 +174,7 @@
 			<h2 id="poster-title">{t('announce.poster.heading')}</h2>
 			<!-- svelte-ignore a11y-no-interactive-element-to-noninteractive-role -->
 			<canvas class="preview poster" width="1600" height="1100" bind:this={posterCanvas} role="img" aria-label={t('announce.poster.alt')}></canvas>
-			<button type="button" class="pill" disabled={waiting} aria-disabled={busy ? 'true' : undefined} on:click={downloadPoster}>{t('announce.poster.download')}</button>
+			<button type="button" class="button pill" disabled={waiting} aria-disabled={busy ? 'true' : undefined} on:click={downloadPoster}>{t('announce.poster.download')}</button>
 		</section>
 
 		<section aria-labelledby="cards-title">
@@ -184,7 +184,7 @@
 					<li>
 						<!-- svelte-ignore a11y-no-interactive-element-to-noninteractive-role -->
 						<canvas class="preview card" width="1080" height="1080" bind:this={cardCanvases[i]} role="img" aria-label={t('announce.card.alt', { name: team.name })}></canvas>
-						<button type="button" class="pill" disabled={waiting} aria-disabled={busy ? 'true' : undefined} on:click={() => downloadCard(i)}>{t('announce.card.download', { name: team.name })}</button>
+						<button type="button" class="button pill" disabled={waiting} aria-disabled={busy ? 'true' : undefined} on:click={() => downloadCard(i)}>{t('announce.card.download', { name: team.name })}</button>
 					</li>
 				{/each}
 			</ul>
@@ -287,43 +287,10 @@
 		margin: 0 0 1rem;
 		text-shadow: var(--shadow-on-scene);
 	}
-	/* Controls in DESIGN.md's label type: the outlined pills (on a panel's fill, over the scene)
-	   turn amber on hover, the filled amber button dims. */
+	/* The theme's .button and .button.primary, at the start of their grid cell. */
 	.submit,
 	.pill,
 	.pill-link {
 		justify-self: start;
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		padding: 0 1.25rem;
-		border-radius: var(--radius-pill);
-		border: 1px solid var(--line-strong);
-		background: var(--panel);
-		color: var(--text);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		cursor: pointer;
-	}
-	.submit {
-		border-color: var(--primary);
-		background: var(--primary);
-		color: var(--on-primary);
-	}
-	.submit:hover:not(:disabled):not([aria-disabled='true']) {
-		opacity: 0.8;
-	}
-	:is(.pill, .pill-link):hover:not(:disabled):not([aria-disabled='true']) {
-		color: var(--primary);
-		border-color: var(--primary);
-		text-decoration: none;
-	}
-	button:disabled,
-	button[aria-disabled='true'] {
-		opacity: 0.4;
-		cursor: not-allowed;
 	}
 </style>

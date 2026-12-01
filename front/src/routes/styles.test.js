@@ -193,6 +193,30 @@ const rule = (selector, source = css) => {
 	return source.slice(source.indexOf('{', at) + 1, source.indexOf('}', at));
 };
 
+/** Every selector of `source`, at-rules' inner rules included, one per comma-separated part. */
+const ruleSelectors = (source) =>
+	[...source.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]+)\{/g)]
+		.map((m) => m[1].trim())
+		.filter((head) => !head.startsWith('@'))
+		.flatMap((head) => head.split(/,(?![^(]*\))/).map((part) => part.trim().replace(/\s+/g, ' ')));
+
+/** [ids, classes, types] of a selector; `:where(...)` counts nothing, `:not`/`:is` count their arguments. */
+const specificity = (selector) => {
+	let rest = selector;
+	for (let at = rest.indexOf(':where('); at !== -1; at = rest.indexOf(':where(')) {
+		let depth = 0;
+		let end = at + ':where'.length;
+		for (; end < rest.length; end++) {
+			if (rest[end] === '(') depth++;
+			else if (rest[end] === ')' && --depth === 0) break;
+		}
+		rest = rest.slice(0, at) + rest.slice(end + 1);
+	}
+	rest = rest.replace(/::[\w-]+/g, '');
+	const count = (pattern) => rest.match(pattern)?.length ?? 0;
+	return [count(/#[\w-]+/g), count(/\.[\w-]+|\[[^\]]*\]|:(?!not\(|is\()[\w-]+/g), count(/(^|[\s>+~(,])[a-z][\w-]*/gi)];
+};
+
 // Hugo, 2026-09-24: no underline at rest on links among text; the underline shows on hover
 // and keyboard focus only. A known WCAG 1.4.1 gap on touch screens, documented in the
 // accent cues spec.
@@ -241,13 +265,36 @@ describe('component style blocks', () => {
 		.map((path) => [path, readFileSync(`src/${path}`, 'utf8').match(/<style>([\s\S]*?)<\/style>/)?.[1]])
 		.filter(([, css]) => css);
 
-	// The announce page's downloads are locked by `aria-disabled` while one runs (focus stays on
-	// them): a hover rule of theirs skips that state as well as `:disabled`.
-	it('lights no busy download of the announce page on hover', () => {
-		const [, css] = files.find(([path]) => path === 'routes/[year=year]/announce/+page.svelte');
-		const hovers = (css.match(/[^{}]*:hover[^{}]*\{/g) ?? []).filter((s) => /\.(submit|pill)/.test(s));
-		expect(hovers.length).toBeGreaterThan(0);
-		expect(hovers.filter((s) => !s.includes(":not([aria-disabled='true'])"))).toEqual([]);
+	// A button locked by `aria-disabled` while a request runs (focus stays on it), like the announce
+	// page's downloads, never lights up under the pointer, nor does a `:disabled` one.
+	it('the theme button never lights up when disabled', () => {
+		const hovers = ruleSelectors(theme).filter((s) => s.startsWith('.button') && s.includes(':hover'));
+		expect(hovers).toHaveLength(2);
+		expect(hovers.filter((s) => !s.includes(":not(:disabled, [aria-disabled='true'])"))).toEqual([]);
+		const [outlined] = hovers.filter((s) => !s.includes('.button:where(.primary)'));
+		expect(outlined).toContain(':not(.primary)');
+		const filled = rule(hovers.find((s) => s.includes('.button:where(.primary)')), theme);
+		expect(filled).toMatch(/opacity:/);
+		expect(filled).not.toMatch(/(^|[\s;])color:/);
+	});
+
+	// A link drawn as a button never takes the global link underline on hover.
+	it('underlines no link drawn as a button', () => {
+		expect(rule('a:where(:not(.button)):hover')).toMatch(/text-decoration:\s*underline;/);
+		expect(() => rule('a:hover')).toThrow();
+	});
+
+	// The shared rules wrap their states in :where(), so any component's scoped rule (0,2,0 at
+	// least) beats them whatever the order the stylesheets load in.
+	it('shared rules stay at 0,1,0', () => {
+		const shared = [theme, css]
+			.flatMap(ruleSelectors)
+			.filter((s) => /^\.(button|panel|meter|sheet|field|ranked-value)\b/.test(s) || s.includes('.ranked-value'));
+		expect(shared.some((s) => s.startsWith('.button'))).toBe(true);
+		for (const selector of shared) {
+			const expected = selector === '.ranked-row:where(.gold) .ranked-value' ? [0, 2, 0] : [0, 1, 0];
+			expect(specificity(selector), selector).toEqual(expected);
+		}
 	});
 
 	// The theme draws the focus ring and a text field's focus once; a component keeps only

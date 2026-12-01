@@ -94,7 +94,7 @@
 				<p data-testid="username">
 					{t('claim.username')} <strong bind:this={usernameElement}>{data.username}</strong>
 				</p>
-				<button type="button" class="copy" aria-label={t('claim.copyUsername')} on:click={copyUsername}>
+				<button type="button" class="button copy" aria-label={t('claim.copyUsername')} on:click={copyUsername}>
 					{t('claim.copy')}
 				</button>
 			</div>
@@ -148,7 +148,7 @@
 			/>
 		</div>
 
-		<button class="submit">{t(submitKey)}</button>
+		<button class="button primary submit">{t(submitKey)}</button>
 	</form>
 {/if}
 
@@ -224,27 +224,15 @@
 		-webkit-user-select: all;
 	}
 
-	/* An outlined control, like the header's login pill: amber on hover. */
+	/* The theme's .button, quiet like the header's login pill: muted on no fill, amber on hover. */
 	.copy {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
 		padding: 0 1.1em;
 		background: transparent;
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius-pill);
 		color: var(--muted);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		cursor: pointer;
 	}
 
 	.copy:hover {
 		color: var(--primary);
-		border-color: var(--primary);
 	}
 
 	.copy-status {
@@ -292,25 +280,13 @@
 		border-bottom-color: var(--loss);
 	}
 
-	/* The filled amber control: DESIGN.md's label type, dims on hover. */
+	/* The theme's .button.primary, squarer and wider, with no edge. */
 	.submit {
-		background: var(--primary);
-		color: var(--on-primary);
-		font-family: var(--font-display);
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		min-height: 44px;
 		padding: 0 2rem;
 		border: none;
 		border-radius: var(--radius);
 		font-size: 0.85rem;
-		cursor: pointer;
 		transition: opacity 0.2s;
-	}
-
-	.submit:hover {
-		opacity: 0.8;
 	}
 
 	@media (max-width: 599.98px) {

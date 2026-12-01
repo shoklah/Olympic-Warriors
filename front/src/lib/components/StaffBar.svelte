@@ -22,7 +22,7 @@
 	<form method="POST" action="?/reveal" use:enhance>
 		<input type="hidden" name="discipline" value={disciplineId} />
 		<input type="hidden" name="reveal_score" value={revealed ? 'false' : 'true'} />
-		<button>{revealed ? t('orga.hide') : t('orga.reveal')}</button>
+		<button class="button">{revealed ? t('orga.hide') : t('orga.reveal')}</button>
 	</form>
 	{#if error}
 		<p class="error" role="alert">{t(error)}</p>
@@ -70,25 +70,9 @@
 		margin: 0;
 	}
 
-	/* A control in the label type, on a line-strong edge, amber on hover. */
+	/* The theme's .button, with no fill of its own on the bar's panel. */
 	button {
-		min-height: 44px;
-		padding: 0 1.25rem;
-		border-radius: var(--radius-pill);
 		background: transparent;
-		color: var(--text);
-		border: 1px solid var(--line-strong);
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 0.8rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		cursor: pointer;
-	}
-
-	button:hover {
-		color: var(--primary);
-		border-color: var(--primary);
 	}
 
 	.error {
