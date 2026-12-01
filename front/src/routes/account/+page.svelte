@@ -312,12 +312,14 @@
 		overflow-wrap: anywhere;
 	}
 
+	/* Each section is a panel over the scene (DESIGN.md: every form). */
 	section {
 		margin: 0 0 1rem;
-		padding: 16px;
-		background: var(--bg-raised);
-		border: 1px solid var(--line);
+		padding: 16px 18px;
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
 	}
 
 	h2 {
@@ -359,7 +361,7 @@
 		background: transparent;
 		color: var(--text);
 		border: 0;
-		border-bottom: 2px solid var(--line);
+		border-bottom: 2px solid var(--line-strong);
 		width: 100%;
 		padding: 0.5rem 0.25rem;
 		font-family: inherit;
@@ -368,9 +370,13 @@
 		transition: border-color 0.2s;
 	}
 
+	input::placeholder {
+		color: var(--muted);
+	}
+
 	input:focus-visible {
 		outline: none;
-		border-bottom-color: var(--accent);
+		border-bottom-color: var(--primary);
 	}
 
 	input.invalid,
@@ -412,11 +418,15 @@
 		font-size: 0.9rem;
 	}
 
-	button {
+	/* Controls in DESIGN.md's label type. */
+	button,
+	.pill {
 		min-height: 44px;
 		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.1em;
+		font-weight: 500;
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
 		cursor: pointer;
 	}
 
@@ -425,10 +435,11 @@
 		outline-offset: 2px;
 	}
 
+	/* The filled amber control, dimmed on hover. */
 	.submit {
 		padding: 0 2rem;
-		background: var(--accent);
-		color: var(--bg);
+		background: var(--primary);
+		color: var(--on-primary);
 		border: none;
 		border-radius: var(--radius);
 	}
@@ -437,29 +448,31 @@
 		opacity: 0.8;
 	}
 
-	/* Quiet like the header's pills. */
+	/* Outlined like the header's pills: amber on hover. */
 	.pill {
 		display: inline-flex;
 		align-items: center;
 		text-decoration: none;
-		padding: 0 0.9em;
+		padding: 0 1.1em;
 		background: transparent;
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius-pill);
 		color: var(--muted);
 	}
 
-	/* A way somewhere, not a status tag: in the accent, like the page's other actions. */
+	/* A way somewhere, not a status tag: in the text colour, so it reads as the section's action. */
 	.pill.action {
-		padding: 0.45em 1.1em;
-		border-color: var(--accent);
-		color: var(--accent);
-		font-weight: 600;
+		color: var(--text);
 	}
 
 	.pill:hover {
-		color: var(--accent);
-		border-color: var(--accent);
+		color: var(--primary);
+		border-color: var(--primary);
+	}
+
+	.pill:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 
 	.danger-zone {
@@ -474,12 +487,18 @@
 		color: var(--loss);
 	}
 
+	/* A loss never turns amber: it fills in its own colour. */
 	.danger:hover {
 		background: var(--loss);
-		color: var(--bg);
+		color: var(--on-primary);
 	}
 
 	.danger:focus-visible {
 		outline-color: var(--loss);
+	}
+	@media (max-width: 599.98px) {
+		section {
+			padding: 12px;
+		}
 	}
 </style>

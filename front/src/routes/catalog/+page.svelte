@@ -228,6 +228,19 @@
 					/>
 				</div>
 			{/each}
+			<div class="variant">
+				<p class="label">refused</p>
+				<PasswordLinkForm
+					data={{ state: 'ready', first_name: 'Léa', username: 'leamartin' }}
+					form={{ password: ['claim.error.password_too_short'], confirmation: ['claim.error.mismatch'] }}
+					action="claim"
+					prefix="catalog-refused"
+					titleKey="claim.title"
+					greetingKey="claim.greeting"
+					submitKey="claim.submit"
+					invalidKey="claim.invalidLink"
+				/>
+			</div>
 		</div>
 	</section>
 

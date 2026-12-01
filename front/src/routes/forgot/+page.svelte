@@ -36,14 +36,20 @@
 {/if}
 
 <style>
+	/* A panel over the scene (DESIGN.md: every form), the confirmation too. */
 	form,
 	.notice {
-		width: min(30rem, 80vw);
+		width: min(30rem, 100% - 2rem);
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		margin: 5rem auto;
 		gap: 2rem;
+		padding: 2rem 1.5rem;
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
 	}
 
 	h1,
@@ -67,7 +73,7 @@
 		background: transparent;
 		color: var(--text);
 		border: 0;
-		border-bottom: 2px solid var(--line);
+		border-bottom: 2px solid var(--line-strong);
 		width: 100%;
 		padding: 0.5rem 1rem;
 		font-family: inherit;
@@ -76,9 +82,13 @@
 		transition: border-color 0.2s;
 	}
 
+	input::placeholder {
+		color: var(--muted);
+	}
+
 	input:focus-visible {
 		outline: none;
-		border-bottom-color: var(--accent);
+		border-bottom-color: var(--primary);
 	}
 
 	input[aria-invalid='true'],
@@ -86,26 +96,36 @@
 		border-bottom-color: var(--loss);
 	}
 
+	/* The filled amber control: DESIGN.md's label type, dims on hover. */
 	.submit {
-		background: var(--accent);
-		color: var(--bg);
+		background: var(--primary);
+		color: var(--on-primary);
 		font-family: var(--font-display);
-		letter-spacing: 0.15em;
-		padding: 0.7rem 3rem;
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
+		min-height: 44px;
+		padding: 0 2rem;
 		border: none;
 		border-radius: var(--radius);
-		font-size: 1.2rem;
+		font-size: 0.85rem;
 		cursor: pointer;
 		transition: opacity 0.2s;
 	}
 
-	.submit:hover,
-	.submit:focus-visible {
+	.submit:hover {
 		opacity: 0.8;
 	}
 
 	.submit:focus-visible {
-		outline: 2px solid var(--ink);
+		outline: 2px solid var(--accent);
 		outline-offset: 2px;
+	}
+
+	@media (max-width: 599.98px) {
+		form,
+		.notice {
+			padding: 1.5rem 1rem;
+		}
 	}
 </style>

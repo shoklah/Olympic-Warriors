@@ -2,28 +2,24 @@
     export let form;
     // Where to go after logging in (a local path, validated again by the action).
     export let next = '';
-    import { fly } from "svelte/transition";
-    import {slide} from "svelte/transition";
-    import {cubicOut, quintOut} from "svelte/easing";
     import { useT } from '$lib/i18n';
 
     const t = useT();
 </script>
 
 <!-- A plain POST: the redirect reloads the page so the root layout resolves the organiser and me from the new cookie. -->
-<form method="POST" action="?/login"
-      in:fly={{ delay: 200, x: -200, duration: 300, easing: cubicOut }}>
+<form method="POST" action="?/login">
 
     <h1>{t('login.title')}</h1>
 
     {#if next === '/register'}<p class="note">{t('login.registerNote')}</p>{/if}
 
     <!-- The action's message is English by construction (API and server code); the visitor gets the dictionary line. -->
-    {#if form?.error }<p class="error" transition:slide={{ duration: 800, easing: quintOut }}>
+    {#if form?.error }<p class="error">
         {t(form.throttled ? 'login.throttled' : 'login.failed')}
     </p>{/if}
 
-    {#if form?.missing && form?.missing.username}<p class="error" id="username-error" transition:slide={{ duration: 800, easing: quintOut }}>
+    {#if form?.missing && form?.missing.username}<p class="error" id="username-error">
         {t('login.missing')}
     </p>{/if}
     <input name="username" placeholder={t('login.username')} value={form?.username ?? ''}
@@ -31,7 +27,7 @@
            aria-invalid={form?.missing?.username ? 'true' : undefined}
            aria-describedby={form?.missing?.username ? 'username-error' : undefined} autofocus>
 
-    {#if form?.missing && form?.missing.password}<p class="error" id="password-error" transition:slide={{ duration: 800, easing: quintOut }}>
+    {#if form?.missing && form?.missing.password}<p class="error" id="password-error">
         {t('login.missing')}
     </p>{/if}
     <input type="password" name="password" placeholder={t('login.password')}
@@ -65,20 +61,26 @@
         text-align: center;
     }
 
+    /* A panel over the scene (DESIGN.md: every form). */
     form {
-        width: min(30rem, 80vw);
+        width: min(30rem, 100% - 2rem);
         display: flex;
         flex-direction: column;
         align-items: center;
         margin: 5rem auto;
         gap: 2rem;
+        padding: 2rem 1.5rem;
+        background: var(--panel);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        box-shadow: var(--glow-panel);
     }
 
     input {
         background: transparent;
         color: var(--text);
         border: 0;
-        border-bottom: 2px solid var(--line);
+        border-bottom: 2px solid var(--line-strong);
         width: 100%;
         padding: .5rem 1rem;
         font-family: inherit;
@@ -87,9 +89,13 @@
         transition: border-color 0.2s;
     }
 
+    input::placeholder {
+        color: var(--muted);
+    }
+
     input:focus-visible {
         outline: none;
-        border-bottom-color: var(--accent);
+        border-bottom-color: var(--primary);
     }
 
     input.missing,
@@ -97,26 +103,35 @@
         border-bottom-color: var(--loss);
     }
 
+    /* The filled amber control: DESIGN.md's label type, dims on hover. */
     button {
-        background: var(--accent);
-        color: var(--bg);
+        background: var(--primary);
+        color: var(--on-primary);
         font-family: var(--font-display);
-        letter-spacing: .15em;
-        padding: .7rem 3rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: .12em;
+        min-height: 44px;
+        padding: 0 2rem;
         border: none;
         border-radius: var(--radius);
-        font-size: 1.2rem;
+        font-size: .85rem;
         cursor: pointer;
         transition: opacity 0.2s;
     }
 
-    button:hover,
-    button:focus-visible {
+    button:hover {
         opacity: .8;
     }
 
     button:focus-visible {
-        outline: 2px solid var(--ink);
+        outline: 2px solid var(--accent);
         outline-offset: 2px;
+    }
+
+    @media (max-width: 599.98px) {
+        form {
+            padding: 1.5rem 1rem;
+        }
     }
 </style>

@@ -55,8 +55,14 @@
 	.progress[hidden] {
 		display: none;
 	}
+	/* A panel: over a phone's sun bands bare step labels are unreadable. */
 	.progress {
 		margin: 0 0 1.25rem;
+		padding: 12px 18px;
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--glow-panel);
 	}
 	.progress-text {
 		margin: 0 0 0.5rem;
@@ -71,7 +77,7 @@
 	}
 	.fill {
 		height: 100%;
-		background: var(--accent);
+		background: var(--primary);
 	}
 	.progress ol {
 		display: flex;
@@ -94,26 +100,57 @@
 		text-align: center;
 		padding: 0.5rem;
 		background: transparent;
-		border: 1px solid var(--line);
+		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
 		color: var(--muted);
+		/* Below 600px a step's label stays in the body face: a long word in Orbitron
+		   (« Supplémentaires ») outgrows a third of the phone column. */
 		font: inherit;
+		font-size: 0.9rem;
 		cursor: pointer;
 	}
-	/* Side by side only once every label fits on one line: between 600 and 900px a long
-	   one wrapped and left its number alone at the edge. */
+	.step-name .num {
+		font-family: var(--font-display);
+		font-weight: 900;
+	}
+	.step-name:hover:not(:disabled) {
+		color: var(--primary);
+		border-color: var(--primary);
+	}
+	.step-name:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	/* From 600px a third of the column holds the label type. */
+	@media (min-width: 600px) {
+		.step-name {
+			font-family: var(--font-display);
+			font-weight: 500;
+			font-size: 0.75rem;
+			text-transform: uppercase;
+			letter-spacing: 0.12em;
+		}
+	}
+	/* From 900px the number runs into the label as one line of text, on its baseline; a label
+	   that still wraps (« Demandes supplémentaires » in the label type) wraps with its number,
+	   centred, rather than leaving it alone at the edge. Below, the number sits above the label. */
 	@media (min-width: 900px) {
 		.step-name {
-			flex-direction: row;
-			/* On the text baseline, not centred: the display face's line box sits differently from the body's,
-			   so centring the two boxes lifts the number above the label. */
-			align-items: baseline;
-			gap: 0.5rem;
+			display: block;
+			align-content: center;
+		}
+		.step-name .num {
+			margin-right: 0.5em;
 		}
 	}
 	.step-name[aria-current='step'] {
-		color: var(--ink);
-		border-color: var(--accent);
+		color: var(--primary);
+		border-color: var(--primary);
+	}
+	@media (max-width: 599.98px) {
+		.progress {
+			padding: 10px 12px;
+		}
 	}
 	.step-name:disabled {
 		opacity: 0.4;

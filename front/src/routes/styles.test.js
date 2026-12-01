@@ -141,7 +141,17 @@ describe('the Synthwave theme', () => {
 		'lib/components/Badge.svelte',
 		'lib/components/BadgeCollection.svelte',
 		'lib/components/BadgeSheet.svelte',
-		'lib/components/PhotoEditor.svelte'
+		'lib/components/PhotoEditor.svelte',
+		'routes/login/+page.svelte',
+		'routes/login/login.svelte',
+		'routes/forgot/+page.svelte',
+		'routes/claim/[uid]/[token]/+page.svelte',
+		'routes/reset/[uid]/[token]/+page.svelte',
+		'routes/account/+page.svelte',
+		'routes/register/+page.svelte',
+		'lib/components/PasswordLinkForm.svelte',
+		'lib/components/RegistrationForm.svelte',
+		'lib/components/StepProgress.svelte'
 	])(
 		'%s writes no colour of its own',
 		(path) => {
