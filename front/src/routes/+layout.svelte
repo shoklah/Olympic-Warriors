@@ -58,11 +58,14 @@
 				await navigation.complete;
 			});
 			latest = transition;
-			transition.finished.finally(() => {
-				if (latest !== transition) return;
-				delete root.dataset.nav;
-				delete root.dataset.dir;
-			});
+			// An aborted navigation rejects `finished`: the marks go all the same, the rejection is dropped.
+			transition.finished
+				.finally(() => {
+					if (latest !== transition) return;
+					delete root.dataset.nav;
+					delete root.dataset.dir;
+				})
+				.catch(() => {});
 		});
 	});
 </script>

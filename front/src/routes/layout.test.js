@@ -95,18 +95,22 @@ describe('root layout page change', () => {
 	let callback;
 	const navigate = (navigation) => callback({ ...navigation, complete: Promise.resolve() });
 
-	// Each started transition's `finished`, settled by the test.
+	// Each started transition's `finished`, settled (or rejected, an aborted navigation) by the test.
 	let settles;
+	let aborts;
 	const start = vi.fn(() => {
 		let settle;
-		const finished = new Promise((resolve) => (settle = resolve));
+		let abort;
+		const finished = new Promise((resolve, reject) => ((settle = resolve), (abort = reject)));
 		settles.push(settle);
+		aborts.push(abort);
 		return { finished };
 	});
 	const flush = () => new Promise((resolve) => setTimeout(resolve));
 
 	beforeEach(() => {
 		settles = [];
+		aborts = [];
 		onNavigate.mockClear();
 		renderAt('/players', '/players');
 		callback = onNavigate.mock.calls[0][0];
@@ -177,6 +181,23 @@ describe('root layout page change', () => {
 
 		expect(root.dataset.nav).toBeUndefined();
 		expect(root.dataset.dir).toBeUndefined();
+	});
+
+	// An aborted navigation rejects `finished`: the marks still go, and nothing is left unhandled.
+	it('clears the marks of an aborted transition without an unhandled rejection', async () => {
+		const unhandled = vi.fn();
+		process.on('unhandledRejection', unhandled);
+		try {
+			navigate(toSection);
+			aborts[0](new DOMException('Transition was skipped', 'AbortError'));
+			await flush();
+			await flush();
+
+			expect(root.dataset.nav).toBeUndefined();
+			expect(unhandled).not.toHaveBeenCalled();
+		} finally {
+			process.off('unhandledRejection', unhandled);
+		}
 	});
 
 	it('keeps a newer change marked when an older transition settles', async () => {
