@@ -220,18 +220,35 @@
 		object-fit: contain;
 	}
 
+	/* The header's controls (DESIGN.md's labels): Orbitron 500, uppercase and tracked, on a
+	   line-strong hairline; hover lights them amber. Each sets its own box. */
+	select,
+	.lang button,
+	.orga button,
+	.account a.register,
+	.login,
+	.menu-label,
+	.account .logout {
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 0.8rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
 	select {
 		background: transparent;
 		color: var(--accent);
-		border: 1px solid var(--accent);
+		border: 1px solid var(--line-strong);
 		border-radius: var(--radius-pill);
 		/* Stays in the phone top bar beside the menu button: keep a 44px touch target. */
 		min-height: 44px;
 		padding: 0.15em 0.9em;
-		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.08em;
 		cursor: pointer;
+	}
+
+	select:hover {
+		border-color: var(--primary);
 	}
 
 	/* The option list is the browser's own popup: its system colours follow the theme's color-scheme. */
@@ -259,7 +276,7 @@
 
 	.lang .pill {
 		display: flex;
-		border: 1px solid var(--accent);
+		border: 1px solid var(--line-strong);
 		border-radius: var(--radius-pill);
 		overflow: hidden;
 		/* Same height as the year select beside it, border included. */
@@ -270,15 +287,17 @@
 		background: transparent;
 		border: 0;
 		color: var(--muted);
-		padding: 0 0.9em;
-		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.08em;
+		padding: 0 1em;
 		cursor: pointer;
 	}
 
+	.lang button:hover {
+		color: var(--primary);
+	}
+
+	/* The language on screen: the active state, in amber. */
 	.lang button[aria-current='true'] {
-		color: var(--accent);
+		color: var(--primary);
 		background: var(--bg-raised);
 		cursor: default;
 	}
@@ -301,17 +320,19 @@
 		margin: 0;
 	}
 
+	/* The organiser's mode, on: the one filled control of the bar. */
 	.orga button {
 		min-height: 44px;
-		padding: 0 0.9em;
-		background: var(--accent);
-		color: var(--bg);
-		border: 1px solid var(--accent);
+		padding: 0 1em;
+		background: var(--primary);
+		color: var(--on-primary);
+		border: 1px solid var(--primary);
 		border-radius: var(--radius-pill);
-		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.08em;
 		cursor: pointer;
+	}
+
+	.orga button:hover {
+		border-color: var(--gold);
 	}
 
 	.orga button:focus-visible {
@@ -338,16 +359,17 @@
 		margin: 0;
 	}
 
+	/* A name, so the body face in its own case (DESIGN.md: Jost for names). */
 	.account .who {
 		min-width: 0;
 		min-height: 44px;
 		color: var(--text);
-		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.08em;
+		font-family: var(--font-body);
+		font-weight: 500;
+		font-size: 1rem;
 	}
 
-	/* Only the link is drawn as a control: a name with no profile page stays plain text. */
+	/* The account link, drawn as a pill like the login link. */
 	.account a.who {
 		padding: 0 0.9em 0 9px;
 		border: 1px solid var(--line-strong);
@@ -356,8 +378,8 @@
 	}
 
 	.account a.who:hover {
-		color: var(--accent);
-		border-color: var(--accent);
+		color: var(--primary);
+		border-color: var(--primary);
 		text-decoration: none;
 	}
 
@@ -370,20 +392,17 @@
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		padding: 0 0.9em;
+		padding: 0 1em;
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius-pill);
 		color: var(--muted);
-		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.08em;
 		text-decoration: none;
 		white-space: nowrap;
 	}
 
 	.account a.register:hover {
-		color: var(--accent);
-		border-color: var(--accent);
+		color: var(--primary);
+		border-color: var(--primary);
 		text-decoration: none;
 	}
 
@@ -408,19 +427,16 @@
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		padding: 0 0.9em;
+		padding: 0 1em;
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius-pill);
 		color: var(--muted);
-		font-family: var(--font-display);
-		font-size: 1.1rem;
-		letter-spacing: 0.08em;
 		text-decoration: none;
 	}
 
 	.login:hover {
-		color: var(--accent);
-		border-color: var(--accent);
+		color: var(--primary);
+		border-color: var(--primary);
 		text-decoration: none;
 	}
 
@@ -448,8 +464,8 @@
 
 	.round:hover,
 	.menu-toggle[aria-expanded='true'] {
-		color: var(--accent);
-		border-color: var(--accent);
+		color: var(--primary);
+		border-color: var(--primary);
 	}
 
 	.round:focus-visible {
@@ -481,19 +497,22 @@
 		margin: 0;
 	}
 
+	/* The tabs (DESIGN.md): Orbitron labels; the current one gold, underlined and glowing. The
+	   underline is an inset shadow, so it takes no room and the tab slot can fade it in. */
 	nav a {
 		display: block;
-		padding: 0.2em 1.1em;
+		padding: 0.9em 1.1em;
 		color: var(--muted);
 		font-family: var(--font-display);
-		font-size: 1.1rem;
+		font-weight: 500;
+		font-size: 0.8rem;
 		text-transform: uppercase;
-		letter-spacing: 0.14em;
+		letter-spacing: 0.12em;
 		text-decoration: none;
 	}
 
 	nav a:hover {
-		color: var(--accent);
+		color: var(--primary);
 		text-decoration: none;
 	}
 
@@ -507,8 +526,10 @@
 		outline-offset: 2px;
 	}
 
-	a[aria-current='page'] {
-		color: var(--accent);
+	nav a[aria-current='page'] {
+		color: var(--gold);
+		box-shadow: inset 0 -2px 0 var(--gold);
+		text-shadow: 0 0 10px rgba(255, 180, 60, 0.7);
 	}
 
 	/* The tab bar takes over on phones: hide the whole landmark, not just its list. */
@@ -541,6 +562,9 @@
 			display: none;
 		}
 
+		/* A panel (DESIGN.md): the panel fill, an amber hairline and the soft glow. It opens over
+		   the page's own text rather than the grid, so the fill sits on the page colour: the
+		   heading under it would otherwise show through the panel's 14%. */
 		.settings.open {
 			display: flex;
 			flex-direction: column;
@@ -549,8 +573,9 @@
 			left: 0;
 			right: 0;
 			padding: 0 16px;
-			background: var(--bg-raised);
-			border-bottom: 1px solid var(--line);
+			background: linear-gradient(var(--panel), var(--panel)), var(--bg);
+			border-bottom: 1px solid var(--line-strong);
+			box-shadow: 0 0 0 1px rgba(255, 123, 28, 0.25), 0 0 40px rgba(255, 123, 28, 0.18);
 		}
 
 		.settings > * {
@@ -567,10 +592,7 @@
 
 		.menu-label {
 			display: inline;
-			font-weight: 600;
 			font-size: 0.75rem;
-			letter-spacing: 0.1em;
-			text-transform: uppercase;
 			color: var(--muted);
 		}
 
@@ -578,17 +600,12 @@
 			display: inline;
 		}
 
-		/* The panel is --bg-raised, the inline current segment's own fill: swap to the page's. */
-		.lang button[aria-current='true'] {
-			background: var(--bg);
-		}
-
 		/* The whole row is the link. */
 		.login {
 			padding: 0;
 			border: 0;
 			border-radius: 0;
-			color: var(--accent);
+			color: var(--primary);
 		}
 
 		/* The whole row is the button: the ORGA pill on the left, the action on the right. */
@@ -599,7 +616,7 @@
 			justify-content: space-between;
 			padding: 0;
 			background: transparent;
-			color: var(--accent);
+			color: var(--primary);
 			border: 0;
 			border-radius: 0;
 		}
@@ -611,14 +628,25 @@
 			padding: 0;
 			border: 0;
 			border-radius: 0;
-			color: var(--accent);
+			color: var(--primary);
 		}
 
 		.orga .pill {
-			padding: 0.15em 0.8em;
-			background: var(--accent);
-			color: var(--bg);
+			padding: 0.35em 0.9em;
+			background: var(--primary);
+			color: var(--on-primary);
 			border-radius: var(--radius-pill);
+		}
+
+		/* With the register link the row is too narrow for all three: the logout drops to a
+		   line of its own rather than squeezing the name away or wrapping its words. */
+		.account {
+			flex-wrap: wrap;
+			padding-block: 8px;
+		}
+
+		.account form {
+			margin-left: auto;
 		}
 
 		/* A pill naming the logout beside its icon. */
@@ -626,9 +654,7 @@
 			width: auto;
 			padding: 0 1em;
 			border-radius: var(--radius-pill);
-			font-family: var(--font-display);
-			font-size: 1.1rem;
-			letter-spacing: 0.08em;
+			white-space: nowrap;
 		}
 	}
 </style>

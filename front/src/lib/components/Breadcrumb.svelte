@@ -26,6 +26,7 @@
 
 <style>
 	.breadcrumb {
+		letter-spacing: 0.15em;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
@@ -39,7 +40,7 @@
 	}
 
 	a:hover {
-		color: var(--accent);
+		color: var(--primary);
 		text-decoration: none;
 	}
 

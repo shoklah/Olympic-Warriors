@@ -21,29 +21,41 @@
 </section>
 
 <style>
+	/* DESIGN.md's error state: the panel, the message in text, the way back in amber. */
 	section {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		gap: 1rem;
-		margin: 6rem 1rem;
+		width: min(100% - 2rem, 32rem);
+		margin: 6rem auto;
+		padding: 2rem 18px;
+		background: var(--panel);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: 0 0 0 1px rgba(255, 123, 28, 0.25), 0 0 40px rgba(255, 123, 28, 0.18);
 		color: var(--text);
 		text-align: center;
 	}
 
 	h1 {
-		font-size: 4rem;
 		margin: 0;
 	}
 
+	p {
+		margin: 0;
+	}
+
+	/* The way back, a filled amber button in the controls' label type. */
 	a {
-		background: var(--accent);
-		color: var(--bg);
+		background: var(--primary);
+		color: var(--on-primary);
 		font-family: var(--font-display);
-		letter-spacing: 0.15em;
-		/* The filled button of the login and forgot pages, at their size. */
-		padding: 0.7rem 3rem;
-		font-size: 1.2rem;
+		font-weight: 500;
+		font-size: 0.85rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		padding: 0.9rem 2rem;
 		border-radius: var(--radius);
 		text-decoration: none;
 		transition: opacity 0.2s;
