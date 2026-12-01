@@ -17,5 +17,13 @@ export const tokenCookieOptions = () => ({
 	path: '/'
 });
 
+/** A device preference (`lang`, `motion`): site-wide, one year, readable by the page. */
+export const prefCookieOptions = () => ({
+	path: '/',
+	maxAge: 60 * 60 * 24 * 365,
+	sameSite: 'lax',
+	httpOnly: false
+});
+
 /** Whether the visitor is a staff user; false outside any layout (tests). Init only. */
 export const useOrganiser = () => getContext(ORGANISER) ?? false;

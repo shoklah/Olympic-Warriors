@@ -97,7 +97,7 @@
 	>
 		<h2 id="player-sheet-title">{name}</h2>
 {#if picking}
-		<h3>{t('builder.compare.pick', { name })}</h3>
+		<h3 class="label">{t('builder.compare.pick', { name })}</h3>
 		<input
 			class="search"
 			type="search"
@@ -198,7 +198,7 @@
 		</div>
 		<div class="effect" aria-live="polite">
 			{#if swapView}
-				<h3>{t('builder.compare.preview')}</h3>
+				<h3 class="label">{t('builder.compare.preview')}</h3>
 				<ul>
 					{#each swapView.teams as row (row.index)}
 						{@const d = direction(row.before, row.after)}
@@ -236,7 +236,7 @@
 			</div>
 		</dl>
 
-		<h3>{t('builder.preview.skills')}</h3>
+		<h3 class="label">{t('builder.preview.skills')}</h3>
 		<ul class="bars">
 			{#each profile.bars as bar (bar.identifier)}
 				<li class:estimated={bar.estimated}>
@@ -249,7 +249,7 @@
 		</ul>
 		{#if profile.incomplete}<p class="incomplete">{t('builder.incomplete')}</p>{/if}
 
-		<h3>{t('builder.preview.sports')}</h3>
+		<h3 class="label">{t('builder.preview.sports')}</h3>
 		{#if profile.sports.length === 0}
 			<p class="none">{t('builder.preview.noSports')}</p>
 		{:else}
@@ -319,14 +319,9 @@
 		text-transform: none;
 		color: var(--ink);
 	}
-	/* The sheet's sections, in DESIGN.md's label type. */
+	/* The sheet's sections, in DESIGN.md's label type (.label). */
 	h3 {
 		margin: 1.25rem 0 0.5rem;
-		font-weight: 500;
-		font-size: 0.75rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: var(--muted);
 	}
 	.where {
 		margin: 0.2rem 0 1rem;
