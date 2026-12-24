@@ -28,7 +28,7 @@ from drf_spectacular.utils import extend_schema, inline_serializer, OpenApiRespo
 from .serializer import (
     UserSerializer,
     PlayerSerializer,
-    EditionSerializer,
+    PublicEditionSerializer,
     TeamSerializer,
     DisciplineSerializer,
     PlayerRatingSerializer,
@@ -923,9 +923,13 @@ def getHeldDisciplines(request):
 
 
 @extend_schema(
-    summary="Get an edition by ID",
+    summary="Get an active edition by ID",
+    description=(
+        "The public fields only (never the registration form). An inactive edition is "
+        "soft-deleted: 404, as its summary."
+    ),
     responses={
-        "200": EditionSerializer,
+        "200": PublicEditionSerializer,
         "404": OpenApiResponse(description="Edition not found"),
         "500": OpenApiResponse(description="Internal server error"),
     },
@@ -934,17 +938,18 @@ def getHeldDisciplines(request):
 @permission_classes([AllowAny])
 def getEdition(request, edition_id):
     try:
-        edition = Edition.objects.get(id=edition_id)
+        edition = Edition.objects.get(id=edition_id, is_active=True)
     except Edition.DoesNotExist:
         return Response({"error": "Edition not found"}, status=404)
-    serializer = EditionSerializer(edition)
+    serializer = PublicEditionSerializer(edition)
     return Response(serializer.data)
 
 
 @extend_schema(
     summary="Get all active editions",
+    description="The public fields only (never the registration form).",
     responses={
-        "200": EditionSerializer(many=True),
+        "200": PublicEditionSerializer(many=True),
         "500": OpenApiResponse(description="Internal server error"),
     },
 )
@@ -952,7 +957,7 @@ def getEdition(request, edition_id):
 @permission_classes([AllowAny])
 def getEditions(request):
     editions = Edition.objects.filter(is_active=True)
-    serializer = EditionSerializer(editions, many=True)
+    serializer = PublicEditionSerializer(editions, many=True)
     return Response(serializer.data)
 
 
