@@ -65,9 +65,11 @@ class PlayerSerializer(serializers.ModelSerializer):
         )
 
 
-class EditionSerializer(serializers.ModelSerializer):
+class PublicEditionSerializer(serializers.ModelSerializer):
     """
-    Edition serializer
+    An edition as anyone may read it (/editions/, /edition/<id>/): an explicit allowlist, so a
+    new field stays private until listed here. Never `registration_form`, whose path names the
+    registration CSV (names, emails, skill self-ratings).
     """
 
     class Meta:
@@ -76,7 +78,22 @@ class EditionSerializer(serializers.ModelSerializer):
         """
 
         model = Edition
-        fields = "__all__"
+        fields = (
+            "id",
+            "year",
+            "host",
+            "start_date",
+            "end_date",
+            "photos_url",
+            "dates_confirmed",
+            "registration_opens",
+            "registration_closes",
+            "registration_intro_fr",
+            "registration_intro_en",
+            "skills_month_fr",
+            "skills_month_en",
+            "is_active",
+        )
 
 
 class TeamSerializer(serializers.ModelSerializer):

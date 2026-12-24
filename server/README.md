@@ -132,7 +132,7 @@ Any other value leaves the configuration empty, and Django fails to start. A rea
 Some settings are not configurable:
 
 - **Language and time zone:** Django runs in French (`LANGUAGE_CODE = "fr"`) on UTC.
-- **Media:** uploads go to `mediafiles/`: registration forms under `registration_forms/`, rule PDFs under `rules/` and player photos under `avatars/`. Django serves them only when `ENV=dev`, and the front's dev server proxies `/media` to the API. In production nginx serves them (see [Production](#production)).
+- **Media:** uploads go to `mediafiles/`: registration forms under `registration_forms/`, rule PDFs under `rules/` and player photos under `avatars/`. Django serves them only when `ENV=dev`, and the front's dev server proxies `/media` to the API. In production nginx serves the public ones, never `registration_forms/` (see [Production](#production)).
 - **Claim links** last a week (`PASSWORD_RESET_TIMEOUT`).
 - **Cache:** the throttle counts (login and photo) live in a file cache in the system temp directory, so every gunicorn worker of a container shares them.
 
@@ -220,8 +220,8 @@ Every endpoint is for staff users only unless it is listed as public below: it r
 
 | Endpoint | Returns |
 | --- | --- |
-| `GET /editions/` | Every active edition |
-| `GET /edition/<id>/` | One edition |
+| `GET /editions/` | Every active edition, its public fields only |
+| `GET /edition/<id>/` | One active edition, the same fields (404 for an inactive one) |
 | `GET /edition/year/<year>/summary/` | The whole edition in one payload (see below) |
 | `GET /disciplines/`, `/discipline/<id>/`, `/disciplines/<edition_id>/` | Disciplines |
 | `GET /profiles/` | The all-time leaderboard: one row per person, ranked like a medal table, with their small photo and showcase |
@@ -232,7 +232,7 @@ Every endpoint is for staff users only unless it is listed as public below: it r
 
 `/auth/token/`, the admin login page and `/api/schema/*` need no token either. Of the read endpoints, the front uses only `/editions/`, the summary, `/profiles/`, `/profile/<user_id>/` and the two all-time endpoints. It also calls `/auth/token/`, `/me/` (on every page, when the visitor has a token), the claim endpoint, the `/me/photo/` and `/me/showcase/` writes, and the organiser endpoints below. It no longer calls `/user/current/`, which is staff-only like the rest.
 
-No public payload carries a username, an email, `photo_locked`, `claimed_at` or the stored showcase pins. Only `/me/` carries the username, the lock and the pins, to their owner.
+No public payload carries a username, an email, `photo_locked`, `claimed_at` or the stored showcase pins, nor an edition's `registration_form`: the two edition endpoints list their fields (`PublicEditionSerializer`), and `test_public_endpoints.py` walks every public endpoint for the field and its folder. Only `/me/` carries the username, the lock and the pins, to their owner.
 
 The summary returns the edition's active rows: `edition`, `disciplines`, `teams` (each with its roster, `ranking` and `total_points`; each roster player carries the small `photo` URL or `null`), `results`, `rounds` and `games`. Until a discipline is revealed, its scores are hidden:
 
@@ -403,7 +403,7 @@ pylint --load-plugins pylint_django --ignore=lib server/
 - **Static files.** whitenoise serves them from `staticfiles/`. The production compose file mounts a named volume there, and Docker fills that volume from the image only when it is created, so rebuilding does not refresh it. After a deploy that changes static files, run `docker compose exec server python manage.py collectstatic --no-input`.
 - **Migrations are manual.** The production command only starts gunicorn, so after a deploy that adds migrations, run `docker compose exec server python manage.py migrate`. The first time, also run `createsu`.
 - **Set the superuser before `createsu`.** Put your own `SU_USERNAME` and a strong `SU_PASSWORD` in `prod.env` first. Otherwise `createsu` creates `admin` with the password `password`. It only creates a missing user and never updates a password, so after changing `SU_PASSWORD`, run `docker compose exec server python manage.py changepassword <username>` instead.
-- **Media files** (`mediafiles/`) live in a Docker volume shared with nginx, which serves them. Photo URLs are site-relative, so the nginx server block of the **front's** public host must serve `/media/avatars/`, for example `location /media/avatars/ { alias /home/app/web/mediafiles/avatars/; expires max; }` (the path where the template mounts the volume in the nginx container; stage's is under `/home/stage/web/`). Serve only the public folders there, never `registration_forms/`, which holds the registration CSVs with names and emails. Add the volume to the host's backups: players' photos cannot be re-created from the admin.
+- **Media files** (`mediafiles/`) live in a Docker volume shared with nginx, which serves them. Photo URLs are site-relative, so the nginx server block of the **front's** public host must serve `/media/avatars/`, for example `location /media/avatars/ { alias /home/app/web/mediafiles/avatars/; expires max; }` (the path where the template mounts the volume in the nginx container; stage's is under `/home/stage/web/`). No server block, the API's included, may serve `/media/` wholesale: each serves only the public folders, `avatars/` and `rules/` (the discipline rule PDFs, linked from the API's discipline payloads), and never `registration_forms/`, which holds the registration CSVs with names, emails and skill self-ratings. Add the volume to the host's backups: players' photos cannot be re-created from the admin.
 - **Player accounts.** Set `PUBLIC_URL` in the `prod.env` of production and of stage, each its own public address, or the admin makes no claim link. Deploy the server before the front: a new front on an old server gets a 404 from `/me/` and treats every visitor, organisers included, as logged out. The image needs Pillow, so rebuild it.
 - **Badges.** A crontab entry on the host runs `refresh_badges --if-due` every day at 02:00 (the line is in a comment on the `server` service of the compose template). After deploying the badge progress (migration `0039`), run `refresh_badges` once: the progress table starts empty. Run the Edition admin action « Recalculer les badges » once an edition's last results are in, and after deactivating or reactivating an edition.
 - **nginx must set `X-Forwarded-For`** (`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`) on the locations that proxy to the server and to the front. Otherwise the login throttle trusts an IP the client chose.
