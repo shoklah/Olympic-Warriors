@@ -91,11 +91,12 @@ Once the stack is up, these are the local addresses:
 | pgAdmin | http://localhost:5051, login `pgadmin4@pgadmin.org` / `admin`. To add the database inside pgAdmin, use host `db` and port `5433`. |
 | PostgreSQL from your machine | `localhost:5433`, database `mydb-dev`, user `user` / `password` |
 
-Three things tend to trip people up:
+Four things tend to trip people up:
 
 - `server/dev.env` is only read when the server starts. After editing it, run `docker compose restart server`.
 - `API_URL` in `front/.env` is baked in at build time. Use `http://server:3003` inside Compose, and `http://localhost:3003` when the front runs natively.
 - The front container's `node_modules` is an anonymous volume. After a dependency or Dockerfile change, run `docker compose up -d -V --build front` to recreate it.
+- The compose project is `olympic-warriors-dev` in every folder, so all your checkouts and worktrees share one database. A stack started before it had that name keeps its ports and its data. On your own machine only (on the server, `olympic-warriors` is production), stop it with `docker compose -p olympic-warriors down`, or go on using it with `COMPOSE_PROJECT_NAME=olympic-warriors` in a `.env` at the root.
 
 ## Everyday commands
 
@@ -173,7 +174,7 @@ docker compose exec server python manage.py migrate
 docker compose up -d --build
 ```
 
-Each checkout on the server has a git-ignored `.env` at its root with one line, `COMPOSE_FILE=compose.prod.yml` or `COMPOSE_FILE=compose.stage.yml`. Without it, a plain `docker compose` there reads the development file under production's project name, `olympic-warriors`, in the stage folder too. Run every `docker compose` command from the checkout's root: from a subfolder such as `front/`, Compose picks the development file without reading this `.env`, and `up` replaces production's containers.
+Each checkout on the server has a git-ignored `.env` at its root with one line, `COMPOSE_FILE=compose.prod.yml` or `COMPOSE_FILE=compose.stage.yml`. Without it, a plain `docker compose` there reads the development file and acts on the project `olympic-warriors-dev` instead. Run every `docker compose` command from the checkout's root: from a subfolder such as `front/`, Compose picks the development file without reading this `.env`.
 
 ### Before the first deploy
 

@@ -13,7 +13,7 @@ Olympic Warriors is a tool for running a multi-discipline sports event (rugby, d
 
 ## Commands
 
-In development everything runs through the root `docker-compose.yml` (server on 3003, Postgres on **5433**, pgadmin on 5051, front on 5173). `server/docker-compose.yml` is a stale near-duplicate on port 5432; ignore it. Production and stage are described under « Deploying » below.
+In development everything runs through the root `docker-compose.yml` (project `olympic-warriors-dev` in every folder, server on 3003, Postgres on **5433**, pgadmin on 5051, front on 5173). `server/docker-compose.yml` is a stale near-duplicate on port 5432; ignore it. Production and stage are described under « Deploying » below.
 
 ```bash
 docker compose up --build              # migrate + runserver + vite dev
@@ -38,7 +38,7 @@ Front (inside `front/`): `npm run dev`, `npm run build`, `npm run preview`; `nod
 
 `npm run kit:serve -- --port 4800` (inside `front/`, `--host` to listen beyond loopback) runs the front on its fixtures with no Django: a fake API (`scripts/fake-api/`) on 127.0.0.1:4801 and `vite dev` on 4800; `?as=player` or `?as=organiser` on any URL logs that request in with a fake token, and writes answer 200 and change nothing.
 
-**Deploying:** production runs `compose.prod.yml` in `/opt/OW/Olympic-Warriors` (branch `main`) and stage runs `compose.stage.yml` in `/opt/OW_stage/Olympic-Warriors` (branch `dev`). A deploy, in that folder, is `git pull --ff-only`, then `docker compose up -d --build`; a pull alone changes nothing that runs, stage included, since no source is mounted (with migrations, see the README's Deploying section). Each checkout there has a gitignored `.env` with `COMPOSE_FILE=compose.prod.yml` or `COMPOSE_FILE=compose.stage.yml`: without it a plain `docker compose` reads the development file under prod's project name, `olympic-warriors`, in both folders. So does any `docker compose` run from a subfolder such as `front/`, `.env` or not: run them all from the checkout's root.
+**Deploying:** production runs `compose.prod.yml` in `/opt/OW/Olympic-Warriors` (branch `main`) and stage runs `compose.stage.yml` in `/opt/OW_stage/Olympic-Warriors` (branch `dev`). A deploy, in that folder, is `git pull --ff-only`, then `docker compose up -d --build`; a pull alone changes nothing that runs, stage included, since no source is mounted (with migrations, see the README's Deploying section). Each checkout there has a gitignored `.env` with `COMPOSE_FILE=compose.prod.yml` or `COMPOSE_FILE=compose.stage.yml`: without it a plain `docker compose` reads the development file and acts on the project `olympic-warriors-dev` instead. So does any `docker compose` run from a subfolder such as `front/`, `.env` or not: run them all from the checkout's root.
 
 Required env files, both gitignored:
 - `server/dev.env` (copy `server/.env.example`); `ENV=prod` selects `server/prod.env`. Any real env var overrides the file and is parsed like it (`tests/test_config.py`). `ALLOWED_HOSTS` must include `server`, the hostname the front container uses, or every front page 400s; stage's `prod.env` has `server-stage` there, `DB_HOST=db-stage` and `DB_PORT=5433`. `dev.env` is read at startup: `docker compose restart server` after editing it. `prod.env` is in the image: rebuild instead.
