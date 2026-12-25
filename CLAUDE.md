@@ -13,7 +13,7 @@ Olympic Warriors is a tool for running a multi-discipline sports event (rugby, d
 
 ## Commands
 
-In development everything runs through the root `docker-compose.yml` (project `olympic-warriors-dev` in every folder, server on 3003, Postgres on **5433**, pgadmin on 5051, front on 5173). `server/docker-compose.yml` is a stale near-duplicate on port 5432; ignore it. Production and stage are described under « Deploying » below.
+In development everything runs through the root `docker-compose.yml` (server on 3003, Postgres on **5433**, pgadmin on 5051, front on 5173). Its project is `olympic-warriors-dev` whatever the checkout's folder, so worktrees share one stack: `docker compose exec` in a second one runs the first one's code, unless a root `.env` there sets its own `COMPOSE_PROJECT_NAME` (one stack at a time, the ports are the same). `server/docker-compose.yml` is a stale near-duplicate on port 5432; ignore it. Production and stage are described under « Deploying » below.
 
 ```bash
 docker compose up --build              # migrate + runserver + vite dev
@@ -38,7 +38,7 @@ Front (inside `front/`): `npm run dev`, `npm run build`, `npm run preview`; `nod
 
 `npm run kit:serve -- --port 4800` (inside `front/`, `--host` to listen beyond loopback) runs the front on its fixtures with no Django: a fake API (`scripts/fake-api/`) on 127.0.0.1:4801 and `vite dev` on 4800; `?as=player` or `?as=organiser` on any URL logs that request in with a fake token, and writes answer 200 and change nothing.
 
-**Deploying:** production runs `compose.prod.yml` in `/opt/OW/Olympic-Warriors` (branch `main`) and stage runs `compose.stage.yml` in `/opt/OW_stage/Olympic-Warriors` (branch `dev`). A deploy, in that folder, is `git pull --ff-only`, then `docker compose up -d --build`; a pull alone changes nothing that runs, stage included, since no source is mounted (with migrations, see the README's Deploying section). Each checkout there has a gitignored `.env` with `COMPOSE_FILE=compose.prod.yml` or `COMPOSE_FILE=compose.stage.yml`: without it a plain `docker compose` reads the development file and acts on the project `olympic-warriors-dev` instead. So does any `docker compose` run from a subfolder such as `front/`, `.env` or not: run them all from the checkout's root.
+**Deploying:** production runs `compose.prod.yml` in `/opt/OW/Olympic-Warriors` (branch `main`) and stage runs `compose.stage.yml` in `/opt/OW_stage/Olympic-Warriors` (branch `dev`). A deploy, in that folder, is `git pull --ff-only`, then `docker compose up -d --build`; a pull alone changes nothing that runs, stage included, since no source is mounted (with migrations, see the README's Deploying section). Each checkout there has a gitignored `.env` with `COMPOSE_FILE=compose.prod.yml` or `COMPOSE_FILE=compose.stage.yml`: without it a plain `docker compose` reads the development file and acts on the project `olympic-warriors-dev` instead. So does any `docker compose` run from a subfolder such as `front/`, which picks its file before it reads the `.env`: run them all from the checkout's root.
 
 Required env files, both gitignored:
 - `server/dev.env` (copy `server/.env.example`); `ENV=prod` selects `server/prod.env`. Any real env var overrides the file and is parsed like it (`tests/test_config.py`). `ALLOWED_HOSTS` must include `server`, the hostname the front container uses, or every front page 400s; stage's `prod.env` has `server-stage` there, `DB_HOST=db-stage` and `DB_PORT=5433`. `dev.env` is read at startup: `docker compose restart server` after editing it. `prod.env` is in the image: rebuild instead.
@@ -185,6 +185,7 @@ Tests sit next to what they cover (`src/lib/*.test.js` for the helpers, `page.te
 - The announcement images draw the Synthwave scene as a `scene` layout item (the approved announce mock's numbers, the sun's bands from `sunBands()`), their panels as `rect` items with `fill: 'panel'` (the painter adds the panel glow), the sunset gradient (`gradient: 'sunset'`) on team names only; a canvas has no `text-transform`, so `layout.js` uppercases the Orbitron texts (team names, event line) itself, names of people keep their case.
 - `DisciplineRail` tiles show the icon alone and carry the shown name as their `title` (the tooltip under a pointer) beside the same `aria-label`.
 - Prod (`compose.prod.yml`) and stage (`compose.stage.yml`) are separate compose projects with external volumes and no secret in the files; stage's services keep their `-stage` names, because Compose publishes a service's name on the shared `proxy` network.
+- The development `docker-compose.yml` keeps its `name: olympic-warriors-dev`, and the server's root `.env` never sets `COMPOSE_PROJECT_NAME`: together they keep a missing `.env` or a subfolder away from prod's containers.
 - Every app and database port of prod and stage is published on `127.0.0.1` only, since Docker's published ports bypass ufw; the databases are reached from outside through an SSH tunnel (`ssh -L 5432:127.0.0.1:5432 <user>@<server>`, 5433 for stage).
 
 ## Knowledge graph
