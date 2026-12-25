@@ -25,7 +25,8 @@ Set `API_URL` in `.env` depending on where the front runs:
 
 | Where the front runs | `API_URL` |
 | --- | --- |
-| In docker compose | `http://server:3003` |
+| In docker compose, in development and production | `http://server:3003` |
+| On stage | `http://server-stage:3004` (`server` there is production's API) |
 | Natively on your machine | `http://localhost:3003` |
 
 A missing `.env` fails the production build. In dev, it makes the server throw a clear error instead of fetching `undefined/...`.

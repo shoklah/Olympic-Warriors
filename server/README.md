@@ -346,7 +346,33 @@ The exported file contains player names and emails. Write it as `server/edition-
 - **Media.** Uploaded files are not included. Copy them into the `mediafiles` volume separately.
 - **Badges and profiles.** Badges and badge progress are not exported, and a real import rebuilds the computed ones. User profiles (photos, showcases, claim dates) are about people, not editions, and are not exported either: they live on production only.
 
-The runbook is in [the edition transfer spec](../docs/superpowers/specs/2026-09-19-edition-transfer-design.md).
+To import an edition in production, deploy first, so that the server's code is at least as new as the export. Bring the JSON file, and the `registration_forms` and `rules` folders of `mediafiles/`, to the server. Then run these in `/opt/OW/Olympic-Warriors`:
+
+1. Copy the media into the volume and give them back to the app's user, or later uploads fail:
+
+   ```bash
+   docker compose cp <media folder>/registration_forms server:/home/app/web/mediafiles/
+   docker compose cp <media folder>/rules server:/home/app/web/mediafiles/
+   docker compose exec -u root server chown -R app:app /home/app/web/mediafiles
+   ```
+
+2. Copy the document in, then do a dry run. A "Missing media file" warning means step 1 was skipped or went elsewhere:
+
+   ```bash
+   docker compose cp edition-2026.json server:/tmp/
+   docker compose exec server python manage.py import_edition /tmp/edition-2026.json --dry-run
+   ```
+
+3. Import for real, with `--replace` if that year already exists, then delete the document, there and on both machines:
+
+   ```bash
+   docker compose exec server python manage.py import_edition /tmp/edition-2026.json
+   docker compose exec -u root server rm /tmp/edition-2026.json
+   ```
+
+On stage, the folder is `/opt/OW_stage/Olympic-Warriors`, the service `server-stage`, the media path `/home/stage/web/mediafiles` and the owner `stage:stage`.
+
+[The edition transfer spec](../docs/superpowers/specs/2026-09-19-edition-transfer-design.md) is background: the commands of its runbook predate the separate production and stage compose files and no longer work.
 
 ## Tests
 

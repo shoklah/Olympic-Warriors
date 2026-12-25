@@ -34,7 +34,7 @@ services:
     restart: always
     user: postgres
     # No POSTGRES_PASSWORD, on purpose: Postgres reads it only to create a database. Without it,
-    # an empty volume stops the container instead of starting an empty site.
+    # Postgres refuses to start on an empty volume instead of starting an empty site.
     environment:
       - POSTGRES_DB=olympic_warriors
       - POSTGRES_USER=owprod
