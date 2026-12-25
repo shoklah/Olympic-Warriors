@@ -25,7 +25,8 @@ Set `API_URL` in `.env` depending on where the front runs:
 
 | Where the front runs | `API_URL` |
 | --- | --- |
-| In docker compose | `http://server:3003` |
+| In docker compose, in development and production | `http://server:3003` |
+| On stage | `http://server-stage:3004` (`server` there is production's API) |
 | Natively on your machine | `http://localhost:3003` |
 
 A missing `.env` fails the production build. In dev, it makes the server throw a clear error instead of fetching `undefined/...`.
@@ -235,10 +236,10 @@ Conventions:
 
 `Dockerfile.prod` builds in a `node:22` image with `npm ci` and `npm run build`, and runs `node build`. It copies the whole `front/` folder into the build, so `front/.env` must hold the production `API_URL` before you build.
 
-The production compose file (`docker-compose.prod.example.yml` at the repository root) passes these runtime variables to the front:
+`compose.prod.yml` and `compose.stage.yml` at the repository root pass these runtime variables to the front:
 
 | Variable | Why |
 | --- | --- |
 | `PORT` | The port the Node server listens on: 3000 for production, 4000 for stage. |
-| `ORIGIN` | The public origin, such as `https://olympicwarriors.com`. SvelteKit refuses form POSTs whose `Origin` differs. Without it, every form (the language switch, login, logout, the organiser tools) fails with a 403 behind nginx. Set it on every front, stage included. |
-| `ADDRESS_HEADER=x-forwarded-for`, `XFF_DEPTH=1` | Let the login see the visitor's IP rather than nginx's. Only set these if nginx sets `X-Forwarded-For` on the location that proxies to the front, because otherwise a visitor can forge the header. |
+| `ORIGIN` | The public origin, such as `https://olympicwarriors.com`. SvelteKit refuses form POSTs whose `Origin` differs. Without it, every form (the language switch, login, logout, the organiser tools) fails with a 403 behind nginx. |
+| `ADDRESS_HEADER=x-forwarded-for` | Lets the login see the visitor's IP rather than nginx's. Only set it if nginx sets `X-Forwarded-For` on the location that proxies to the front, because otherwise a visitor can forge the header. |
