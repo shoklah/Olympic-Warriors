@@ -147,7 +147,7 @@ The proxy (nginx with Let's Encrypt) is not in this repository. It runs from the
 
 The commands in this section and the next name production's services. On stage, add `-stage` to the service name.
 
-In the checkout's folder:
+At the checkout's root:
 
 ```bash
 git pull --ff-only
@@ -173,22 +173,22 @@ docker compose exec server python manage.py migrate
 docker compose up -d --build
 ```
 
-Each checkout on the server has a git-ignored `.env` at its root with one line, `COMPOSE_FILE=compose.prod.yml` or `COMPOSE_FILE=compose.stage.yml`. Without it, a plain `docker compose` there reads the development file under production's project name, `olympic-warriors`, in the stage folder too.
+Each checkout on the server has a git-ignored `.env` at its root with one line, `COMPOSE_FILE=compose.prod.yml` or `COMPOSE_FILE=compose.stage.yml`. Without it, a plain `docker compose` there reads the development file under production's project name, `olympic-warriors`, in the stage folder too. Run every `docker compose` command from the checkout's root: from a subfolder such as `front/`, Compose picks the development file without reading this `.env`, and `up` replaces production's containers.
 
 ### Before the first deploy
 
 Work through these points:
 
 - **`.env`.** Create it at the root of the checkout, as described above.
-- **Volumes.** They are external: Compose never creates or deletes them, and a missing one is an error. On a new server, create each one listed at the end of the compose file by hand, with `docker volume create <name>`.
+- **Volumes.** They are external: Compose never creates or deletes them, and a missing one is an error. On a new server, create each one listed at the end of the compose file by hand, with `docker volume create <name>`. The network `proxy` is external too: set up the proxy first, from its own repository, whose README has the command that creates the network with the right subnet.
+- **Server config.** Create `server/prod.env`: `ENV=prod` reads it instead of `dev.env`. The image build needs it too, because it runs `collectstatic` with `ENV=prod`, so it must hold at least `SECRET_KEY`, `DEBUG` and the `DB_*` keys. Production has `DB_HOST=db`, `DB_PORT=5432` and `server` in `ALLOWED_HOSTS`; stage has `DB_HOST=db-stage`, `DB_PORT=5433` and `server-stage`. It is copied into the image at build time, so after editing `prod.env`, rebuild `server` rather than restarting it.
+- **Front config.** `front/.env` must hold the site's own `API_URL` before you build the front image: `http://server:3003` for production, `http://server-stage:3004` for stage. Never use production's value on stage: the name `server` also resolves there, through the network `proxy`, so stage would show production's data and send its logins and score edits to production.
 - **Database.** No password is in the compose files, and PostgreSQL needs one only to create a database. Without one, `db` restarts in a loop on an empty volume. To create the database:
   1. Run `docker compose down`. No other container may use the volume: two PostgreSQL servers on it corrupt the data.
   2. Run `docker compose run --rm -e POSTGRES_PASSWORD='<DB_PASS of prod.env>' db`.
   3. Wait for `PostgreSQL init process complete`, then for the `ready to accept connections` line after it. The same line before it comes from a temporary server.
   4. Stop it with Ctrl+C, then deploy as above, migrations included.
-- **Server config.** Create `server/prod.env`: `ENV=prod` reads it instead of `dev.env`. The image build needs it too, because it runs `collectstatic` with `ENV=prod`, so it must hold at least `SECRET_KEY`, `DEBUG` and the `DB_*` keys. Production has `DB_HOST=db`, `DB_PORT=5432` and `server` in `ALLOWED_HOSTS`; stage has `DB_HOST=db-stage`, `DB_PORT=5433` and `server-stage`. It is copied into the image at build time, so after editing `prod.env`, rebuild `server` rather than restarting it.
 - **Admin credentials.** After the first deploy, run `docker compose exec server python manage.py createsu`. Before that, set your own `SU_USERNAME` and a strong `SU_PASSWORD` in `prod.env`. Without them, `createsu` creates a superuser named `admin` with the password `password`. Changing them later does not update an account that already exists: use `manage.py changepassword` for that.
-- **Front config.** `front/.env` must hold the site's own `API_URL` before you build the front image: `http://server:3003` for production, `http://server-stage:3004` for stage. Never use production's value on stage: the name `server` also resolves there, through the network `proxy`, so stage would show production's data and send its logins and score edits to production.
 - **`PUBLIC_URL`.** Set it in the `prod.env` of production and of stage, each to its own public address (for example `https://olympicwarriors.com`). It is the base of the claim links organisers send players. Without it the site runs, but the admin makes no link.
 - **Player photos.** Photo URLs are site-relative (`/media/avatars/...`), so the nginx server block of the front's public host must serve that folder from the media volume, for example `location /media/avatars/ { alias /home/app/web/mediafiles/avatars/; expires max; }` (file names never change content). Serve only public folders: `registration_forms/`, in the same volume, holds the registration CSVs with names and emails. The front's default upload limit (adapter-node's `BODY_SIZE_LIMIT`, 512K) is enough for the photo it sends.
 - **Mail.** Password reset mail is optional and set in `prod.env`, with the mail keys of [`server/.env.example`](server/.env.example). Without `EMAIL_HOST`, a reset request logs an error and sends nothing.
