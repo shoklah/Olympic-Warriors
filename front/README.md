@@ -241,5 +241,5 @@ Conventions:
 | Variable | Why |
 | --- | --- |
 | `PORT` | The port the Node server listens on: 3000 for production, 4000 for stage. |
-| `ORIGIN` | The public origin, such as `https://olympicwarriors.com`. SvelteKit refuses form POSTs whose `Origin` differs. Without it, every form (the language switch, login, logout, the organiser tools) fails with a 403 behind nginx. Set it on every front, stage included. |
+| `ORIGIN` | The public origin, such as `https://olympicwarriors.com`. SvelteKit refuses form POSTs whose `Origin` differs. Without it, every form (the language switch, login, logout, the organiser tools) fails with a 403 behind nginx. |
 | `ADDRESS_HEADER=x-forwarded-for` | Lets the login see the visitor's IP rather than nginx's. Only set it if nginx sets `X-Forwarded-For` on the location that proxies to the front, because otherwise a visitor can forge the header. |

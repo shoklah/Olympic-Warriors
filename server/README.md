@@ -363,7 +363,7 @@ To import an edition in production, deploy first, so that the server's code is a
    docker compose exec server python manage.py import_edition /tmp/edition-2026.json --dry-run
    ```
 
-3. Import for real, with `--replace` if that year already exists, then delete the document, there and on both machines:
+3. Import for real, with `--replace` if that year already exists, then delete the document from the container, the server and your machine:
 
    ```bash
    docker compose exec server python manage.py import_edition /tmp/edition-2026.json

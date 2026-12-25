@@ -189,10 +189,9 @@ Work through these points:
 - **Server config.** Create `server/prod.env`: `ENV=prod` reads it instead of `dev.env`. The image build needs it too, because it runs `collectstatic` with `ENV=prod`, so it must hold at least `SECRET_KEY`, `DEBUG` and the `DB_*` keys. Production has `DB_HOST=db`, `DB_PORT=5432` and `server` in `ALLOWED_HOSTS`; stage has `DB_HOST=db-stage`, `DB_PORT=5433` and `server-stage`. It is copied into the image at build time, so after editing `prod.env`, rebuild `server` rather than restarting it.
 - **Admin credentials.** After the first deploy, run `docker compose exec server python manage.py createsu`. Before that, set your own `SU_USERNAME` and a strong `SU_PASSWORD` in `prod.env`. Without them, `createsu` creates a superuser named `admin` with the password `password`. Changing them later does not update an account that already exists: use `manage.py changepassword` for that.
 - **Front config.** `front/.env` must hold the site's own `API_URL` before you build the front image: `http://server:3003` for production, `http://server-stage:3004` for stage. Never use production's value on stage: the name `server` also resolves there, through the network `proxy`, so stage would show production's data and send its logins and score edits to production.
-- **`ORIGIN`.** Each compose file sets it on its front, to that site's public address. Without it, SvelteKit refuses every form POST behind the TLS-terminating proxy: the language and theme switches, login, logout, the organiser tools, the claim page, and a player's photo and showcase changes.
 - **`PUBLIC_URL`.** Set it in the `prod.env` of production and of stage, each to its own public address (for example `https://olympicwarriors.com`). It is the base of the claim links organisers send players. Without it the site runs, but the admin makes no link.
 - **Player photos.** Photo URLs are site-relative (`/media/avatars/...`), so the nginx server block of the front's public host must serve that folder from the media volume, for example `location /media/avatars/ { alias /home/app/web/mediafiles/avatars/; expires max; }` (file names never change content). Serve only public folders: `registration_forms/`, in the same volume, holds the registration CSVs with names and emails. The front's default upload limit (adapter-node's `BODY_SIZE_LIMIT`, 512K) is enough for the photo it sends.
-- **Mail.** Password reset mail is optional and set in `prod.env`: `EMAIL_HOST`, `EMAIL_PORT` (587), `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` (true) and `DEFAULT_FROM_EMAIL`. Without `EMAIL_HOST`, a reset request logs an error and sends nothing. `PASSWORD_THROTTLE_RATE` (10/hour per user) and `RESET_EMAIL_THROTTLE_RATE` (3/hour per address) limit the requests.
+- **Mail.** Password reset mail is optional and set in `prod.env`, with the mail keys of [`server/.env.example`](server/.env.example). Without `EMAIL_HOST`, a reset request logs an error and sends nothing.
 - **Badges.** A daily crontab entry on the host refreshes the badges when they are due. Create `~/logs` once: the crontab's user cannot write to `/var/log`.
 
   ```
@@ -200,10 +199,8 @@ Work through these points:
   ```
 
 - **Backups.** Include the `mediafiles` volume: it holds players' photos, which cannot be re-created from the admin.
-- **Client IPs.** The login throttle identifies clients by the last `X-Forwarded-For` entry. For that reason:
-  - The app ports are bound to `127.0.0.1`.
-  - Every nginx location that proxies to the server or the front must set `X-Forwarded-For $proxy_add_x_forwarded_for`.
-- **Moving an edition.** To copy an edition from local to production, use `export_edition` / `import_edition`. `/server` is not mounted in production, so a file for a management command goes in with `docker compose cp <file> server:/tmp/`, and the command reads it from `/tmp`. The steps are in [server/README.md](server/README.md#edition-transfer).
+- **Client IPs.** The login throttle identifies clients by the last `X-Forwarded-For` entry, so every nginx location that proxies to the server or the front must set `X-Forwarded-For $proxy_add_x_forwarded_for`.
+- **Moving an edition.** To copy an edition from local to production, use `export_edition` / `import_edition`: the steps are in [server/README.md](server/README.md#edition-transfer).
 
 Each part's README has its production details.
 
