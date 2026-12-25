@@ -1,5 +1,8 @@
 version: "3"
 
+# Without a name, Compose takes the folder's, olympic-warriors: production's project on the server.
+name: olympic-warriors-dev
+
 services:
   server:
     build:

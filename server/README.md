@@ -335,7 +335,7 @@ Run these inside the container, for example `docker compose exec server python m
 | `import_edition <file> [--dry-run] [--replace]` | Imports an edition. `--dry-run` reports what would happen and rolls back. `--replace` first deletes the edition with the same year (users are kept). |
 | `refresh_badges [--if-due]` | Recomputes the computed badges and everyone's progress toward them, and stores the difference. With `--if-due` it does so only the morning after an edition ends, or once the last refresh is 30 days old, and otherwise prints "Nothing to refresh". |
 
-The exported file contains player names and emails. Write it as `server/edition-<year>.json` (in the container, `--out /server/edition-2026.json`), because that is the only name the repository ignores. Delete the file once you have finished with it.
+The exported file contains player names and emails. Write it as `server/edition-<year>.json` (in the container, `--out /server/edition-2026.json`), because that is the only name the repository ignores. In production `/server` is not mounted: write to `/tmp` instead, and move files in and out with `docker compose cp` (`docker compose cp <file> server:/tmp/`). Delete the file once you have finished with it.
 
 ### Edition transfer
 
@@ -346,7 +346,33 @@ The exported file contains player names and emails. Write it as `server/edition-
 - **Media.** Uploaded files are not included. Copy them into the `mediafiles` volume separately.
 - **Badges and profiles.** Badges and badge progress are not exported, and a real import rebuilds the computed ones. User profiles (photos, showcases, claim dates) are about people, not editions, and are not exported either: they live on production only.
 
-The runbook is in [the edition transfer spec](../docs/superpowers/specs/2026-09-19-edition-transfer-design.md).
+To import an edition in production, deploy first, so that the server's code is at least as new as the export. Bring the JSON file, and the `registration_forms` and `rules` folders of `mediafiles/`, to the server. Then run these in `/opt/OW/Olympic-Warriors`:
+
+1. Copy the media into the volume and give them back to the app's user, or later uploads fail:
+
+   ```bash
+   docker compose cp <media folder>/registration_forms server:/home/app/web/mediafiles/
+   docker compose cp <media folder>/rules server:/home/app/web/mediafiles/
+   docker compose exec -u root server chown -R app:app /home/app/web/mediafiles
+   ```
+
+2. Copy the document in, then do a dry run. A "Missing media file" warning means step 1 was skipped or went elsewhere:
+
+   ```bash
+   docker compose cp edition-2026.json server:/tmp/
+   docker compose exec server python manage.py import_edition /tmp/edition-2026.json --dry-run
+   ```
+
+3. Import for real, with `--replace` if that year already exists, then delete the document from the container, the server and your machine:
+
+   ```bash
+   docker compose exec server python manage.py import_edition /tmp/edition-2026.json
+   docker compose exec -u root server rm /tmp/edition-2026.json
+   ```
+
+On stage, the folder is `/opt/OW_stage/Olympic-Warriors`, the service `server-stage`, the media path `/home/stage/web/mediafiles` and the owner `stage:stage`.
+
+[The edition transfer spec](../docs/superpowers/specs/2026-09-19-edition-transfer-design.md) is background: the commands of its runbook predate the separate production and stage compose files and no longer work.
 
 ## Tests
 
@@ -397,15 +423,15 @@ pylint --load-plugins pylint_django --ignore=lib server/
 
 ## Production
 
-`docker-compose.prod.example.yml` at the repository root is the template. It runs `Dockerfile.prod` under gunicorn on port 3003, bound to `127.0.0.1`, with nginx in front.
+`compose.prod.yml` at the repository root runs `Dockerfile.prod` under gunicorn on port 3003, and `compose.stage.yml` runs `Dockerfile.stage` on port 3004 as the service `server-stage`. Both ports are bound to `127.0.0.1`, with nginx in front, run from the `owserver-infra` repository. The [root README](../README.md#deployment) explains how to deploy.
 
 - **The image contains the code.** `Dockerfile.prod` copies `server/` into the image, `prod.env` included. After changing code or `prod.env`, rebuild the image: a restart is not enough. The build itself runs `collectstatic` with `ENV=prod`, so `prod.env` must be in the build context with at least `SECRET_KEY`, `DEBUG` and the `DB_*` keys. It does not connect to the database.
-- **Static files.** whitenoise serves them from `staticfiles/`. The production compose file mounts a named volume there, and Docker fills that volume from the image only when it is created, so rebuilding does not refresh it. After a deploy that changes static files, run `docker compose exec server python manage.py collectstatic --no-input`.
+- **Static files.** whitenoise serves them from `staticfiles/`. The production compose file mounts a named volume there, and Docker fills that volume from the image only while it is empty, so rebuilding does not refresh it. After a deploy that changes static files, run `docker compose exec server python manage.py collectstatic --no-input`.
 - **Migrations are manual.** The production command only starts gunicorn, so after a deploy that adds migrations, run `docker compose exec server python manage.py migrate`. The first time, also run `createsu`.
 - **Set the superuser before `createsu`.** Put your own `SU_USERNAME` and a strong `SU_PASSWORD` in `prod.env` first. Otherwise `createsu` creates `admin` with the password `password`. It only creates a missing user and never updates a password, so after changing `SU_PASSWORD`, run `docker compose exec server python manage.py changepassword <username>` instead.
-- **Media files** (`mediafiles/`) live in a Docker volume shared with nginx, which serves them. Photo URLs are site-relative, so the nginx server block of the **front's** public host must serve `/media/avatars/`, for example `location /media/avatars/ { alias /home/app/web/mediafiles/avatars/; expires max; }` (the path where the template mounts the volume in the nginx container; stage's is under `/home/stage/web/`). Serve only the public folders there, never `registration_forms/`, which holds the registration CSVs with names and emails. Add the volume to the host's backups: players' photos cannot be re-created from the admin.
+- **Media files** (`mediafiles/`) live in a Docker volume shared with nginx, which serves them. Photo URLs are site-relative, so the nginx server block of the **front's** public host must serve `/media/avatars/`, for example `location /media/avatars/ { alias /home/app/web/mediafiles/avatars/; expires max; }` (the path where the proxy of `owserver-infra` mounts the volume; stage's is under `/home/stage/web/`). Serve only the public folders there, never `registration_forms/`, which holds the registration CSVs with names and emails. Add the volume to the host's backups: players' photos cannot be re-created from the admin.
 - **Player accounts.** Set `PUBLIC_URL` in the `prod.env` of production and of stage, each its own public address, or the admin makes no claim link. Deploy the server before the front: a new front on an old server gets a 404 from `/me/` and treats every visitor, organisers included, as logged out. The image needs Pillow, so rebuild it.
-- **Badges.** A crontab entry on the host runs `refresh_badges --if-due` every day at 02:00 (the line is in a comment on the `server` service of the compose template). After deploying the badge progress (migration `0039`), run `refresh_badges` once: the progress table starts empty. Run the Edition admin action « Recalculer les badges » once an edition's last results are in, and after deactivating or reactivating an edition.
+- **Badges.** A crontab entry on the host runs `refresh_badges --if-due` every day at 02:00 (the line is in the [root README](../README.md#before-the-first-deploy)). After deploying the badge progress (migration `0039`), run `refresh_badges` once: the progress table starts empty. Run the Edition admin action « Recalculer les badges » once an edition's last results are in, and after deactivating or reactivating an edition.
 - **nginx must set `X-Forwarded-For`** (`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`) on the locations that proxy to the server and to the front. Otherwise the login throttle trusts an IP the client chose.
 
 ## License

@@ -1,0 +1,78 @@
+# Stage, run from /opt/OW_stage/Olympic-Warriors (branch dev).
+name: olympic-warriors-stage
+
+# The services keep their -stage ending: Compose publishes a service's name as an alias on every
+# network it joins, `proxy` included. A stage service called `server` would answer to the name
+# prod's front uses for its API, and prod could serve stage's data.
+services:
+  server-stage:
+    build:
+      context: ./server
+      dockerfile: Dockerfile.stage
+    restart: unless-stopped
+    command: gunicorn olympic_warriors.wsgi:application --bind 0.0.0.0:3004
+    # Every port here is on loopback: the login throttle trusts X-Forwarded-For, and Docker
+    # publishes past the firewall.
+    ports:
+      - "127.0.0.1:3004:3004"
+    volumes:
+      - static_volume_stage:/home/stage/web/staticfiles
+      - media_volume_stage:/home/stage/web/mediafiles
+    working_dir: /home/stage/web/
+    environment:
+      - ENV=prod
+    depends_on:
+      db-stage:
+        condition: service_healthy
+    networks:
+      default:
+      proxy:
+        aliases: [ow-stage-server]
+
+  db-stage:
+    image: postgres:16-alpine
+    restart: always
+    user: postgres
+    # No POSTGRES_PASSWORD, on purpose: Postgres reads it only to create a database. Without it,
+    # Postgres refuses to start on an empty volume instead of starting an empty site.
+    environment:
+      - POSTGRES_DB=olympic_warriors
+      - POSTGRES_USER=owprod
+      - PGPORT=5433
+    ports:
+      - "127.0.0.1:5433:5433"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U owprod -d olympic_warriors"]
+      interval: 10s
+      timeout: 60s
+      retries: 20
+      start_period: 20s
+    volumes:
+      - data_stage:/var/lib/postgresql/data
+
+  front-stage:
+    build:
+      context: ./front
+      dockerfile: Dockerfile.stage
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4000:4000"
+    environment:
+      - PORT=4000
+      - NODE_ENV=PRODUCTION
+      - ORIGIN=https://stage.olympicwarriors.com
+      - ADDRESS_HEADER=x-forwarded-for
+    networks:
+      default:
+      proxy:
+        aliases: [ow-stage-front]
+
+networks:
+  proxy:
+    external: true
+
+# External: a wrong name is an error, not a new empty volume, and `down -v` cannot delete them.
+volumes:
+  data_stage:          { external: true, name: olympic-warriors_data_stage }
+  static_volume_stage: { external: true, name: olympic-warriors_static_volume_stage }
+  media_volume_stage:  { external: true, name: olympic-warriors_media_volume_stage }
