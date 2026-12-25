@@ -1,0 +1,74 @@
+# Production, run from /opt/OW/Olympic-Warriors (branch main).
+name: olympic-warriors
+
+services:
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    command: gunicorn olympic_warriors.wsgi:application --bind 0.0.0.0:3003
+    # Every port here is on loopback: the login throttle trusts X-Forwarded-For, and Docker
+    # publishes past the firewall.
+    ports:
+      - "127.0.0.1:3003:3003"
+    volumes:
+      - static_volume:/home/app/web/staticfiles
+      - media_volume:/home/app/web/mediafiles
+    working_dir: /home/app/web/
+    environment:
+      - ENV=prod
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      default:
+      proxy:
+        aliases: [ow-server]
+
+  db:
+    image: postgres:16-alpine
+    restart: always
+    user: postgres
+    # No POSTGRES_PASSWORD, on purpose: Postgres reads it only to create a database. Without it,
+    # an empty volume stops the container instead of starting an empty site.
+    environment:
+      - POSTGRES_DB=olympic_warriors
+      - POSTGRES_USER=owprod
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U owprod -d olympic_warriors"]
+      interval: 10s
+      timeout: 60s
+      retries: 20
+      start_period: 20s
+    volumes:
+      - data:/var/lib/postgresql/data
+
+  front:
+    build:
+      context: ./front
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - PORT=3000
+      - NODE_ENV=PRODUCTION
+      - ORIGIN=https://olympicwarriors.com
+      - ADDRESS_HEADER=x-forwarded-for
+    networks:
+      default:
+      proxy:
+        aliases: [ow-front]
+
+networks:
+  proxy:
+    external: true
+
+# External: a wrong name is an error, not a new empty volume, and `down -v` cannot delete them.
+volumes:
+  data:          { external: true, name: olympic-warriors_data }
+  static_volume: { external: true, name: olympic-warriors_static_volume }
+  media_volume:  { external: true, name: olympic-warriors_media_volume }

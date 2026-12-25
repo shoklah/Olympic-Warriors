@@ -42,7 +42,8 @@ front/                           SvelteKit site: routes, components, i18n, tests
 docs/superpowers/specs/          one design spec per feature
 docs/superpowers/plans/          the matching implementation plans
 docker-compose.yml               development stack
-docker-compose.prod.example.yml  production template (gunicorn, Node, nginx + certbot, stage stack)
+compose.prod.yml                 production stack (gunicorn, Node, PostgreSQL)
+compose.stage.yml                stage stack, the same shape
 .github/workflows/test.yml       CI
 CLAUDE.md                        detailed architecture notes
 ```
@@ -133,30 +134,60 @@ Any failing job fails the workflow. None is a required status check, so look at 
 
 ## Deployment
 
-[`docker-compose.prod.example.yml`](docker-compose.prod.example.yml) is the starting point. It runs:
+Production and stage are two separate compose projects, each run from its own checkout. Each runs the API under gunicorn, the front as a Node server, and its own PostgreSQL.
 
-- the API under gunicorn
-- the front as a Node server
-- nginx with Let's Encrypt in front of both
-- a stage copy of the stack next to production
+| | File | Project | Folder on the server | Branch | Services |
+| --- | --- | --- | --- | --- | --- |
+| Production | [`compose.prod.yml`](compose.prod.yml) | `olympic-warriors` | `/opt/OW/Olympic-Warriors` | `main` | `server`, `db`, `front` |
+| Stage | [`compose.stage.yml`](compose.stage.yml) | `olympic-warriors-stage` | `/opt/OW_stage/Olympic-Warriors` | `dev` | `server-stage`, `db-stage`, `front-stage` |
 
-Before the first deploy, work through these points:
+The proxy (nginx with Let's Encrypt) is not in this repository. It runs from the `owserver-infra` repository and reaches the containers by their aliases on the external Docker network `proxy`: `ow-server`, `ow-front`, `ow-stage-server` and `ow-stage-front`.
 
-- **Fill in the template.** The database settings and `ports` are blank, and so is `CERTBOT_EMAIL`. Adjust the absolute `/opt/OW_stage/...` paths of the stage stack as well.
+### Deploying
+
+In the checkout's folder:
+
+```bash
+git pull --ff-only
+```
+
+```bash
+docker compose up -d --build
+```
+
+The images contain the code and nothing mounts the source, so a `git pull` alone changes nothing that runs, on stage too.
+
+Each checkout on the server has a git-ignored `.env` at its root with one line, `COMPOSE_FILE=compose.prod.yml` or `COMPOSE_FILE=compose.stage.yml`. Without it, a plain `docker compose` there reads the development file under production's project name, `olympic-warriors`, in the stage folder too.
+
+The commands below name production's services. On stage, add `-stage` to the service name.
+
+### Before the first deploy
+
+Work through these points:
+
+- **`.env`.** Create it at the root of the checkout, as described above.
+- **Volumes.** They are external: Compose never creates or deletes them, and a missing one is an error. On a new server, create each one listed at the end of the compose file by hand, with `docker volume create <name>`.
+- **Database.** No password is in the compose files, and PostgreSQL needs one only to create a database. On an empty volume, run `docker compose run --rm -e POSTGRES_PASSWORD='<DB_PASS of prod.env>' db` once, and stop it once it accepts connections.
 - **Server config.** Create `server/prod.env`: `ENV=prod` reads it instead of `dev.env`. The image build needs it too, because it runs `collectstatic` with `ENV=prod`, so it must hold at least `SECRET_KEY`, `DEBUG` and the `DB_*` keys. It is copied into the image at build time, so after editing `prod.env`, rebuild `server` rather than restarting it.
 - **Migrations.** Nothing runs them in production. After each deploy that adds migrations, run `migrate`. After the first deploy, also run `createsu`.
 - **Admin credentials.** Before that first `createsu`, set your own `SU_USERNAME` and a strong `SU_PASSWORD` in `prod.env`. Without them, `createsu` creates a superuser named `admin` with the password `password`. Changing them later does not update an account that already exists: use `manage.py changepassword` for that.
 - **Front config.** `front/.env` must hold the production `API_URL` before you build the front image.
-- **`ORIGIN`.** Set it on each front, `front-stage` included (the template has it only on `front`). Without it, SvelteKit refuses every form POST behind the TLS-terminating proxy: the language and theme switches, login, logout, the organiser tools, the claim page, and a player's photo and showcase changes.
+- **`ORIGIN`.** Each compose file sets it on its front, to that site's public address. Without it, SvelteKit refuses every form POST behind the TLS-terminating proxy: the language and theme switches, login, logout, the organiser tools, the claim page, and a player's photo and showcase changes.
 - **`PUBLIC_URL`.** Set it in the `prod.env` of production and of stage, each to its own public address (for example `https://olympicwarriors.com`). It is the base of the claim links organisers send players. Without it the site runs, but the admin makes no link.
-- **Deploy order.** Deploy the server, and run its migrations, before the front. A front that calls `/me/` on a server without it treats every visitor as logged out, organisers included.
+- **Deploy order.** Deploy the server (`docker compose up -d --build server`), and run its migrations, before the front. A front that calls `/me/` on a server without it treats every visitor as logged out, organisers included.
 - **Player photos.** Photo URLs are site-relative (`/media/avatars/...`), so the nginx server block of the front's public host must serve that folder from the media volume, for example `location /media/avatars/ { alias /home/app/web/mediafiles/avatars/; expires max; }` (file names never change content). Serve only public folders: `registration_forms/`, in the same volume, holds the registration CSVs with names and emails. The front's default upload limit (adapter-node's `BODY_SIZE_LIMIT`, 512K) is enough for the photo it sends.
+- **Mail.** Password reset mail is optional and set in `prod.env`: `EMAIL_HOST`, `EMAIL_PORT` (587), `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` (true) and `DEFAULT_FROM_EMAIL`. Without `EMAIL_HOST`, a reset request logs an error and sends nothing. `PASSWORD_THROTTLE_RATE` (10/hour per user) and `RESET_EMAIL_THROTTLE_RATE` (3/hour per address) limit the requests.
+- **Badges.** A daily crontab entry on the host refreshes the badges when they are due. Create `~/logs` once: the crontab's user cannot write to `/var/log`.
+
+  ```
+  0 2 * * * docker compose -p olympic-warriors exec -T server python manage.py refresh_badges --if-due >> $HOME/logs/olympic-warriors-badges.log 2>&1
+  ```
+
 - **Backups.** Include the `mediafiles` volume: it holds players' photos, which cannot be re-created from the admin.
 - **Client IPs.** The login throttle identifies clients by the last `X-Forwarded-For` entry. For that reason:
   - The app ports are bound to `127.0.0.1`.
   - Every nginx location that proxies to the server or the front must set `X-Forwarded-For $proxy_add_x_forwarded_for`.
-- **nginx site config.** It lives on the host under `nginx/user_conf.d` and is not in the repository.
-- **Moving an edition.** To copy an edition from local to production, use `export_edition` / `import_edition`. Media files are not part of the export. On production `mediafiles` is a Docker volume, so copy them with `docker compose cp`. The runbook is in [the edition transfer spec](docs/superpowers/specs/2026-09-19-edition-transfer-design.md).
+- **Moving an edition.** To copy an edition from local to production, use `export_edition` / `import_edition`. `/server` is not mounted in production, so a file for a management command goes in with `docker compose cp <file> server:/tmp/`, and the command reads it from `/tmp`. Media files are not part of the export. On production `mediafiles` is a Docker volume, so copy them with `docker compose cp` too. The runbook is in [the edition transfer spec](docs/superpowers/specs/2026-09-19-edition-transfer-design.md).
 
 Each part's README has its production details.
 
